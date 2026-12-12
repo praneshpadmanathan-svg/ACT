@@ -35,7 +35,13 @@
   overflow: hidden;
 }
 
-/* The hero. */
+/* The hero. Its copy and scrim reuse the old hero's classes for their type
+   shadow and gradient, but not its scroll-timeline animations, which would
+   fight the motion below on the browsers that run them. */
+.sx-hero .hero-type-block,
+.sx-hero .hero-scrim {
+  animation: none;
+}
 .sx-hero .sx-sticky {
   min-height: 92vh;
   min-height: 92svh;
