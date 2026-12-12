@@ -1,0 +1,62 @@
+[
+  {
+    "id": "village",
+    "src": "/art/map/village.webp",
+    "width": 752,
+    "height": 276,
+    "left": 0,
+    "top": 4.506,
+    "w": 97.917,
+    "h": 20.058,
+    "cx": 48.958,
+    "cy": 14.535
+  },
+  {
+    "id": "woods",
+    "src": "/art/map/woods.webp",
+    "width": 654,
+    "height": 394,
+    "left": 8.594,
+    "top": 18.169,
+    "w": 85.156,
+    "h": 28.634,
+    "cx": 51.172,
+    "cy": 32.485
+  },
+  {
+    "id": "desert",
+    "src": "/art/map/desert.webp",
+    "width": 678,
+    "height": 366,
+    "left": 9.896,
+    "top": 38.517,
+    "w": 88.281,
+    "h": 26.599,
+    "cx": 54.036,
+    "cy": 51.817
+  },
+  {
+    "id": "cliffs",
+    "src": "/art/map/cliffs.webp",
+    "width": 602,
+    "height": 516,
+    "left": 21.615,
+    "top": 47.965,
+    "w": 78.385,
+    "h": 37.5,
+    "cx": 60.807,
+    "cy": 66.715
+  },
+  {
+    "id": "summit",
+    "src": "/art/map/summit.webp",
+    "width": 338,
+    "height": 334,
+    "left": 28.125,
+    "top": 75.727,
+    "w": 44.01,
+    "h": 24.273,
+    "cx": 50.13,
+    "cy": 87.863
+  }
+]

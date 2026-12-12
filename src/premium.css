@@ -930,3 +930,295 @@ p {
 .home-side > :last-child {
   flex: 1 1 auto;
 }
+
+/* ------------------------------------------------------------ the map scroll
+
+   See `MapScroll.tsx`. A tall section with a pinned stage; the scroll
+   distance is the story's length, seven stops at about two thirds of a screen
+   each. */
+.map-scroll {
+  position: relative;
+  height: calc(100dvh + 6 * 68vh);
+  border-block: 1px solid oklch(var(--c-leather-700) / 0.7);
+  background:
+    radial-gradient(ellipse at 70% 50%, oklch(var(--c-gilt) / 0.07), transparent 60%),
+    oklch(var(--c-leather-950) / 0.6);
+}
+.map-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 25rem) auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 6vw, 5.5rem);
+  padding: 5vh 1.5rem;
+  overflow: hidden;
+}
+.map-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+/* The five places, as a rail. Done ones go gold, the current one is lit. */
+.map-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-left: 1px solid oklch(var(--c-leather-700));
+}
+.map-rail button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-left: -1px;
+  padding: 0.4rem 0 0.4rem 1rem;
+  border-left: 2px solid transparent;
+  font-family: var(--font-read, inherit);
+  font-size: 0.9rem;
+  color: oklch(var(--c-ink-faint));
+  text-align: left;
+  transition:
+    color 300ms,
+    border-color 300ms;
+}
+.map-rail button .num {
+  font-size: 0.75rem;
+}
+.map-rail button[data-done] {
+  color: oklch(var(--c-parchment-dim));
+}
+.map-rail button[data-done] .num {
+  color: oklch(var(--c-gold));
+}
+.map-rail button[aria-current='step'] {
+  color: oklch(var(--c-gold-light));
+  border-left-color: oklch(var(--c-gold));
+}
+.map-rail button:hover {
+  color: oklch(var(--c-parchment-light));
+}
+
+/* Every caption is in the page; only the live one shows. Stacked in one grid
+   cell so the column never changes height between stops. */
+.map-captions {
+  display: grid;
+}
+.map-caption {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 380ms ease,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 380ms;
+}
+.map-caption[data-live] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 120ms, 120ms, 0s;
+}
+
+/* The frame: portrait, exactly the map's shape, so the map at rest fills it
+   and the camera's clamp keeps its edges out of view when it zooms. */
+.map-frame {
+  position: relative;
+  height: min(88dvh, calc((100vw - 3rem) * 1.7917));
+  aspect-ratio: 768 / 1376;
+  overflow: hidden;
+  border: 1px solid oklch(var(--c-gold-deep) / 0.6);
+  border-radius: 1.1rem;
+  background: oklch(var(--c-leather-900));
+  box-shadow:
+    var(--lamp-edge),
+    var(--e-raised),
+    0 0 0 6px oklch(var(--c-leather-900) / 0.9),
+    0 0 0 7px oklch(var(--c-gold-deep) / 0.35);
+}
+.map-camera {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  transition: transform 1250ms cubic-bezier(0.65, 0.05, 0.25, 1);
+  will-change: transform;
+}
+.map-base {
+  position: absolute;
+  inset: 0;
+}
+.map-base img {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+/* The Grey. */
+.map-base--grey {
+  filter: grayscale(1) sepia(0.28) brightness(0.48) contrast(1.06);
+}
+.map-base--colour {
+  opacity: 0;
+  transition: opacity 1400ms ease 350ms;
+}
+.map-scroll[data-final] .map-base--colour {
+  opacity: 1;
+}
+
+/* Drifting mist over the greyed map, thinning as the story goes on. */
+.map-fog {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 18% at 30% 30%, oklch(var(--c-parchment) / 0.13), transparent 70%),
+    radial-gradient(ellipse 45% 16% at 70% 62%, oklch(var(--c-parchment) / 0.11), transparent 70%),
+    radial-gradient(ellipse 35% 14% at 40% 86%, oklch(var(--c-parchment) / 0.1), transparent 70%);
+  opacity: calc(1 - var(--map-p, 0) * 1.15);
+  animation: mapFog 26s ease-in-out infinite alternate;
+}
+@keyframes mapFog {
+  to {
+    transform: translate3d(9%, -4%, 0);
+  }
+}
+
+/* A place on the map. Hidden until its stop, pops up off the page in colour
+   while it is being told, then settles back down flush with the map. */
+.map-piece {
+  position: absolute;
+  opacity: 0;
+  transform: translate3d(0, 5%, 0) scale(0.8);
+  transform-origin: 50% 65%;
+  transition:
+    opacity 260ms ease,
+    transform 420ms ease;
+  pointer-events: none;
+}
+.map-piece.is-up {
+  z-index: 2;
+  opacity: 1;
+  transform: translate3d(0, -3%, 0) scale(1.09);
+  transition:
+    opacity 200ms ease 250ms,
+    transform 760ms cubic-bezier(0.34, 1.56, 0.64, 1) 250ms;
+}
+.map-piece.is-set {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms ease,
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.map-piece-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.map-piece.is-up .map-piece-img {
+  animation: mapBob 3.4s ease-in-out 1s infinite;
+}
+@keyframes mapBob {
+  50% {
+    transform: translate3d(0, -1.6%, 0);
+  }
+}
+/* The shadow the raised piece casts on the map below it. */
+.map-piece-shadow {
+  position: absolute;
+  inset: 12% 6% -6% 6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, oklch(var(--c-leather-950) / 0.9), transparent);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.map-piece.is-up .map-piece-shadow {
+  opacity: 0.85;
+}
+
+.map-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 70px 10px oklch(var(--c-leather-950) / 0.75);
+}
+
+@media (max-width: 767px) {
+  .map-scroll {
+    height: calc(100dvh + 6 * 62vh);
+  }
+  .map-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    justify-items: center;
+    gap: 1.1rem;
+    padding: 2.5vh 1rem;
+  }
+  .map-copy {
+    order: 2;
+    width: 100%;
+    max-width: 30rem;
+    gap: 0;
+  }
+  .map-rail {
+    display: none;
+  }
+  .map-caption {
+    gap: 0.5rem;
+  }
+  .map-caption .font-read {
+    font-size: 14.5px;
+  }
+  .map-frame {
+    height: min(calc(100dvh - 15rem), calc((100vw - 2rem) * 1.7917));
+  }
+}
+
+/* Reduced motion: the map in colour, no pinning, every caption listed. */
+.map-scroll--still {
+  height: auto;
+}
+.map-scroll--still .map-stage {
+  position: static;
+  height: auto;
+  padding-block: 5rem;
+  align-items: start;
+}
+.map-scroll--still .map-camera,
+.map-scroll--still .map-piece,
+.map-scroll--still .map-caption {
+  transition: none;
+  animation: none;
+}
+.map-scroll--still .map-fog {
+  display: none;
+}
+.map-scroll--still .map-rail {
+  display: none;
+}
+.map-scroll--still .map-captions {
+  gap: 2rem;
+}
+.map-scroll--still .map-caption {
+  grid-area: auto;
+}
+.map-scroll--still .map-caption:not([data-live]) {
+  display: none;
+}
+@media (max-width: 767px) {
+  .map-scroll--still .map-frame {
+    height: auto;
+    width: 100%;
+  }
+}

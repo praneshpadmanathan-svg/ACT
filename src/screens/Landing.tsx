@@ -12,6 +12,7 @@
    on the page to read. */
 
 import { RealmExplorer } from '@/components/RealmExplorer';
+import { MapScroll } from '@/components/MapScroll';
 import { RankShowcase } from '@/components/RankShowcase';
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 
@@ -548,6 +549,13 @@ export function Landing() {
           </p>
         </div>
       </section>
+
+      {/* -------------------------------------------- the map, told as you scroll
+
+          The painted world map under the Grey. Nothing moves until this
+          reaches the top of the screen; then each region pops up off the map
+          in colour as you scroll past it. See `MapScroll`. */}
+      <MapScroll onBegin={begin} />
 
       {/* --------------------------------------------------- act II — the claim
 
