@@ -357,7 +357,7 @@ function Ridge(props: {
   return (
     <>
       <path d={fill(ys)} fill={color} />
-      <path d={facets(ys, sunX, depth)} fill={`url(#${lit})`} opacity="0.55" />
+      <path d={facets(ys, sunX, depth)} fill={`url(#${lit})`} opacity="0.38" />
       <path
         d={edge(ys)}
         fill="none"
@@ -497,7 +497,7 @@ export function Landscape({ variant = 'dawn' }: { variant?: 'dawn' | 'morning' }
 
       <Layer name="summit" i={4}>
         <path d={fill(R.summit)} fill={`url(#lx-rock-${variant})`} />
-        <path d={facets(R.summit, sx, 70)} fill={`url(#${lit})`} opacity="0.5" />
+        <path d={facets(R.summit, sx, 70)} fill={`url(#${lit})`} opacity="0.34" />
         <path
           d={gullies(9, R.summit, SUMMIT.x - 190, SUMMIT.x + 200, 22, 170)}
           fill="none"

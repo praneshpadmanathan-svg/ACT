@@ -314,7 +314,7 @@
     height: 100%;
     width: auto;
     aspect-ratio: 16 / 9;
-    translate: -71.875% 0;
+    translate: -70.6% 0;
   }
 }
 .lx-svg {
@@ -729,7 +729,7 @@
   /* Then the scroll takes over: the sun comes up, the sky lightens, and the
      camera climbs past the ridges (see the landscape's own rules below). */
   .sx-hero-shade::after {
-    opacity: calc(clamp(0, (var(--p, 0) - 0.3) / 0.5, 1) * 0.3);
+    opacity: calc(clamp(0, (var(--p, 0) - 0.3) / 0.5, 1) * 0.12);
   }
 
   /* The title lifts away over the first 38%. */
@@ -1107,5 +1107,19 @@
       transform: scaleY(1);
       opacity: 0;
     }
+  }
+}
+
+/* The map's captions take the page's heading size. */
+.premium-landing .map-caption h2 {
+  font-size: clamp(2.25rem, 7vw, 2.75rem);
+  line-height: 1.02;
+}
+@media (min-width: 1024px) {
+  .premium-landing .map-caption h2 {
+    font-size: clamp(2.75rem, 3.6vw, 3.75rem);
+  }
+  .premium-landing .map-caption p.font-read {
+    font-size: 1.08rem;
   }
 }
