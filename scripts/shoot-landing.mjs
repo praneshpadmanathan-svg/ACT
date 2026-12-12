@@ -55,6 +55,9 @@ async function shoot(name, viewport, { reduce = false } = {}) {
   });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name}: uncaught: ${e.message}`));
+  page.on('response', (r) => {
+    if (r.status() >= 400) console.warn(`${name}: ${r.status()} for ${r.url().split('?')[0]}`);
+  });
   page.on('console', (m) => {
     if (m.type() === 'error') console.warn(`${name}: console error: ${m.text().slice(0, 300)}`);
   });
