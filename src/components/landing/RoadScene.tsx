@@ -1,5 +1,5 @@
-/* The landing page's opening scene: a dusk landscape you walk through by
-   scrolling.
+/* The landing page's opening scene: a pixel-art dusk landscape you walk
+   through by scrolling.
 
    The section is several screens tall and holds a sticky, full-viewport stage.
    Scrolling through the section moves a traveller along the road from the
@@ -23,7 +23,21 @@
    opening words on it, and the four signposts' words are not shown. */
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { H, WORLD_W, ROAD_D, GROUND_D, VERGE_D, SCENE, layerWidth } from './sceneArt';
+import {
+  H,
+  WORLD_W,
+  ROAD_D,
+  ROAD_EDGE_D,
+  ROAD_BED_D,
+  ROAD_DASH_D,
+  GROUND_D,
+  VERGE_D,
+  SCENE,
+  layerWidth,
+  roadFootY,
+  snap,
+  sprite,
+} from './sceneArt';
 import { Traveller } from './Traveller';
 import { REGIONS, REGION_ORDER } from '@/content/regionFlavor';
 import { PATH_BY_ID } from '@/content/zones';
@@ -86,6 +100,7 @@ function Layer({
         <svg
           viewBox={`0 0 ${width} ${H}`}
           preserveAspectRatio="none"
+          shapeRendering="crispEdges"
           aria-hidden="true"
           focusable="false"
         >
@@ -96,12 +111,19 @@ function Layer({
   );
 }
 
+/* The sun's bands, top to bottom: pale at the crown, hottest at the horizon. */
+const SUN_BANDS = ['#fff4cf', '#ffe29a', '#ffc96e', '#fba659', '#f2844a'];
+
 const FIREFLIES = Array.from({ length: 16 }, (_, i) => ({
   left: (i * 37) % 100,
   top: 62 + ((i * 53) % 26),
   delay: (i * 0.73) % 5,
   dur: 4 + ((i * 1.3) % 3),
 }));
+
+/* A bird in two frames, wings up and wings down, five pixels by three. */
+const BIRD_UP = sprite(['X...X', '.X.X.', '..X..'], 'X', 0, 0, 1);
+const BIRD_DOWN = sprite(['.....', 'XX.XX', '..X..'], 'X', 0, 0, 1);
 
 const BIRDS = [
   { x: 0, y: 0, s: 1 },
@@ -204,8 +226,8 @@ export function RoadScene({ header, hero, finale, enterDelay }: Props) {
       [...PIN_AT, SUMMIT_AT].forEach((f, i) => {
         const el = pinRefs.current[i];
         if (!el) return;
-        const pt = at(f);
-        el.style.transform = `translate3d(${pt.x * scale}px, ${pt.y * scale + offsetY}px, 0)`;
+        const x = snap(at(f).x);
+        el.style.transform = `translate3d(${x * scale}px, ${roadFootY(x) * scale + offsetY}px, 0)`;
       });
     };
 
@@ -234,10 +256,12 @@ export function RoadScene({ header, hero, finale, enterDelay }: Props) {
 
       /* The road layer moves at depth 1 and lifts by (0.3 - 1) of `--lift`;
          the traveller stands on it, so it follows the same sum. */
-      const tx = (pt.x - cam) * scale;
-      const ty = pt.y * scale + offsetY - lift * 0.7;
-      const tilt = (pt.slope * 180) / Math.PI;
-      traveller.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${(tilt * 0.5).toFixed(2)}deg)`;
+      /* A sprite moves a whole art pixel at a time along the road, and stands
+         on the pixel row of the road's dashes rather than on the curve. */
+      const footX = snap(pt.x);
+      const tx = (footX - cam) * scale;
+      const ty = roadFootY(footX) * scale + offsetY - lift * 0.7;
+      traveller.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
 
       if (lastP >= 0 && Math.abs(p - lastP) > 0.0002 && forceP === undefined) {
         stage.classList.add('is-walking');
@@ -385,98 +409,78 @@ export function RoadScene({ header, hero, finale, enterDelay }: Props) {
           ))}
         </div>
 
-        <div className="scene-moon" aria-hidden="true" />
+        <div className="scene-moon" aria-hidden="true">
+          <svg viewBox={`0 0 ${SCENE.moon.size} ${SCENE.moon.size}`} shapeRendering="crispEdges">
+            <path d={SCENE.moon.d} fill="#f2e6c6" />
+          </svg>
+        </div>
         <div className="scene-sun" aria-hidden="true">
           <span className="scene-sun-halo" />
-          <span className="scene-sun-disc" />
+          <svg
+            className="scene-sun-disc"
+            viewBox={`0 0 ${SCENE.sun.size} ${SCENE.sun.size}`}
+            shapeRendering="crispEdges"
+          >
+            {SCENE.sun.bands.map((d, i) => (
+              <path key={i} d={d} fill={SUN_BANDS[i]} />
+            ))}
+          </svg>
         </div>
 
         <div className="scene-birds" aria-hidden="true">
           {BIRDS.map((b, i) => (
             <svg
               key={i}
-              viewBox="0 0 24 10"
+              viewBox="0 0 5 3"
+              shapeRendering="crispEdges"
               style={{
                 left: `${b.x}px`,
                 top: `${b.y}px`,
-                width: `${22 * b.s}px`,
-                animationDelay: `${i * 0.13}s`,
+                width: `${15 * b.s}px`,
+                ['--flap-delay' as string]: `${i * 0.13}s`,
               }}
             >
-              <path
-                d="M1 7 Q6 1 12 6 Q18 1 23 7"
-                stroke="#2a1c28"
-                strokeWidth="1.8"
-                fill="none"
-                strokeLinecap="round"
-              />
+              <path className="bird-up" d={BIRD_UP} fill="#2a1c28" />
+              <path className="bird-down" d={BIRD_DOWN} fill="#2a1c28" />
             </svg>
           ))}
         </div>
 
         {/* ---------------------------------------------------- landscape */}
         <Layer depth={0.16} width={SCENE.far.w} className="scene-far" enter={1}>
-          <defs>
-            <linearGradient id="g-far" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.3" stopColor="#9a6a80" />
-              <stop offset="0.75" stopColor="#6a4566" />
-            </linearGradient>
-          </defs>
-          <path d={SCENE.far.ridge.fill} fill="url(#g-far)" />
+          <path d={SCENE.far.ridge.fill} fill="#86597a" />
           <path d={SCENE.far.ridge.facets} fill="#f4b98a" opacity="0.22" />
-          <path
-            d={SCENE.far.ridge.rim}
-            fill="none"
-            stroke="#ffd2a1"
-            strokeOpacity="0.5"
-            strokeWidth="1.6"
-          />
+          <path d={SCENE.far.ridge.rim} fill="#ffd2a1" opacity="0.45" />
         </Layer>
 
         <div className="scene-haze scene-haze-high" aria-hidden="true" />
 
         <Layer depth={0.3} width={SCENE.range.w} className="scene-range" enter={2}>
-          <defs>
-            <linearGradient id="g-range" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.45" stopColor="#5e3c5a" />
-              <stop offset="0.9" stopColor="#3b2744" />
-            </linearGradient>
-          </defs>
-          <path d={SCENE.range.ridge.fill} fill="url(#g-range)" />
+          <path d={SCENE.range.ridge.fill} fill="#4f3350" />
           <path d={SCENE.range.ridge.facets} fill="#e8956a" opacity="0.18" />
-          <path
-            d={SCENE.range.ridge.rim}
-            fill="none"
-            stroke="#f6a876"
-            strokeOpacity="0.38"
-            strokeWidth="1.4"
-          />
+          <path d={SCENE.range.ridge.rim} fill="#f6a876" opacity="0.32" />
           <path d={SCENE.range.trees} fill="#3a2642" />
         </Layer>
 
         <div className="scene-clouds" aria-hidden="true">
-          <span className="cloud cloud-a" />
-          <span className="cloud cloud-b" />
-          <span className="cloud cloud-c" />
+          {SCENE.clouds.map((c, i) => (
+            <svg
+              key={i}
+              className={`cloud cloud-${'abc'[i]}`}
+              viewBox={`0 0 ${c.w} ${c.h}`}
+              shapeRendering="crispEdges"
+            >
+              <path d={c.shade} fill="#c27585" opacity="0.55" />
+              <path d={c.lit} fill="#ffc08a" opacity="0.75" />
+            </svg>
+          ))}
         </div>
 
         <div className="scene-haze scene-haze-low" aria-hidden="true" />
 
         <Layer depth={0.5} width={SCENE.hills.w} className="scene-hills" enter={3}>
-          <defs>
-            <linearGradient id="g-hills" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.62" stopColor="#3d2a42" />
-              <stop offset="0.95" stopColor="#271c2e" />
-            </linearGradient>
-          </defs>
-          <path d={SCENE.hills.ridge.fill} fill="url(#g-hills)" />
-          <path
-            d={SCENE.hills.ridge.rim}
-            fill="none"
-            stroke="#d98a63"
-            strokeOpacity="0.28"
-            strokeWidth="1.2"
-          />
+          <path d={SCENE.hills.ridge.fill} fill="#33243a" />
+          <path d={SCENE.hills.ridge.rim} fill="#d98a63" opacity="0.22" />
           <path d={SCENE.hills.trees} fill="#2c2033" />
           <path d={SCENE.hills.houses} fill="#2a1e2e" />
         </Layer>
@@ -487,13 +491,7 @@ export function RoadScene({ header, hero, finale, enterDelay }: Props) {
         </Layer>
 
         <Layer depth={0.72} width={SCENE.wood.w} className="scene-wood" enter={4}>
-          <defs>
-            <linearGradient id="g-wood" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.7" stopColor="#261b2b" />
-              <stop offset="1" stopColor="#18121c" />
-            </linearGradient>
-          </defs>
-          <path d={SCENE.wood.ridge.fill} fill="url(#g-wood)" />
+          <path d={SCENE.wood.ridge.fill} fill="#211826" />
           <path d={SCENE.wood.trees} fill="#1e1623" />
         </Layer>
 
@@ -501,27 +499,15 @@ export function RoadScene({ header, hero, finale, enterDelay }: Props) {
 
         {/* -------------------------------------------------------- road */}
         <Layer depth={1} width={layerWidth(1)} className="scene-road" enter={5}>
-          <defs>
-            <linearGradient id="g-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.76" stopColor="#1d1520" />
-              <stop offset="1" stopColor="#0e0a10" />
-            </linearGradient>
-          </defs>
-          <path d={GROUND_D} fill="url(#g-ground)" />
-          <path d={VERGE_D} fill="#2b1f2c" />
-          <path d={ROAD_D} fill="none" stroke="#2b1e1c" strokeWidth="30" strokeLinecap="round" />
-          <path d={ROAD_D} fill="none" stroke="#4a3429" strokeWidth="22" strokeLinecap="round" />
-          {/* The signature: the inked dotted line down the middle. */}
-          <path
-            ref={roadRef}
-            d={ROAD_D}
-            fill="none"
-            stroke="#e8b45a"
-            strokeOpacity="0.85"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-            strokeDasharray="0 16"
-          />
+          <path d={GROUND_D} fill="#1d1520" />
+          <path d={VERGE_D.grass} fill="#2f2233" />
+          <path d={VERGE_D.flowers} fill="#e8b45a" opacity="0.8" />
+          <path d={ROAD_EDGE_D} fill="#2b1e1c" />
+          <path d={ROAD_BED_D} fill="#4a3429" />
+          {/* The signature: the inked dashed line down the middle. */}
+          <path d={ROAD_DASH_D} fill="#e8b45a" opacity="0.9" />
+          {/* The smooth line the traveller walks; measured, never drawn. */}
+          <path ref={roadRef} d={ROAD_D} fill="none" stroke="none" />
         </Layer>
 
         <div className="scene-pins" style={{ ['--enter' as string]: 5 }} aria-hidden="true">

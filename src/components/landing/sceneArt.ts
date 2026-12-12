@@ -1,27 +1,32 @@
-/* The landing scene's landscape, drawn by code.
+/* The landing scene's landscape, drawn by code as pixel art.
 
-   Every ridge, tree, house and star in the opening scene is generated here,
-   once, at module load, from fixed seeds. That gives three things a painted
-   bitmap could not:
+   Every ridge, tree, house, star and cloud in the opening scene is generated
+   here, once, at module load, from fixed seeds, on a grid of square "art
+   pixels" PX world units wide. Each art pixel is drawn as a vector square, so
+   the blocky look stays perfectly sharp at any size: the same scene is crisp
+   on a phone and on a 4K monitor, where a bitmap this wide would either blur
+   or weigh megabytes. It is also the same on every load, because the noise is
+   seeded.
 
-     - it is vector, so it is as sharp on a 4K monitor as on a phone, and it
-       ships as a few kilobytes of maths rather than megabytes of image;
-     - it is wide: the camera pans across a world about three screens long as
-       you scroll, and a bitmap that wide would be enormous;
-     - it is the same on every load, because the noise is seeded.
-
-   Coordinates are in "world units". The world is H units tall and every
-   layer is anchored to the bottom of the stage, so the units scale with the
-   stage height (see RoadScene.tsx). A layer at depth d moves d times as far
-   as the road when the camera pans, which is the whole parallax effect. */
+   Coordinates are in "world units". The world is H units tall (180 art pixels)
+   and every layer is anchored to the bottom of the stage, so the units scale
+   with the stage height (see RoadScene.tsx). A layer at depth d moves d times
+   as far as the road when the camera pans, which is the whole parallax
+   effect. Paths are built from horizontal and vertical runs only, and the
+   SVGs render with `shape-rendering: crispEdges`. */
 
 export const H = 900;
 /** How far the road runs, in world units. */
 export const WORLD_W = 3000;
+/** One art pixel, in world units. */
+export const PX = 5;
 
 /** How wide a layer at depth `d` must be to cover the widest stage while the
  *  camera pans the full road. Generous on purpose: paths are cheap. */
 export const layerWidth = (d: number) => Math.round(3000 + (WORLD_W + 200) * d);
+
+/** Snap to the art-pixel grid. */
+export const snap = (v: number) => Math.round(v / PX) * PX;
 
 /* ------------------------------------------------------------------ noise */
 
@@ -51,18 +56,37 @@ function valueNoise(seed: number, spacing: number) {
   };
 }
 
-const r1 = (n: number) => Math.round(n * 10) / 10;
+/** A rectangle on the grid, as a path fragment. */
+const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+
+/** Rows of art pixels from a little picture: one string per row, any
+ *  character in `on` is a filled pixel. Runs merge into one rectangle. */
+export function sprite(rows: string[], on: string, x0 = 0, y0 = 0, size = PX) {
+  let d = '';
+  rows.forEach((row, r) => {
+    let run = -1;
+    for (let c = 0; c <= row.length; c++) {
+      const filled = c < row.length && on.includes(row[c]!);
+      if (filled && run < 0) run = c;
+      if (!filled && run >= 0) {
+        d += rect(x0 + run * size, y0 + r * size, (c - run) * size, size);
+        run = -1;
+      }
+    }
+  });
+  return d;
+}
 
 /* ----------------------------------------------------------------- ridges */
 
 export interface Ridge {
   /** Closed silhouette, filled. */
   fill: string;
-  /** The top edge alone, for a thin line of sunlight along the crest. */
+  /** The top art pixel of every column: a line of sunlight along the crest. */
   rim: string;
-  /** Lit faces: a facet down the sun side of each peak. */
+  /** Lit faces: stepped shading down the sun side of each peak. */
   facets: string;
-  /** Height of the crest at x, for placing trees and houses on it. */
+  /** Height of the crest at x (snapped to the grid). */
   yAt: (x: number) => number;
 }
 
@@ -74,10 +98,9 @@ interface RidgeSpec {
   spacing: number;
   /** 0 = rolling hills, 1 = sharp peaks. */
   sharp: number;
-  step?: number;
 }
 
-export function ridge({ width, base, amp, seed, spacing, sharp, step = 6 }: RidgeSpec): Ridge {
+export function ridge({ width, base, amp, seed, spacing, sharp }: RidgeSpec): Ridge {
   const n1 = valueNoise(seed, spacing);
   const n2 = valueNoise(seed + 11, spacing / 2.3);
   const n3 = valueNoise(seed + 23, spacing / 5.7);
@@ -89,83 +112,74 @@ export function ridge({ width, base, amp, seed, spacing, sharp, step = 6 }: Ridg
     return base - amp * v;
   };
 
-  const xs: number[] = [];
+  const cols = Math.ceil(width / PX) + 1;
   const ys: number[] = [];
-  for (let x = 0; x <= width + step; x += step) {
-    xs.push(x);
-    ys.push(height(x));
-  }
+  for (let i = 0; i < cols; i++) ys.push(snap(height(i * PX + PX / 2)));
 
-  let rim = `M0 ${r1(ys[0]!)}`;
-  for (let i = 1; i < xs.length; i++) rim += `L${xs[i]!} ${r1(ys[i]!)}`;
-  const fill = `${rim}L${xs[xs.length - 1]} ${H}L0 ${H}Z`;
+  let top = `M0 ${ys[0]!}H${PX}`;
+  for (let i = 1; i < cols; i++) top += `V${ys[i]!}H${(i + 1) * PX}`;
+  const fill = `${top}V${H + PX}H0Z`;
 
-  /* Facets. Light comes from the right, so the lit face of each peak runs from
-     its summit down to the next valley on the right. The facet's lower edge is
-     a straight line from just under that valley back to below the summit: the
-     crisp, flat shading of a cut-paper landscape rather than a gradient. */
+  let rim = '';
+  for (let i = 0; i < cols; i++) rim += rect(i * PX, ys[i]!, PX, PX);
+
+  /* Light comes from the right, so the lit face of each peak runs from its
+     summit down to the next valley on its right. Each column of that face is
+     shaded a little way down from the crest, deeper near the summit: a
+     stepped, flat-lit face, the way a pixel artist would block it in. */
   let facets = '';
   if (sharp > 0.3) {
-    const peaks: number[] = [];
-    for (let i = 2; i < ys.length - 2; i++) {
-      if (
-        ys[i]! < ys[i - 1]! &&
-        ys[i]! <= ys[i + 1]! &&
-        ys[i]! < ys[i - 2]! &&
-        ys[i]! <= ys[i + 2]!
-      ) {
-        peaks.push(i);
-      }
-    }
-    for (const p of peaks) {
+    for (let p = 2; p < cols - 2; p++) {
+      const y = ys[p]!;
+      if (!(y < ys[p - 1]! && y <= ys[p + 1]! && y < ys[p - 2]! && y <= ys[p + 2]!)) continue;
       let v = p + 1;
-      while (v < ys.length - 1 && ys[v + 1]! >= ys[v]!) v++;
-      const drop = ys[v]! - ys[p]!;
+      while (v < cols - 1 && ys[v + 1]! >= ys[v]!) v++;
+      const drop = ys[v]! - y;
       if (drop < amp * 0.12) continue;
-      let d = `M${xs[p]!} ${r1(ys[p]!)}`;
-      for (let i = p + 1; i <= v; i++) d += `L${xs[i]!} ${r1(ys[i]!)}`;
-      const inset = (xs[v]! - xs[p]!) * 0.22;
-      d += `L${r1(xs[p]! + inset)} ${r1(ys[p]! + drop * 1.7)}Z`;
-      facets += d;
+      for (let i = p; i <= v; i++) {
+        const along = (i - p) / Math.max(1, v - p);
+        const depth = snap((drop * 0.9 + PX * 4) * (1 - along * 0.85));
+        if (depth > 0) facets += rect(i * PX, ys[i]! + PX, PX, depth);
+      }
     }
   }
 
-  const yAt = (x: number) => {
-    const i = Math.max(0, Math.min(ys.length - 2, Math.floor(x / step)));
-    const t = (x - xs[i]!) / step;
-    return ys[i]! + (ys[i + 1]! - ys[i]!) * t;
-  };
+  const yAt = (x: number) => ys[Math.max(0, Math.min(cols - 1, Math.floor(x / PX)))]!;
 
   return { fill, rim, facets, yAt };
 }
 
 /* ------------------------------------------------------------------ trees */
 
-/** One pine: three tiers and a stub of trunk, base centred on (x, y). */
+/** One pine: three widening tiers and a trunk, base centred on column x. */
 function pine(x: number, y: number, h: number) {
-  const w = h * 0.36;
-  const t = (k: number) => r1(y - h * k);
-  return (
-    `M${r1(x)} ${t(1)}` +
-    `L${r1(x + w * 0.55)} ${t(0.62)}L${r1(x + w * 0.3)} ${t(0.62)}` +
-    `L${r1(x + w * 0.8)} ${t(0.3)}L${r1(x + w * 0.45)} ${t(0.3)}` +
-    `L${r1(x + w)} ${t(0.08)}L${r1(x + w * 0.12)} ${t(0.08)}L${r1(x + w * 0.12)} ${r1(y + 4)}` +
-    `L${r1(x - w * 0.12)} ${r1(y + 4)}L${r1(x - w * 0.12)} ${t(0.08)}L${r1(x - w)} ${t(0.08)}` +
-    `L${r1(x - w * 0.45)} ${t(0.3)}L${r1(x - w * 0.8)} ${t(0.3)}` +
-    `L${r1(x - w * 0.3)} ${t(0.62)}L${r1(x - w * 0.55)} ${t(0.62)}Z`
-  );
+  const rows = Math.max(5, Math.round(h / PX));
+  const trunk = rows > 8 ? 2 : 1;
+  const canopy = rows - trunk;
+  const tier = Math.max(2, Math.floor(canopy / 3));
+  const cx = snap(x);
+  const top = snap(y) - rows * PX;
+  let d = '';
+  for (let r = 0; r < canopy; r++) {
+    const t = Math.min(2, Math.floor(r / tier));
+    const half = t + Math.floor(((r % tier) + 1) / 2) + (r >= canopy - 1 ? 1 : 0);
+    d += rect(cx - half * PX, top + r * PX, (half * 2 + 1) * PX, PX);
+  }
+  d += rect(cx, top + canopy * PX, PX, (trunk + 1) * PX);
+  return d;
 }
 
-/** A broadleaf: a lumpy crown on a trunk. */
+/** A broadleaf: a round, slightly lumpy crown on a trunk. */
 function broadleaf(x: number, y: number, h: number, rnd: () => number) {
-  const r = h * 0.32;
-  const cy = y - h + r;
-  let d = `M${r1(x - h * 0.05)} ${r1(y + 4)}L${r1(x - h * 0.04)} ${r1(cy)}L${r1(x + h * 0.04)} ${r1(cy)}L${r1(x + h * 0.05)} ${r1(y + 4)}Z`;
-  for (let k = 0; k < 4; k++) {
-    const ox = (rnd() - 0.5) * r * 1.3;
-    const oy = (rnd() - 0.5) * r * 0.9;
-    const rr = r * (0.6 + rnd() * 0.45);
-    d += `M${r1(x + ox - rr)} ${r1(cy + oy)}a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(rr * 2)} 0a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(-rr * 2)} 0Z`;
+  const R = Math.max(2, Math.round((h * 0.32) / PX));
+  const cx = snap(x);
+  const base = snap(y);
+  const cy = base - Math.round(h / PX) * PX + R * PX;
+  let d = rect(cx, cy, PX, base - cy + PX);
+  const lump = rnd() < 0.5 ? 1 : 0;
+  for (let dy = -R; dy <= R; dy++) {
+    const half = Math.round(Math.sqrt(R * R - dy * dy + R * 0.6)) + (dy < 0 ? 0 : lump);
+    d += rect(cx - half * PX, cy + dy * PX, (half * 2 + 1) * PX, PX);
   }
   return d;
 }
@@ -202,7 +216,7 @@ export function forest({
   let d = '';
   for (let x = rnd() * maxGap; x < width; x += minGap + rnd() * (maxGap - minGap)) {
     if (clear.some(([a, b]) => x > a && x < b)) continue;
-    const y = on.yAt(x) + rnd() * sink;
+    const y = on.yAt(x) + PX + rnd() * sink;
     const h = minH + rnd() * (maxH - minH);
     d += rnd() < broad ? broadleaf(x, y, h, rnd) : pine(x, y, h);
   }
@@ -211,28 +225,36 @@ export function forest({
 
 /* ---------------------------------------------------------------- village */
 
-/** Houses with pitched roofs and a clock tower, plus a separate path of their
- *  windows so the lamps can come on as the light goes. */
+/** Houses with stepped gable roofs and a clock tower, plus a separate path of
+ *  their windows so the lamps can come on as the light goes. */
 export function village(on: Ridge, from: number, to: number, seed: number) {
   const rnd = mulberry32(seed);
   let houses = '';
   let windows = '';
   const towerAt = from + (to - from) * 0.55;
-  for (let x = from; x < to; x += 26 + rnd() * 22) {
-    const y = on.yAt(x) + 6;
-    const isTower = Math.abs(x - towerAt) < 22;
-    const w = isTower ? 18 : 22 + rnd() * 16;
-    const h = isTower ? 64 : 16 + rnd() * 12;
-    const roof = isTower ? 22 : 10 + rnd() * 6;
-    houses += `M${r1(x)} ${r1(y)}L${r1(x)} ${r1(y - h)}L${r1(x + w / 2)} ${r1(y - h - roof)}L${r1(x + w)} ${r1(y - h)}L${r1(x + w)} ${r1(y)}Z`;
-    if (isTower) {
-      windows += `M${r1(x + w / 2)} ${r1(y - h + 10)}m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z`;
+  for (let x = from; x < to; x += 30 + rnd() * 20) {
+    const isTower = Math.abs(x - towerAt) < 24;
+    const left = snap(x);
+    const base = on.yAt(x + 10) + PX * 2;
+    const cols = isTower ? 3 : 5 + Math.floor(rnd() * 3) * 2;
+    const rows = isTower ? 13 : 3 + Math.floor(rnd() * 3);
+    const top = base - rows * PX;
+    houses += rect(left, top, cols * PX, rows * PX);
+    /* The gable: each row up one pixel narrower on both sides. */
+    const roofRows = Math.ceil(cols / 2);
+    for (let r = 1; r <= roofRows; r++) {
+      const inset = r - 1;
+      const w = cols - inset * 2;
+      if (w <= 0) break;
+      houses += rect(left + inset * PX, top - r * PX, w * PX, PX);
     }
-    const rows = isTower ? 2 : 1;
-    for (let rr = 0; rr < rows; rr++) {
-      const wy = y - h * (isTower ? 0.35 + rr * 0.25 : 0.62);
-      if (rnd() < 0.75) windows += `M${r1(x + w * 0.22)} ${r1(wy)}h4v5h-4Z`;
-      if (!isTower && rnd() < 0.55) windows += `M${r1(x + w * 0.62)} ${r1(wy)}h4v5h-4Z`;
+    if (isTower) {
+      windows += rect(left + PX, top + PX * 2, PX, PX * 2);
+      windows += rect(left + PX, top + PX * 7, PX, PX);
+    } else {
+      const wy = top + PX * Math.max(1, rows - 2);
+      if (rnd() < 0.8) windows += rect(left + PX, wy, PX, PX);
+      if (rnd() < 0.6) windows += rect(left + (cols - 2) * PX, wy, PX, PX);
     }
   }
   return { houses, windows };
@@ -242,25 +264,92 @@ export function village(on: Ridge, from: number, to: number, seed: number) {
 
 export function stars(width: number, seed: number, count: number) {
   const rnd = mulberry32(seed);
-  const small: string[] = [];
+  let d = '';
   const bright: Array<{ x: number; y: number }> = [];
   for (let i = 0; i < count; i++) {
-    const x = rnd() * width;
+    const x = snap(rnd() * width);
     /* Weighted toward the top of the sky. */
-    const y = Math.pow(rnd(), 1.6) * H * 0.55;
-    const r = 0.6 + rnd() * 1.1;
-    small.push(
-      `M${r1(x - r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 0 ${r1(r * 2)} 0a${r1(r)} ${r1(r)} 0 1 0 ${r1(-r * 2)} 0Z`,
-    );
-    if (i % 14 === 0) bright.push({ x: r1(x), y: r1(y) });
+    const y = snap(Math.pow(rnd(), 1.6) * H * 0.55);
+    const s = rnd() < 0.2 ? PX : PX * 0.6;
+    d += rect(x, y, s, s);
+    if (i % 14 === 0) bright.push({ x, y });
   }
-  return { d: small.join(''), bright };
+  return { d, bright };
+}
+
+/* ----------------------------------------------------------------- clouds */
+
+/** A flat-bottomed pixel cumulus, `w` pixels wide: a lit underside and a
+ *  shadowed top, returned as two paths on a (w x 6)-pixel box. */
+export function cloud(w: number, seed: number) {
+  const rnd = mulberry32(seed);
+  const rows: string[] = [];
+  const humps = [0.25 + rnd() * 0.15, 0.55 + rnd() * 0.15];
+  for (let r = 0; r < 6; r++) {
+    let row = '';
+    for (let c = 0; c < w; c++) {
+      const u = c / w;
+      const lift = Math.max(
+        ...humps.map((hx, k) => (k ? 4 : 5) - Math.abs(u - hx) * w * (k ? 0.55 : 0.4)),
+      );
+      const edge = Math.min(c, w - 1 - c);
+      const height = Math.min(6, Math.max(edge > 1 ? 2 : 1, Math.round(lift)));
+      row += 5 - r < height ? (r >= 4 ? 'L' : 'S') : '.';
+    }
+    rows.push(row);
+  }
+  return {
+    w: w * PX,
+    h: 6 * PX,
+    shade: sprite(rows, 'S'),
+    lit: sprite(rows, 'L'),
+  };
+}
+
+/* ------------------------------------------------------------ sun and moon */
+
+/** A pixel disc, `r` pixels in radius, in horizontal bands so it can be
+ *  coloured hottest at the bottom. Returns one path per band. */
+export function disc(r: number, bands: number) {
+  const out: string[] = Array.from({ length: bands }, () => '');
+  const size = r * 2;
+  for (let row = 0; row < size; row++) {
+    const dy = row - r + 0.5;
+    const half = Math.sqrt(Math.max(0, r * r - dy * dy));
+    const c0 = Math.round(r - half);
+    const c1 = Math.round(r + half);
+    if (c1 <= c0) continue;
+    const band = Math.min(bands - 1, Math.floor((row / size) * bands));
+    out[band] += rect(c0 * PX, row * PX, (c1 - c0) * PX, PX);
+  }
+  return { size: size * PX, bands: out };
+}
+
+/** A crescent: a disc with a disc bitten out of its upper left. */
+export function crescent(r: number) {
+  const rows: string[] = [];
+  for (let row = 0; row < r * 2; row++) {
+    let s = '';
+    for (let c = 0; c < r * 2; c++) {
+      const x = c - r + 0.5;
+      const y = row - r + 0.5;
+      const inMoon = x * x + y * y <= r * r;
+      const bx = x + r * 0.55;
+      const by = y + r * 0.3;
+      const inBite = bx * bx + by * by <= r * r * 0.85;
+      s += inMoon && !inBite ? 'M' : '.';
+    }
+    rows.push(s);
+  }
+  return { size: r * 2 * PX, d: sprite(rows, 'M') };
 }
 
 /* ------------------------------------------------------------------- road */
 
-/** The road, through a smooth Catmull-Rom curve. It starts off the left edge
- *  and runs past the right end of the world so the camera never sees a cut. */
+/** The road's line, through a smooth Catmull-Rom curve. It starts off the
+ *  left edge and runs past the right end of the world so the camera never
+ *  sees a cut. The traveller walks this curve; what is drawn is the same
+ *  curve stepped onto the pixel grid. */
 const ROAD_POINTS: Array<[number, number]> = [
   [-80, 812],
   [180, 790],
@@ -277,54 +366,117 @@ const ROAD_POINTS: Array<[number, number]> = [
   [3200, 716],
 ];
 
-function catmull(points: Array<[number, number]>) {
-  let d = `M${points[0]![0]} ${points[0]![1]}`;
+type Seg = [number, number, number, number, number, number, number, number];
+
+function segments(points: Array<[number, number]>): Seg[] {
+  const out: Seg[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[Math.max(0, i - 1)]!;
     const p1 = points[i]!;
     const p2 = points[i + 1]!;
     const p3 = points[Math.min(points.length - 1, i + 2)]!;
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += `C${r1(c1x)} ${r1(c1y)} ${r1(c2x)} ${r1(c2y)} ${p2[0]} ${p2[1]}`;
+    out.push([
+      p1[0],
+      p1[1],
+      p1[0] + (p2[0] - p0[0]) / 6,
+      p1[1] + (p2[1] - p0[1]) / 6,
+      p2[0] - (p3[0] - p1[0]) / 6,
+      p2[1] - (p3[1] - p1[1]) / 6,
+      p2[0],
+      p2[1],
+    ]);
   }
-  return d;
+  return out;
 }
 
-export const ROAD_D = catmull(ROAD_POINTS);
+const SEGS = segments(ROAD_POINTS);
 
-/** The ground the road runs on: everything below a line a little above it. */
-export const GROUND_D = (() => {
-  const lifted = ROAD_POINTS.map(([x, y], i) => [x, y - 34 - (i % 2 ? 10 : 0)] as [number, number]);
-  return `${catmull(lifted)}L3200 ${H + 40}L-80 ${H + 40}Z`;
+export const ROAD_D =
+  `M${ROAD_POINTS[0]![0]} ${ROAD_POINTS[0]![1]}` +
+  SEGS.map((s) => `C${s[2]} ${s[3]} ${s[4]} ${s[5]} ${s[6]} ${s[7]}`).join('');
+
+/** The road's height at x, read off the curve. */
+const roadY = (() => {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (const [x0, y0, x1, y1, x2, y2, x3, y3] of SEGS) {
+    for (let k = 0; k < 64; k++) {
+      const t = k / 64;
+      const u = 1 - t;
+      xs.push(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3);
+      ys.push(u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3);
+    }
+  }
+  return (x: number) => {
+    let i = 1;
+    while (i < xs.length - 1 && xs[i]! < x) i++;
+    const xa = xs[i - 1]!;
+    const xb = xs[i]!;
+    const k = xb === xa ? 0 : Math.min(1, Math.max(0, (x - xa) / (xb - xa)));
+    return ys[i - 1]! + (ys[i]! - ys[i - 1]!) * k;
+  };
 })();
 
-/** Grass along the road's upper verge, drawn as short blades. */
-export const VERGE_D = (() => {
-  const rnd = mulberry32(77);
-  const lifted = ROAD_POINTS.map(([x, y]) => [x, y - 30] as [number, number]);
-  const yAt = (x: number) => {
-    for (let i = 0; i < lifted.length - 1; i++) {
-      const [x0, y0] = lifted[i]!;
-      const [x1, y1] = lifted[i + 1]!;
-      if (x >= x0 && x <= x1) {
-        const t = (x - x0) / (x1 - x0);
-        const u = (1 - Math.cos(t * Math.PI)) / 2;
-        return y0 + (y1 - y0) * u;
-      }
-    }
-    return lifted[lifted.length - 1]![1];
-  };
+const ROAD_FROM = -80;
+const ROAD_TO = 3200;
+
+/** A band following the road, `above` and `below` world units from its line,
+ *  stepped onto the grid. */
+function band(above: number, below: number) {
+  let top = '';
+  let bottom = '';
+  for (let x = ROAD_FROM; x < ROAD_TO; x += PX) {
+    const y = roadY(x + PX / 2);
+    const t = snap(y - above);
+    const b = snap(y + below);
+    top += top ? `V${t}H${x + PX}` : `M${x} ${t}H${x + PX}`;
+    bottom = `V${b}H${x}` + bottom;
+  }
+  return `${top}${bottom}Z`;
+}
+
+export const ROAD_EDGE_D = band(16, 16);
+export const ROAD_BED_D = band(11, 11);
+
+/** The dashed line down the middle: two pixels on, two off. */
+export const ROAD_DASH_D = (() => {
   let d = '';
-  for (let x = -60; x < 3180; x += 5 + rnd() * 9) {
-    const y = yAt(x) - 4;
-    const h = 6 + rnd() * 12;
-    const lean = (rnd() - 0.5) * 8;
-    d += `M${r1(x - 1.6)} ${r1(y + 2)}L${r1(x + lean)} ${r1(y - h)}L${r1(x + 1.6)} ${r1(y + 2)}Z`;
+  let i = 0;
+  for (let x = ROAD_FROM; x < ROAD_TO; x += PX, i++) {
+    if (i % 4 > 1) continue;
+    d += rect(x, snap(roadY(x + PX / 2) - PX / 2), PX, PX);
   }
   return d;
+})();
+
+/** Where the traveller's feet go at x: on the pixel row of the dashes. */
+export const roadFootY = (x: number) => snap(roadY(x) - PX / 2) + PX;
+
+/** The ground the road runs on: everything below a bank a little above it. */
+export const GROUND_D = (() => {
+  const rnd = mulberry32(61);
+  let d = '';
+  let lift = 0;
+  for (let x = ROAD_FROM; x < ROAD_TO; x += PX) {
+    if (rnd() < 0.12) lift = Math.max(-2, Math.min(3, lift + (rnd() < 0.5 ? -1 : 1)));
+    const y = snap(roadY(x + PX / 2) - 34) - lift * PX;
+    d += d ? `V${y}H${x + PX}` : `M${x} ${y}H${x + PX}`;
+  }
+  return `${d}V${H + PX}H${ROAD_FROM}Z`;
+})();
+
+/** Grass along the road's upper verge, as single-pixel blades of one to three
+ *  pixels, and the odd flower. */
+export const VERGE_D = (() => {
+  const rnd = mulberry32(77);
+  let grass = '';
+  let flowers = '';
+  for (let x = ROAD_FROM; x < ROAD_TO; x += PX) {
+    const y = snap(roadY(x + PX / 2) - 22);
+    if (rnd() < 0.55) grass += rect(x, y - PX * Math.floor(rnd() * 3), PX, PX * 3);
+    if (rnd() < 0.035) flowers += rect(x, y - PX * 3, PX, PX);
+  }
+  return { grass, flowers };
 })();
 
 /* -------------------------------------------------------- the whole scene
@@ -358,9 +510,9 @@ export const SCENE = {
       seed: 7,
       minGap: 30,
       maxGap: 140,
-      minH: 10,
-      maxH: 18,
-      sink: 30,
+      minH: 15,
+      maxH: 25,
+      sink: 20,
     }),
   },
   hills: {
@@ -370,10 +522,10 @@ export const SCENE = {
       width: HILLS_W,
       on: hills,
       seed: 13,
-      minGap: 9,
+      minGap: 12,
       maxGap: 46,
-      minH: 18,
-      maxH: 34,
+      minH: 25,
+      maxH: 40,
       broad: 0.25,
       clear: [
         [HILLS_W * 0.36 - 20, HILLS_W * 0.36 + 320],
@@ -390,10 +542,10 @@ export const SCENE = {
       width: WOOD_W,
       on: wood,
       seed: 19,
-      minGap: 7,
-      maxGap: 26,
-      minH: 34,
-      maxH: 62,
+      minGap: 12,
+      maxGap: 30,
+      minH: 40,
+      maxH: 70,
       broad: 0.3,
     }),
   },
@@ -413,4 +565,7 @@ export const SCENE = {
     }),
   },
   stars: stars(3200, 101, 190),
+  clouds: [cloud(64, 3), cloud(90, 8), cloud(52, 12)],
+  sun: disc(15, 5),
+  moon: crescent(6),
 };

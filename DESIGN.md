@@ -102,6 +102,12 @@ place the rules above are relaxed.
   signpost the words change to that section. Scroll drives position; time
   only drives the small ambient loops (the walk cycle, clouds, birds,
   fireflies, stars), which pause when the scene is off screen.
+- It is pixel art: the landscape, the traveller, the sun, moon, clouds and
+  signposts are drawn as square art pixels (5 world units each) in vector
+  form with crisp edges, so they stay sharp at any size, 4K included. Skies
+  and glows are hard-edged colour bands, not soft gradients, and the sprite
+  motion (the walk cycle, birds, flags, the title card) moves in steps. Text
+  stays in the app's own fonts so it reads cleanly.
 - Everything moves by `transform` or `opacity`, one scroll handler per frame.
 - Below the scene, sections rise in once as they arrive (`data-reveal`), and
   the dotted road line inks itself down into the page.

@@ -1,7 +1,7 @@
 /* The landing page's opening title.
 
-   About two seconds, once per visit: the dotted road inks itself across the
-   dark, a signpost pops up for each of the four sections and the test at the
+   About two seconds, once per visit: the pixel road inks itself across the
+   dark, a dash at a time, a signpost pops up for each of the four sections and the test at the
    end, the name rises in, and the curtain lifts off the landscape behind it.
 
    It never plays twice in a session, never for reduced motion, never when the
@@ -34,15 +34,25 @@ export function shouldPlayIntro(): boolean {
   return true;
 }
 
-/* The road as drawn in the curtain: a wide, gentle S with five stops. */
-const ROAD = 'M 20 92 C 110 92 120 40 200 46 S 300 96 380 74 S 470 30 500 34';
-const STOPS = [
-  { x: 92, y: 76 },
-  { x: 196, y: 46 },
-  { x: 300, y: 84 },
-  { x: 404, y: 66 },
-];
-const SUMMIT = { x: 500, y: 34 };
+/* The road as drawn in the curtain, in the scene's pixel style: a gentle S
+   of square dashes on a 4-unit grid, inked in one dash after another, with
+   five stops along it. */
+const G = 4;
+const ROAD_FROM = 20;
+const ROAD_TO = 500;
+const roadY = (x: number) => {
+  const u = (x - ROAD_FROM) / (ROAD_TO - ROAD_FROM);
+  return 66 - 24 * Math.sin(u * Math.PI * 2.2 + 0.35) - u * 14;
+};
+const snapG = (v: number) => Math.round(v / G) * G;
+const DASHES: Array<{ x: number; y: number; t: number }> = [];
+for (let x = ROAD_FROM, i = 0; x < ROAD_TO; x += G, i++) {
+  if (i % 4 > 1) continue;
+  DASHES.push({ x, y: snapG(roadY(x)), t: (x - ROAD_FROM) / (ROAD_TO - ROAD_FROM) });
+}
+const stop = (x: number) => ({ x: snapG(x), y: snapG(roadY(x)) });
+const STOPS = [stop(96), stop(196), stop(300), stop(404)];
+const SUMMIT = stop(492);
 
 export function IntroCurtain({ onDone }: { onDone: () => void }) {
   const [skipping, setSkipping] = useState(false);
@@ -77,57 +87,47 @@ export function IntroCurtain({ onDone }: { onDone: () => void }) {
   return (
     <div className={`intro-curtain ${skipping ? 'is-skipping' : ''}`} aria-hidden="true">
       <div className="intro-curtain-inner">
-        <svg viewBox="0 0 520 120" role="presentation">
-          <defs>
-            <mask id="intro-road-mask" maskUnits="userSpaceOnUse">
-              <path
-                className="intro-road-mask"
-                d={ROAD}
-                pathLength={1}
-                fill="none"
-                stroke="#fff"
-                strokeWidth="12"
-                strokeLinecap="round"
-              />
-            </mask>
-          </defs>
-          <path
-            d={ROAD}
-            fill="none"
-            stroke="#e8b45a"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray="0 12"
-            mask="url(#intro-road-mask)"
-          />
+        <svg viewBox="0 0 520 120" role="presentation" shapeRendering="crispEdges">
+          {DASHES.map((d) => (
+            <rect
+              key={d.x}
+              className="intro-dash"
+              x={d.x}
+              y={d.y - G / 2}
+              width={G}
+              height={G}
+              fill="#e8b45a"
+              style={{ animationDelay: `${(0.15 + d.t * 1.05).toFixed(3)}s` }}
+            />
+          ))}
           {STOPS.map((s, i) => (
             <g
               key={REGION_ORDER[i]}
               className="intro-pin"
               style={{ animationDelay: `${0.32 + i * 0.2}s` }}
             >
-              <line x1={s.x} y1={s.y} x2={s.x} y2={s.y - 24} stroke="#6b5043" strokeWidth="2" />
-              <circle
-                cx={s.x}
-                cy={s.y - 26}
-                r="5.5"
+              <rect x={s.x - 1} y={s.y - 24} width={G / 2} height={22} fill="#6b5043" />
+              <rect
+                x={s.x - G}
+                y={s.y - 32}
+                width={G * 2}
+                height={G * 2}
                 fill={REGIONS[REGION_ORDER[i] ?? 'english'].color}
               />
             </g>
           ))}
           <g className="intro-pin" style={{ animationDelay: '1.12s' }}>
-            <line
-              x1={SUMMIT.x}
-              y1={SUMMIT.y}
-              x2={SUMMIT.x}
-              y2={SUMMIT.y - 28}
-              stroke="#6b5043"
-              strokeWidth="2"
-            />
-            <path
-              d={`M ${SUMMIT.x} ${SUMMIT.y - 28} l 16 4 l -16 5 z`}
-              fill="oklch(var(--c-region-summit))"
-            />
+            <rect x={SUMMIT.x - 1} y={SUMMIT.y - 30} width={G / 2} height={28} fill="#6b5043" />
+            {[0, 1, 2].map((k) => (
+              <rect
+                key={k}
+                x={SUMMIT.x + 1}
+                y={SUMMIT.y - 30 + k * G}
+                width={G * (3 - k) + (k === 1 ? 0 : 2)}
+                height={G}
+                fill="oklch(var(--c-region-summit))"
+              />
+            ))}
           </g>
         </svg>
         <p className="intro-wordmark wordmark" translate="no">

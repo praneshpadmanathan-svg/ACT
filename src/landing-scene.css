@@ -8,6 +8,12 @@
    cropped). Every layer reads those through calc() with its own depth `--d`,
    so a frame is one style write on one element.
 
+   The scene is pixel art. Every shape is drawn as square art pixels in
+   vector form (see sceneArt.ts) with crisp edges, so it stays sharp at any
+   size, 4K and high-DPI screens included. The styles here keep to the same
+   look: hard-edged colour bands instead of soft gradients, square stars and
+   fireflies, and motion that moves in steps where a sprite would.
+
    Everything that moves, moves by transform or opacity. The stage and the
    curtain carry the dark palette in both themes (see the token block in
    index.css), because the scene is lit by a sunset whatever the app's theme. */
@@ -22,7 +28,7 @@
   place-items: center;
   background: #120d11;
   color: oklch(var(--c-parchment));
-  animation: curtain-lift 0.85s cubic-bezier(0.7, 0, 0.2, 1) 1.75s both;
+  animation: curtain-lift 0.85s steps(15, end) 1.75s both;
 }
 .intro-curtain.is-skipping {
   animation-delay: 0s;
@@ -43,16 +49,13 @@
   height: auto;
   overflow: visible;
 }
-.intro-road-mask {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  animation: intro-draw 1.05s cubic-bezier(0.45, 0, 0.25, 1) 0.15s forwards;
+.intro-dash {
+  opacity: 0;
+  animation: intro-dot 0.01s steps(1, end) both;
 }
 .intro-pin {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
   opacity: 0;
-  animation: intro-pin 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation: intro-pin 0.36s steps(3, end) both;
 }
 .intro-wordmark {
   display: flex;
@@ -63,13 +66,13 @@
   display: inline-block;
   white-space: pre;
   opacity: 0;
-  animation: intro-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: intro-letter 0.42s steps(3, end) both;
 }
 .intro-tagline {
   font-size: 0.875rem;
   color: oklch(var(--c-parchment-dim));
   opacity: 0;
-  animation: intro-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both;
+  animation: intro-letter 0.42s steps(3, end) 1.15s both;
 }
 
 @keyframes curtain-lift {
@@ -87,15 +90,15 @@
     transform: translateY(-28px);
   }
 }
-@keyframes intro-draw {
+@keyframes intro-dot {
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 @keyframes intro-pin {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.4);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -105,7 +108,7 @@
 @keyframes intro-letter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -150,21 +153,38 @@
   pointer-events: none;
 }
 .scene-sky {
+  /* Hard-edged bands, as a pixel sky is painted. */
   background: linear-gradient(
     180deg,
-    #14111e 0%,
-    #251d38 18%,
-    #4a2f50 34%,
-    #8a4558 46%,
-    #cf6e4f 56%,
-    #f0a25b 64%,
-    #f7cb7f 71%,
-    #e99a62 80%,
-    #6e3f4d 100%
+    #14111e 0 12%,
+    #1c1629 12% 20%,
+    #251d38 20% 27%,
+    #33243f 27% 33%,
+    #4a2f50 33% 38%,
+    #6a3a55 38% 43%,
+    #8a4558 43% 48%,
+    #ad5856 48% 52%,
+    #cf6e4f 52% 56%,
+    #e2864f 56% 60%,
+    #f0a25b 60% 64%,
+    #f6b96c 64% 68%,
+    #f7cb7f 68% 72%,
+    #efb06e 72% 77%,
+    #e99a62 77% 83%,
+    #a9604f 83% 90%,
+    #6e3f4d 90% 100%
   );
 }
 .scene-sky-night {
-  background: linear-gradient(180deg, #05060f 0%, #0b0d22 35%, #1a1632 62%, #2a1f36 100%);
+  background: linear-gradient(
+    180deg,
+    #05060f 0 20%,
+    #080a19 20% 35%,
+    #0b0d22 35% 48%,
+    #13122b 48% 62%,
+    #1a1632 62% 78%,
+    #2a1f36 78% 100%
+  );
   opacity: clamp(0, calc((var(--p) - 0.28) * 1.7), 0.94);
 }
 .scene-veil {
@@ -176,9 +196,12 @@
   height: 62%;
   background: linear-gradient(
     180deg,
-    rgb(14 10 20 / 0.78) 0%,
-    rgb(14 10 20 / 0.42) 42%,
-    rgb(14 10 20 / 0) 100%
+    rgb(14 10 20 / 0.78) 0 18%,
+    rgb(14 10 20 / 0.6) 18% 34%,
+    rgb(14 10 20 / 0.42) 34% 52%,
+    rgb(14 10 20 / 0.22) 52% 72%,
+    rgb(14 10 20 / 0.08) 72% 88%,
+    rgb(14 10 20 / 0) 88% 100%
   );
 }
 
@@ -198,6 +221,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  shape-rendering: crispEdges;
 }
 
 .scene-stars {
@@ -215,11 +239,10 @@
 }
 .scene-twinkles span {
   position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
+  width: calc(5px * var(--s));
+  height: calc(5px * var(--s));
   background: #fff6de;
-  animation: twinkle 3.6s ease-in-out infinite;
+  animation: twinkle 3.6s steps(4, end) infinite;
 }
 
 .scene-sun {
@@ -238,31 +261,37 @@
 .scene-sun-halo,
 .scene-sun-disc {
   position: absolute;
-  border-radius: 50%;
 }
 .scene-sun-halo {
   inset: -170%;
+  /* Rings of glow with hard edges, like a dithered pixel halo. */
   background: radial-gradient(
     circle,
-    rgb(255 196 120 / 0.5) 0%,
-    rgb(255 150 90 / 0.18) 34%,
-    rgb(255 140 90 / 0) 62%
+    rgb(255 196 120 / 0.42) 0 18%,
+    rgb(255 176 110 / 0.28) 18% 28%,
+    rgb(255 160 100 / 0.16) 28% 40%,
+    rgb(255 150 90 / 0.07) 40% 54%,
+    rgb(255 140 90 / 0) 54%
   );
   opacity: clamp(0, calc(1 - var(--p) * 1.6), 1);
 }
 .scene-sun-disc {
   inset: 0;
-  background: radial-gradient(circle at 50% 45%, #fff6d0 0%, #ffd27c 46%, #f5994e 100%);
+  width: 100%;
+  height: 100%;
 }
 
+.scene-moon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .scene-moon {
   position: absolute;
   right: 16%;
   top: calc(var(--oy) + 110px * var(--s));
-  width: calc(54px * var(--s));
+  width: calc(65px * var(--s));
   aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset calc(13px * var(--s)) calc(-5px * var(--s)) 0 0 #f2e6c6;
   opacity: clamp(0, calc((var(--p) - 0.52) * 3), 1);
   transform: translate3d(calc(var(--cam) * -0.04), calc((1 - var(--p)) * 90px), 0);
   pointer-events: none;
@@ -279,9 +308,12 @@
   height: calc(170px * var(--s));
   background: linear-gradient(
     180deg,
-    rgb(246 160 110 / 0) 0%,
-    rgb(246 160 110 / 0.3) 58%,
-    rgb(246 160 110 / 0) 100%
+    rgb(246 160 110 / 0) 0 22%,
+    rgb(246 160 110 / 0.12) 22% 40%,
+    rgb(246 160 110 / 0.22) 40% 52%,
+    rgb(246 160 110 / 0.3) 52% 66%,
+    rgb(246 160 110 / 0.16) 66% 82%,
+    rgb(246 160 110 / 0) 82% 100%
   );
   opacity: clamp(0, calc(1 - var(--p) * 1.2), 1);
 }
@@ -290,14 +322,16 @@
   height: calc(150px * var(--s));
   background: linear-gradient(
     180deg,
-    rgb(214 120 120 / 0) 0%,
-    rgb(214 120 120 / 0.22) 60%,
-    rgb(214 120 120 / 0) 100%
+    rgb(214 120 120 / 0) 0 26%,
+    rgb(214 120 120 / 0.1) 26% 44%,
+    rgb(214 120 120 / 0.22) 44% 70%,
+    rgb(214 120 120 / 0.1) 70% 86%,
+    rgb(214 120 120 / 0) 86% 100%
   );
   opacity: clamp(0.25, calc(1 - var(--p)), 1);
 }
 
-/* Stratus: long thin bands, lit from below by the sun. */
+/* Pixel clouds: flat-bottomed, lit from below by the sun. */
 .scene-clouds {
   position: absolute;
   inset: 0;
@@ -307,47 +341,27 @@
 }
 .cloud {
   position: absolute;
-  height: calc(16px * var(--s));
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgb(255 205 160 / 0.5), rgb(196 104 112 / 0.34));
-  animation: cloud-drift 70s ease-in-out infinite alternate;
-}
-.cloud::before,
-.cloud::after {
-  content: '';
-  position: absolute;
-  border-radius: 999px;
-  background: inherit;
-}
-.cloud::before {
-  left: 18%;
-  right: 30%;
-  top: calc(-11px * var(--s));
-  height: calc(13px * var(--s));
-}
-.cloud::after {
-  left: 46%;
-  right: -12%;
-  top: calc(12px * var(--s));
-  height: calc(10px * var(--s));
-  opacity: 0.7;
+  display: block;
+  height: auto;
+  shape-rendering: crispEdges;
+  animation: cloud-drift 70s steps(140, end) infinite alternate;
 }
 .cloud-a {
   left: 6%;
   top: calc(var(--oy) + 250px * var(--s));
-  width: calc(360px * var(--s));
+  width: calc(320px * var(--s));
 }
 .cloud-b {
   left: 54%;
   top: calc(var(--oy) + 330px * var(--s));
-  width: calc(480px * var(--s));
+  width: calc(450px * var(--s));
   animation-duration: 90s;
   animation-direction: alternate-reverse;
 }
 .cloud-c {
   left: 108%;
   top: calc(var(--oy) + 200px * var(--s));
-  width: calc(300px * var(--s));
+  width: calc(260px * var(--s));
   animation-duration: 80s;
 }
 
@@ -364,8 +378,15 @@
 .scene-birds svg {
   position: absolute;
   height: auto;
-  animation: flap 0.42s ease-in-out infinite alternate;
-  transform-origin: 50% 70%;
+}
+/* Two frames, wings up and wings down, swapped rather than squashed. */
+.scene-birds .bird-up,
+.scene-birds .bird-down {
+  animation: frame-swap 0.42s steps(1, end) infinite;
+  animation-delay: var(--flap-delay, 0s);
+}
+.scene-birds .bird-down {
+  animation-delay: calc(var(--flap-delay, 0s) - 0.21s);
 }
 
 /* Signposts stand on the road; JS places each one in world space. */
@@ -377,7 +398,7 @@
   pointer-events: none;
 }
 .scene-pins-in {
-  animation: scene-rise 1.1s var(--ease-out) calc(var(--enter-delay) + 0.5s) both;
+  animation: scene-rise 1.1s steps(9, end) calc(var(--enter-delay) + 0.5s) both;
 }
 .scene-pin {
   position: absolute;
@@ -386,55 +407,54 @@
 }
 .scene-pin-post {
   position: absolute;
-  left: -1.5px;
-  bottom: calc(-6px * var(--s));
-  width: 3px;
-  height: calc(82px * var(--s));
-  border-radius: 2px;
+  left: calc(-2.5px * var(--s));
+  bottom: calc(-5px * var(--s));
+  width: calc(5px * var(--s));
+  height: calc(80px * var(--s));
   background: #3d2a22;
+  box-shadow: inset calc(-2px * var(--s)) 0 0 #2a1c17;
 }
 .scene-pin-post::before {
-  /* The seal at the top of the post, in the road's colour. */
+  /* The seal at the top of the post, in the road's colour: a square art
+     pixel block with a dark outline. */
   content: '';
   position: absolute;
   left: 50%;
-  top: calc(-5px * var(--s));
-  width: calc(11px * var(--s));
-  aspect-ratio: 1;
-  border-radius: 50%;
+  top: calc(-10px * var(--s));
+  width: calc(15px * var(--s));
+  height: calc(15px * var(--s));
   background: var(--pin);
   transform: translateX(-50%);
-  box-shadow: 0 0 0 2px #1a1216;
+  box-shadow: 0 0 0 calc(2.5px * var(--s)) #1a1216;
 }
 .scene-pin-post::after {
   content: '';
   position: absolute;
   left: 50%;
-  top: calc(-5px * var(--s));
-  width: calc(11px * var(--s));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid var(--pin);
+  top: calc(-10px * var(--s));
+  width: calc(15px * var(--s));
+  height: calc(15px * var(--s));
+  border: calc(2.5px * var(--s)) solid var(--pin);
   transform: translate(-50%, 0) scale(1);
   opacity: 0;
 }
 .scene-pin.is-reached .scene-pin-post::after {
-  animation: pin-ring 1.1s var(--ease-out);
+  animation: pin-ring 0.8s steps(5, end);
 }
+/* A pixel pennant that runs up the post in steps when the traveller arrives. */
 .scene-pin-flag {
   position: absolute;
-  left: 1.5px;
-  bottom: calc(46px * var(--s));
+  left: calc(2.5px * var(--s));
+  bottom: calc(45px * var(--s));
   width: calc(30px * var(--s));
-  height: calc(19px * var(--s));
+  height: calc(20px * var(--s));
   background: var(--pin);
-  clip-path: polygon(0 0, 100% 18%, 78% 50%, 100% 82%, 0 100%);
-  transform-origin: 0 50%;
-  transform: translateY(calc(28px * var(--s))) scaleX(0.55);
+  clip-path: polygon(0 0, 66.6% 0, 66.6% 25%, 100% 25%, 100% 75%, 66.6% 75%, 66.6% 100%, 0 100%);
+  transform: translateY(calc(30px * var(--s)));
   opacity: 0.5;
   transition:
-    transform 0.7s cubic-bezier(0.22, 1.4, 0.36, 1),
-    opacity 0.4s var(--ease-out);
+    transform 0.5s steps(6, end),
+    opacity 0.2s steps(2, end);
 }
 .scene-pin.is-reached .scene-pin-flag {
   transform: none;
@@ -443,33 +463,37 @@
 .scene-pin-label {
   position: absolute;
   left: 0;
-  bottom: calc(96px * var(--s));
+  bottom: calc(100px * var(--s));
   transform: translate(-50%, 6px);
   white-space: nowrap;
+  padding: 0.2rem 0.5rem;
   font-size: 0.8125rem;
   font-weight: 500;
   color: #f6e8cc;
-  text-shadow: 0 1px 2px rgb(10 6 12 / 0.9);
+  background: #160f1a;
+  border: 2px solid var(--pin);
+  box-shadow: 3px 3px 0 0 rgb(10 6 12 / 0.7);
   opacity: 0.55;
   transition:
-    opacity 0.4s var(--ease-out),
-    transform 0.5s var(--ease-out);
+    opacity 0.3s steps(3, end),
+    transform 0.3s steps(3, end);
 }
 .scene-pin.is-reached .scene-pin-label {
   opacity: 1;
   transform: translate(-50%, 0);
 }
 
-/* The traveller. JS sets the transform; the box's bottom centre is the feet. */
+/* The traveller, a 12 x 18 pixel sprite drawn at the scene's own pixel size,
+   so its pixels match the landscape's. JS sets the transform; the box's
+   bottom centre is the feet. */
 .traveller {
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(64px * var(--s) * 0.82);
-  height: calc(100px * var(--s) * 0.82);
-  margin-left: calc(-32px * var(--s) * 0.82);
-  margin-top: calc(-98px * var(--s) * 0.82);
-  transform-origin: 50% 98%;
+  width: calc(60px * var(--s));
+  height: calc(90px * var(--s));
+  margin-left: calc(-30px * var(--s));
+  margin-top: calc(-90px * var(--s));
   will-change: transform;
   pointer-events: none;
 }
@@ -477,7 +501,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  animation: traveller-in 0.9s var(--ease-out) calc(var(--enter-delay) + 0.75s) both;
+  animation: traveller-in 0.9s steps(6, end) calc(var(--enter-delay) + 0.75s) both;
 }
 .traveller-figure {
   position: relative;
@@ -485,54 +509,56 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  transition: transform 0.25s var(--ease-out);
 }
 .is-back .traveller-figure {
   transform: scaleX(-1);
 }
 .traveller-glow {
   position: absolute;
-  left: 84%;
-  top: 30%;
+  left: 92%;
+  top: 66%;
   width: calc(190px * var(--s));
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgb(255 206 120 / 0.55) 0%, rgb(255 180 100 / 0) 62%);
+  background: radial-gradient(
+    circle,
+    rgb(255 206 120 / 0.5) 0 14%,
+    rgb(255 196 110 / 0.32) 14% 28%,
+    rgb(255 186 104 / 0.16) 28% 44%,
+    rgb(255 180 100 / 0.06) 44% 60%,
+    rgb(255 180 100 / 0) 60%
+  );
   opacity: clamp(0.18, calc((var(--p) - 0.2) * 1.4), 0.95);
 }
 .is-back .traveller-glow {
-  left: 16%;
+  left: 8%;
 }
-.tr-leg,
-.tr-lantern,
-.tr-arm {
-  transform-box: fill-box;
+/* A pixel walk cycle: two leg frames swapped in time with a one-pixel bob,
+   and the lantern flickering in steps. */
+.tr-legs-a,
+.tr-legs-b {
+  display: none;
 }
-.tr-leg {
-  transform-origin: 50% 0;
+.is-walking .tr-legs-stand {
+  display: none;
 }
-.tr-lantern {
-  transform-origin: 50% 0;
-  animation: lantern-sway 2.6s ease-in-out infinite alternate;
+.is-walking .tr-legs-a,
+.is-walking .tr-legs-b {
+  display: inline;
+  animation: frame-swap 0.4s steps(1, end) infinite;
 }
-.tr-arm {
-  transform-origin: 20% 10%;
-}
-.is-walking .tr-leg-front {
-  animation: stride 0.46s ease-in-out infinite alternate;
-}
-.is-walking .tr-leg-back {
-  animation: stride 0.46s ease-in-out infinite alternate-reverse;
+.is-walking .tr-legs-b {
+  animation-delay: -0.2s;
 }
 .is-walking .traveller-figure {
-  animation: step-bob 0.23s ease-in-out infinite alternate;
+  animation: step-bob 0.4s steps(1, end) infinite;
 }
 .is-walking.is-back .traveller-figure {
   animation-name: step-bob-back;
 }
-.is-walking .tr-lantern {
-  animation-duration: 0.46s;
+.tr-lantern {
+  animation: lantern-flicker 1.8s steps(1, end) infinite;
 }
 
 .scene-fireflies {
@@ -543,12 +569,11 @@
 }
 .scene-fireflies span {
   position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
+  width: calc(5px * var(--s));
+  height: calc(5px * var(--s));
   background: #ffeaa8;
-  box-shadow: 0 0 10px 3px rgb(255 214 120 / 0.55);
-  animation: firefly 5s ease-in-out infinite alternate;
+  box-shadow: 0 0 0 calc(5px * var(--s)) rgb(255 214 120 / 0.22);
+  animation: firefly 5s steps(20, end) infinite alternate;
 }
 
 /* ------------------------------------------------------------------ words */
@@ -608,7 +633,6 @@
 .scene-beat-dot {
   width: 0.625rem;
   height: 0.625rem;
-  border-radius: 50%;
   box-shadow: 0 0 0 2px rgb(20 14 20 / 0.8);
 }
 .scene-beat-title {
@@ -658,7 +682,7 @@
 /* ------------------------------------------------------------- entrance */
 
 .scene-layer-in {
-  animation: scene-rise 1.3s var(--ease-out) calc(var(--enter-delay) + var(--enter) * 0.08s) both;
+  animation: scene-rise 1.1s steps(9, end) calc(var(--enter-delay) + var(--enter) * 0.08s) both;
 }
 .scene-sky,
 .scene-stars,
@@ -667,7 +691,7 @@
 }
 .scene-sun-disc,
 .scene-sun-halo {
-  animation: sun-rise 1.6s var(--ease-out) calc(var(--enter-delay) + 0.1s) both;
+  animation: sun-rise 1.6s steps(12, end) calc(var(--enter-delay) + 0.1s) both;
 }
 
 /* Paused while the scene is scrolled away, so nothing runs that cannot be seen. */
@@ -726,11 +750,9 @@
   0%,
   100% {
     opacity: 0.25;
-    transform: scale(0.7);
   }
   50% {
     opacity: 1;
-    transform: scale(1.15);
   }
 }
 @keyframes cloud-drift {
@@ -749,44 +771,45 @@
     transform: translate3d(calc(100vw + 140px), -20px, 0);
   }
 }
-@keyframes flap {
-  from {
-    transform: scaleY(1);
+/* Shown for the first half of each cycle and hidden for the second; two
+   frames run it half a cycle apart, so exactly one shows at a time. */
+@keyframes frame-swap {
+  0% {
+    opacity: 1;
   }
-  to {
-    transform: scaleY(0.35);
-  }
-}
-@keyframes stride {
-  from {
-    transform: rotate(-17deg);
-  }
-  to {
-    transform: rotate(17deg);
+  50% {
+    opacity: 0;
   }
 }
 @keyframes step-bob {
-  from {
+  0% {
     transform: translateY(0);
   }
-  to {
-    transform: translateY(-1.5px);
+  50% {
+    transform: translateY(calc(-5px * var(--s)));
   }
 }
 @keyframes step-bob-back {
-  from {
+  0% {
     transform: scaleX(-1) translateY(0);
   }
-  to {
-    transform: scaleX(-1) translateY(-1.5px);
+  50% {
+    transform: scaleX(-1) translateY(calc(-5px * var(--s)));
   }
 }
-@keyframes lantern-sway {
-  from {
-    transform: rotate(-7deg);
+@keyframes lantern-flicker {
+  0%,
+  60% {
+    opacity: 1;
   }
-  to {
-    transform: rotate(7deg);
+  64% {
+    opacity: 0.72;
+  }
+  70% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.85;
   }
 }
 @keyframes firefly {
@@ -812,7 +835,7 @@
   }
   to {
     opacity: 0;
-    transform: translate(-50%, 0) scale(4);
+    transform: translate(-50%, 0) scale(3);
   }
 }
 @keyframes cue-walk {
