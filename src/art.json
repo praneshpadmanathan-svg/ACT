@@ -348,5 +348,31 @@
         "src": "/art/gen/wizzy-470.webp"
       }
     ]
+  },
+  "world-map": {
+    "width": 768,
+    "height": 1376,
+    "fallback": "/art/world-map.webp",
+    "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAADwBQCdASoUACQAPtlWo02oJKMiOrmYAQAbCUAVIqGYX9IKPzWEbNnVW+zYuPNdTjDOUSEcTIOfgAD92FYEEF86fP94HRZp8pwaE+/IY4GA9e8nmhd2efK2taRoRSaNCh6cj0OqXlVnY8SE5i/3iSBn69NtoRek/zfanoInhJjqtClX2b0QiwAA",
+    "avif": [
+      {
+        "w": 480,
+        "src": "/art/gen/world-map-480.avif"
+      },
+      {
+        "w": 768,
+        "src": "/art/gen/world-map-768.avif"
+      }
+    ],
+    "webp": [
+      {
+        "w": 480,
+        "src": "/art/gen/world-map-480.webp"
+      },
+      {
+        "w": 768,
+        "src": "/art/gen/world-map-768.webp"
+      }
+    ]
   }
 }

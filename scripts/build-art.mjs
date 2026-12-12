@@ -71,6 +71,10 @@ const WIDTHS = {
   'region-english': [512, 768, 1024],
   'region-math': [352, 514],
   'region-science': [384, 567],
+  /* The landing page's scroll map. Shown in a portrait frame at most about
+     48vh wide on a desktop and the full width of a phone, then zoomed into by
+     up to 1.5x, so the whole source is the top rung. */
+  'world-map': [480, 768],
 };
 
 const AVIF = { quality: 52, effort: 6, chromaSubsampling: '4:2:0' };
@@ -81,9 +85,10 @@ const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 async function main() {
   await mkdir(OUT, { recursive: true });
 
-  /* The world map left the app with the adventure map. Its only reader is
-     `build-og.mjs`, so it lives in `art-src/` now rather than being
-     deployed for nobody. */
+  /* The world map left the app with the adventure map, and came back as the
+     landing page's scroll story (`MapScroll`). `art-src/world-map.webp` is
+     still the copy `build-og.mjs` reads; this one has the generator's mark
+     painted out, because it is shown large. */
   const sources = readdirSync(SRC).filter((f) => f.endsWith('.webp'));
   const manifest = {};
   let before = 0;
