@@ -875,25 +875,32 @@
     opacity: 0.38;
     will-change: transform;
   }
+  /* Two tidy columns on the right, each column moving as one, so the tiles
+     never slide over each other. */
   .sx-float-0 {
-    top: 8%;
-    right: 30%;
-    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 50vh), 0);
+    top: 16%;
+    right: 25%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 55vh), 0);
   }
   .sx-float-1 {
-    top: 4%;
+    top: 2%;
     right: 4%;
-    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 90vh), 0);
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 95vh), 0);
   }
   .sx-float-2 {
-    bottom: 2%;
-    right: 18%;
-    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 120vh), 0);
+    bottom: 0%;
+    right: 25%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 55vh), 0);
   }
   .sx-float-3 {
-    bottom: -6%;
-    right: -3%;
-    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 70vh), 0);
+    bottom: -14%;
+    right: 4%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 95vh), 0);
+  }
+  @media (min-width: 1024px) {
+    .sx-float {
+      width: clamp(10rem, 17vw, 16rem);
+    }
   }
   @media (max-width: 1023px) {
     .sx-float {
