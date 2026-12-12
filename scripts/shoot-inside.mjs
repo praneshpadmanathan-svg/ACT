@@ -82,8 +82,25 @@ async function run(label, viewport) {
     if (!pressed) break;
   }
   await shot(page, `${label}-after-onboarding`);
+  await page.waitForTimeout(2500);
+  await shot(page, `${label}-story`);
+  /* Close Wizzy's prologue so the screens underneath can be seen. */
+  for (let i = 0; i < 3; i++) {
+    const skip = page.getByRole('button', { name: /^Skip/ });
+    if ((await skip.count()) && (await skip.first().isVisible())) await skip.first().click();
+    await page.waitForTimeout(600);
+  }
 
-  for (const route of ['home', 'path/english', 'drills', 'notes', 'tests', 'stats', 'codex']) {
+  for (const route of [
+    'guide',
+    'home',
+    'path/english',
+    'drills',
+    'notes',
+    'tests',
+    'stats',
+    'codex',
+  ]) {
     await page.goto(`${base}/#/${route}`);
     await page.waitForLoadState('networkidle');
     await shot(page, `${label}-${route.replace('/', '-')}`);

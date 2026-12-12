@@ -238,7 +238,7 @@ export function Onboarding() {
 
         {phase === 'questions' && (
           <>
-            <h1 className="heading mb-2.5 text-[22px] leading-snug text-parchment">
+            <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
               {current.question}
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">{current.detail}</p>
@@ -271,7 +271,7 @@ export function Onboarding() {
 
         {phase === 'date' && (
           <>
-            <h1 className="heading mb-2.5 text-[22px] leading-snug text-parchment">
+            <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
               What day do you sit it?
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">
@@ -325,7 +325,7 @@ export function Onboarding() {
             what they look like before they can start. */}
         {phase === 'hero' && (
           <>
-            <h1 className="heading mb-2.5 text-[22px] leading-snug text-parchment">
+            <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
               Who is walking the roads?
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">

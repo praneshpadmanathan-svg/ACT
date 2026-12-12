@@ -2325,4 +2325,48 @@
   .chip {
     border-radius: 999px;
   }
+
+  /* Wizzy's story, in the same dawn light as everything else. */
+  .story-card {
+    border-radius: 1.25rem;
+    border-color: oklch(var(--c-parchment) / 0.12);
+    background: oklch(var(--c-leather-900) / 0.9);
+    box-shadow: 0 30px 80px -30px oklch(0% 0 0 / 0.8);
+  }
+  .story-choice {
+    border-radius: 999px;
+    border-color: oklch(var(--c-parchment) / 0.16);
+    background: oklch(var(--c-parchment) / 0.05);
+  }
+  .story-choice:hover {
+    border-color: oklch(var(--c-gold-light) / 0.55);
+    background: oklch(var(--c-parchment) / 0.09);
+    box-shadow: none;
+  }
+  .story-scrim {
+    background: oklch(var(--c-leather-950) / 0.55);
+  }
+  .story-vignette {
+    background: radial-gradient(
+      ellipse at 50% 58%,
+      transparent 40%,
+      oklch(var(--c-leather-950) / 0.85) 100%
+    );
+  }
+
+  /* Instrument Serif has one weight. Never let the browser fake a bold of it
+     (it smears); thicken it with a hairline stroke instead. */
+  .font-heading {
+    font-synthesis: none;
+    font-weight: 400;
+  }
+  :root:not([data-font='legible']) .font-heading {
+    -webkit-text-stroke: 0.022em currentColor;
+    letter-spacing: -0.01em;
+  }
+  :root:not([data-theme='light']) body {
+    background-image:
+      radial-gradient(ellipse at 85% 115%, oklch(72% 0.12 52 / 0.14), transparent 55%),
+      radial-gradient(ellipse at 10% -10%, oklch(42% 0.08 292 / 0.4), transparent 60%);
+  }
 }

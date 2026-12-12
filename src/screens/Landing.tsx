@@ -555,7 +555,7 @@ export function Landing() {
             }
             lead={<>Three sections everyone takes, one optional, scored 1 to 36.</>}
           />
-          <Scrub className="sx-rise">
+          <Scrub className="sx-rise sx-glance">
             <ActGlance />
           </Scrub>
           <p className="mt-10 font-read text-[15px] text-parchment-dim">
