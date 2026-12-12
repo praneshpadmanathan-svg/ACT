@@ -115,7 +115,7 @@ const FEATURES: { id: string; glyph: GlyphName; title: ReactNode; detail: ReactN
     ),
     detail: (
       <>
-        Know why the right answer is <Hl tone="woods">right</Hl> — and, in every drill, exactly why
+        Know why the right answer is <Hl tone="woods">right</Hl>, and, in every drill, exactly why
         each of the other three is <Hl tone="blood">wrong</Hl>.
       </>
     ),
@@ -506,7 +506,7 @@ export function Landing() {
           ))}
           <div className="sx-count-copy sx-wide relative z-10">
             <p className="sx-mono sx-count-label text-gold-light">
-              Written for this app — not collected from anywhere
+              Written for this app, not scraped from anywhere
             </p>
             {/* The real count stays readable to assistive tech and before any
                 script runs; the animated one is decoration. */}
@@ -591,13 +591,13 @@ export function Landing() {
         </div>
         <Scrub className="sx-rise">
           <p className="sx-wide mt-14 font-read text-[15px] text-parchment-dim">
-            Longer answers — including whether this actually works, and why it is free —{' '}
+            Does it actually work, and why is it free?{' '}
             <a
               href={hrefFor({ name: 'faq' })}
               onClick={() => sfx.select()}
               className="text-parchment underline decoration-parchment/40 underline-offset-4 hover:text-parchment-light hover:decoration-parchment-light"
             >
-              are on the FAQ
+              The FAQ has both answers
             </a>
             .
           </p>
@@ -619,7 +619,7 @@ export function Landing() {
           }
           lead={
             <>
-              One of <Hl>{LIBRARY_STATS.totalQuestions.toLocaleString()}</Hl>, drawn at random — and
+              One of <Hl>{LIBRARY_STATS.totalQuestions.toLocaleString()}</Hl>, drawn at random, with
               the reason <Hl tone="cream">every</Hl> wrong answer is wrong. Nothing is saved and
               nothing is asked of you.
             </>
@@ -651,13 +651,13 @@ export function Landing() {
             <SectionIntro
               title={
                 <>
-                  Everything you need to hit <span className="sx-accent">your target</span>
+                  Six tools, <span className="sx-accent">no filler</span>
                 </>
               }
               lead={
                 <>
-                  Six things that actually <Hl tone="cream">move a score</Hl> — and nothing that
-                  just looks busy.
+                  Each one is here because it <Hl tone="cream">moves a score</Hl>. Nothing is here
+                  to look busy.
                 </>
               }
             />
@@ -695,7 +695,7 @@ export function Landing() {
           <div className="sx-wide">
             <div className="sx-steps-head sx-intro-block">
               <h2 className="heading text-balance text-parchment-light">
-                How it <span className="sx-accent">works</span>
+                Learn, prove it, <span className="sx-accent">climb</span>
               </h2>
               <p className="font-read text-parchment-dim">
                 Three moves, repeated at <Hl tone="cream">every landmark</Hl>, all the way to the
@@ -735,7 +735,7 @@ export function Landing() {
               <Hl tone="woods">Free</Hl>, no downloads, and your progress saves as you go.
             </p>
             <p className="mx-auto mt-3 max-w-md font-read text-[14px] leading-relaxed text-parchment-dim">
-              Free because it is small and cheap to run — no ads, nothing sold, and no paid tier
+              Free because it is small and cheap to run. No ads, nothing sold, and no paid tier
               behind this one.{' '}
               <a
                 href={hrefFor({ name: 'faq' })}
