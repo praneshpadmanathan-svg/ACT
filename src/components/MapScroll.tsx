@@ -112,6 +112,24 @@ function camera(step: number) {
   return { x: clamp(50 - piece.cx), y: clamp(50 - piece.cy), z };
 }
 
+/* The camera between stops: it rests on each stop at the middle of that stop's
+   stretch of scroll and eases to the next, so the map is always moving while
+   the reader scrolls. */
+function cameraAt(p: number) {
+  const pos = p * STOPS.length - 0.5;
+  const a = Math.max(0, Math.min(LAST, Math.floor(pos)));
+  const b = Math.min(LAST, a + 1);
+  const raw = Math.max(0, Math.min(1, pos - a));
+  const t = raw * raw * (3 - 2 * raw);
+  const from = camera(a);
+  const to = camera(b);
+  const mix = (x: number, y: number) => x + (y - x) * t;
+  return { x: mix(from.x, to.x), y: mix(from.y, to.y), z: mix(from.z, to.z) };
+}
+
+const transformOf = (c: { x: number; y: number; z: number }) =>
+  `scale(${c.z.toFixed(4)}) translate(${c.x.toFixed(3)}%, ${c.y.toFixed(3)}%)`;
+
 function pieceState(index: number, step: number) {
   const at = index + 1;
   if (step === at) return 'is-up';
@@ -121,6 +139,7 @@ function pieceState(index: number, step: number) {
 
 export function MapScroll({ onBegin }: { onBegin: () => void }) {
   const ref = useRef<HTMLElement | null>(null);
+  const cameraRef = useRef<HTMLDivElement | null>(null);
   /* Read once at mount. This screen only ever renders in the browser. */
   const [still] = useState(
     () =>
@@ -140,6 +159,7 @@ export function MapScroll({ onBegin }: { onBegin: () => void }) {
       const span = rect.height - window.innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0;
       el.style.setProperty('--map-p', p.toFixed(4));
+      if (cameraRef.current) cameraRef.current.style.transform = transformOf(cameraAt(p));
       setStep(Math.min(LAST, Math.floor(p * STOPS.length)));
     };
     const onScroll = () => {
@@ -180,8 +200,6 @@ export function MapScroll({ onBegin }: { onBegin: () => void }) {
     window.scrollTo({ top: top + ((target + 0.5) / STOPS.length) * span, behavior: 'smooth' });
   };
 
-  const cam = camera(step);
-
   return (
     <section
       ref={ref}
@@ -191,6 +209,11 @@ export function MapScroll({ onBegin }: { onBegin: () => void }) {
       aria-label="The map of the realm"
     >
       <div className="map-stage">
+        {/* The same map, blown up and blurred to fill the screen behind the
+            frame, so the scene runs edge to edge on a wide desktop. */}
+        <div className="map-backdrop" aria-hidden="true">
+          <Art name="world-map" sizes="40vw" className="h-full w-full select-none object-cover" />
+        </div>
         <div className="map-copy">
           <ol className="map-rail" aria-label="Places on the map">
             {STOPS.slice(1, LAST).map((stop, i) => {
@@ -247,12 +270,7 @@ export function MapScroll({ onBegin }: { onBegin: () => void }) {
         </div>
 
         <div className="map-frame">
-          <div
-            className="map-camera"
-            style={{
-              transform: `scale(${cam.z}) translate(${cam.x}%, ${cam.y}%)`,
-            }}
-          >
+          <div className="map-camera" ref={cameraRef}>
             <div className="map-base map-base--grey">
               <Art
                 name="world-map"

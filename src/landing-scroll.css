@@ -1,0 +1,1185 @@
+/* The landing page, told as you scroll.
+
+   Every moving thing here reads one number, `--p`, which `src/lib/scrub.tsx`
+   keeps between 0 and 1 as the reader scrolls through it. A step of the story
+   is a slice of that range, written as
+
+     clamp(0, (var(--p) - start) / length, 1)
+
+   so it is 0 before the slice, 1 after it, and runs smoothly in between. All
+   the motion lives inside `prefers-reduced-motion: no-preference`; outside it
+   the page is laid out flat, with every pinned scene as an ordinary section.
+
+   Only `transform` and `opacity` move, so the phone's compositor does the work
+   and the page never lays itself out again while you scroll. */
+
+.premium-landing {
+  overflow-x: clip;
+}
+.sx-clip {
+  overflow-x: clip;
+}
+
+/* ------------------------------------------------------------- the palette */
+
+/* Dawn, a minute before sunrise: the night still in the top of the sky, deep
+   indigo; the light coming up warm along the ridge. The dark theme's leather
+   browns become that indigo, its parchment a warm cream, and its gold the
+   apricot of the first light. The light theme keeps its own colours. */
+:root:not([data-theme='light']) .premium-landing {
+  --c-leather-950: 16.4% 0.034 281;
+  --c-leather-900: 19.4% 0.039 283;
+  --c-leather-850: 22.6% 0.044 285;
+  --c-leather-800: 26.2% 0.049 287;
+  --c-leather-750: 30.2% 0.053 289;
+  --c-leather-700: 35.2% 0.056 291;
+  --c-leather-600: 41.8% 0.058 295;
+
+  --c-parchment: 93.6% 0.024 72;
+  --c-parchment-light: 97.2% 0.014 76;
+  --c-parchment-dim: 85.5% 0.028 62;
+  --c-parchment-edge: 77% 0.038 52;
+  --c-parchment-deep: 69% 0.048 42;
+  --c-ink-faint: 72% 0.032 300;
+
+  --c-gold: 77% 0.125 60;
+  --c-gold-light: 88% 0.075 70;
+  --c-gold-bright: 86% 0.1 72;
+  --c-gold-deep: 63% 0.115 46;
+  --c-gilt: 77% 0.125 60;
+  --c-gilt-bright: 86% 0.1 72;
+
+  background-color: oklch(var(--c-leather-950));
+  color: oklch(var(--c-parchment));
+}
+
+/* ------------------------------------------------------------- the type */
+
+/* Instrument Serif for the big lines, at its one weight, with the italic for
+   the word that carries the line. Geist for reading and the interface, and
+   Geist Mono for the small labels and figures, set in ordinary case rather
+   than tracked-out capitals. The legibility setting still wins, so a reader
+   who chose Atkinson keeps it here too. */
+:root:not([data-font='legible']) .premium-landing {
+  --font-sans: 'Geist Variable';
+  --font-read: 'Geist Variable';
+  --font-heading: 'Instrument Serif';
+  --font-mono: 'Geist Mono Variable';
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+:root:not([data-font='legible']) .premium-landing .hero-type-block h1,
+:root:not([data-font='legible']) .premium-landing .heading {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+}
+:root:not([data-font='legible']) .premium-landing .sx-hero-copy h1,
+:root:not([data-font='legible']) .premium-landing .sx-hero-second p {
+  letter-spacing: -0.022em;
+  line-height: 0.96;
+}
+/* The one italic word in a heading. */
+.sx-accent {
+  font-style: italic;
+  color: oklch(var(--c-gold-light));
+}
+:root:not([data-font='legible']) .premium-landing .sx-accent {
+  letter-spacing: -0.01em;
+  padding-right: 0.04em;
+}
+.sx-mono {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  font-feature-settings: 'zero' 0;
+}
+.premium-landing .label-sm,
+.premium-landing .eyebrow {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.premium-landing .num {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-feature-settings: 'lnum' 1;
+}
+[data-font='legible'] .premium-landing .num {
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Highlighted words: on this page, one quiet weight and no colour, so the
+   eye goes to the headings and the buttons and not to a sentence painted in
+   five hues. */
+.premium-landing .hl {
+  color: oklch(var(--c-parchment-light));
+  background: none;
+  font-weight: 500;
+}
+
+/* The buttons: one solid, quiet cream pill for the thing to do, and plain
+   text for everything else. No gradient, glow or sweep. */
+.premium-landing :is(header, .sx-hero, .sx-ask, .map-stage) .btn {
+  border-radius: 999px;
+  font-family: 'Geist Variable', ui-sans-serif, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.premium-landing :is(header, .sx-hero, .sx-ask, .map-stage) .btn-primary {
+  background-image: none;
+  background-color: oklch(var(--c-parchment-light));
+  border-color: transparent;
+  color: oklch(var(--c-leather-950));
+  box-shadow: none;
+}
+.premium-landing .btn-primary:hover:not(:disabled) {
+  background-image: none;
+  background-color: oklch(var(--c-gold-light));
+}
+.premium-landing .btn-primary::after {
+  display: none;
+}
+.premium-landing .btn-ghost {
+  background-color: transparent;
+  border-color: oklch(var(--c-parchment) / 0.22);
+  color: oklch(var(--c-parchment));
+}
+.premium-landing .btn-ghost:hover:not(:disabled) {
+  background-color: oklch(var(--c-parchment) / 0.08);
+  border-color: oklch(var(--c-parchment) / 0.4);
+}
+.premium-landing .sx-hero .btn-lg,
+.premium-landing .sx-ask .btn-lg {
+  padding-inline: 1.6rem;
+}
+.sx-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  font-weight: 500;
+  color: oklch(var(--c-parchment));
+  text-decoration: underline;
+  text-decoration-color: oklch(var(--c-parchment) / 0.35);
+  text-underline-offset: 0.3em;
+  transition:
+    color 180ms ease,
+    text-decoration-color 180ms ease;
+}
+.sx-link:hover {
+  color: oklch(var(--c-parchment-light));
+  text-decoration-color: oklch(var(--c-parchment-light));
+}
+
+/* Keyboard focus: a gold ring that follows the shape it sits on, so a pill
+   stays a pill (the app-wide ring squares every corner to 4px). */
+.premium-landing :is(.btn, .sx-link, a):focus-visible {
+  outline: 2px solid oklch(var(--c-gold-light));
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.premium-landing :is(header, .sx-hero, .sx-ask, .map-stage) .btn:focus-visible {
+  border-radius: 999px;
+}
+.premium-landing .sx-link:focus-visible {
+  border-radius: 6px;
+  text-decoration-color: oklch(var(--c-parchment-light));
+}
+.sx-link > svg {
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sx-link:hover > svg {
+  transform: translateX(3px);
+}
+
+/* ------------------------------------------------------- the full screen */
+
+/* Every scene spans the whole window; the reading measure inside it is
+   wider than the app's usual 1200px shell, up to 1440px. */
+.sx-wide {
+  width: min(calc(100% - 2.5rem), 1440px);
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .sx-wide {
+    width: min(calc(100% - 9vw), 1440px);
+  }
+}
+.sx-full {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* A section's opening: a hairline, then the heading on the left and its one
+   line of intro on the right, the way a magazine opens a spread. */
+.sx-intro-block {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid oklch(var(--c-parchment) / 0.14);
+  text-align: left;
+}
+.sx-intro-block h2 {
+  font-size: clamp(2.25rem, 7vw, 3rem);
+  line-height: 1.02;
+  max-width: 16ch;
+}
+.sx-intro-block p {
+  max-width: 34rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+@media (min-width: 1024px) {
+  .sx-intro-block {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+    column-gap: 6vw;
+  }
+  .sx-intro-block h2 {
+    font-size: clamp(3rem, 4.8vw, 4.75rem);
+  }
+  .sx-intro-block p {
+    font-size: 1.15rem;
+    padding-bottom: 0.4rem;
+  }
+}
+
+/* ------------------------------------------------------ the landscape art */
+
+/* Hand-built SVG mountains (src/components/Landscape.tsx), in layers that
+   move at different depths. Vector all the way down, so it is sharp at any
+   size; the sky is a gradient, not a picture. */
+.lx {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.lx-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #0c1230 0%,
+    #1d2556 16%,
+    #3d3a78 31%,
+    #7b5590 45%,
+    #c4708a 56%,
+    #ee9a86 65%,
+    #f8bd8f 73%,
+    #fde0b4 82%,
+    #fff1d8 100%
+  );
+}
+/* The same sky a few minutes on: the scroll fades this in over the first. */
+.lx-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    #22346e 0%,
+    #4a5b98 22%,
+    #9a8bb8 42%,
+    #e7a99a 58%,
+    #fcc99a 68%,
+    #ffe4bb 80%,
+    #fff5e2 100%
+  );
+}
+.lx--morning .lx-sky {
+  background: linear-gradient(
+    180deg,
+    #264a82 0%,
+    #4f78ad 24%,
+    #94b2d2 46%,
+    #d9d6d6 60%,
+    #f3d6b2 74%,
+    #ffe8c6 100%
+  );
+}
+.lx-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 70%;
+  backface-visibility: hidden;
+}
+/* On a tall, narrow screen the drawing is cropped to a strip of its middle,
+   which would leave the summit and the sun off the edge. There each layer
+   keeps the drawing's own shape at the full height and is shifted so the
+   strip shown is centred between the summit and the sun. `translate` is its
+   own property, so it adds to the transforms the motion block sets. */
+@media (max-aspect-ratio: 1/1) {
+  .lx-layer {
+    left: 50%;
+    right: auto;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 16 / 9;
+    translate: -70.6% 0;
+  }
+}
+.lx-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lx-mist {
+  position: absolute;
+  left: -15%;
+  right: -15%;
+  height: 20%;
+  opacity: 0.5;
+  background: radial-gradient(50% 50% at 50% 50%, #ffd2b4 0%, #f4b9a8 35%, transparent 72%);
+}
+.lx-mist-1 {
+  top: 54%;
+}
+.lx-mist-2 {
+  top: 70%;
+  opacity: 0.32;
+}
+.lx--morning .lx-mist {
+  background: radial-gradient(50% 50% at 50% 50%, #e6eef8 0%, #c6d6ea 35%, transparent 72%);
+  opacity: 0.4;
+}
+.lx-road,
+.lx-road-glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: calc((1 - var(--road, 1)) * 1000px);
+}
+.lx-road {
+  stroke: #ffd9a3;
+  stroke-width: 3.5;
+}
+.lx-road-glow {
+  stroke: #ffc58a;
+  stroke-width: 12;
+  opacity: 0.22;
+}
+.lx-lamp {
+  opacity: clamp(0, (var(--road, 1) - var(--at, 0)) / 0.05, 1);
+}
+.lx-flag {
+  opacity: var(--flag, 1);
+}
+
+/* ------------------------------------------------------- the static layout */
+
+.sx-hero,
+.sx-count,
+.sx-steps {
+  position: relative;
+}
+.sx-sticky {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* The hero. Its copy reuses the old hero's class for its padding, but not
+   that class's scroll-timeline animation, which would fight the motion below
+   on the browsers that run it. */
+.sx-hero .hero-type-block {
+  animation: none;
+}
+.sx-hero .sx-sticky {
+  min-height: 100vh;
+  min-height: 100svh;
+  isolation: isolate;
+}
+.sx-hero-copy,
+.sx-hero-second {
+  text-align: left;
+}
+.sx-hero-copy h1 {
+  font-size: clamp(3.1rem, 13vw, 5rem);
+}
+.sx-hero-copy > p.font-read {
+  max-width: 34rem;
+}
+.sx-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    oklch(var(--c-leather-950) / 0.7) 0%,
+    oklch(var(--c-leather-950) / 0.45) 40%,
+    oklch(var(--c-leather-950) / 0.15) 70%,
+    oklch(var(--c-leather-950)) 100%
+  );
+}
+.sx-hero-shade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: oklch(var(--c-leather-950));
+  opacity: 0;
+}
+@media (min-width: 1024px) {
+  .sx-hero-copy h1 {
+    font-size: clamp(4.5rem, 7.6vw, 8.5rem);
+  }
+  .sx-hero-second p {
+    font-size: clamp(4rem, 7vw, 7.75rem);
+  }
+  .sx-hero-copy > p.font-read {
+    font-size: 1.25rem;
+    line-height: 1.55;
+  }
+  /* On a wide screen the copy sits on the left and the sun comes up on the
+     right of it, so the shade is a wash from the left, not a dark middle. */
+  .sx-hero-shade {
+    background:
+      linear-gradient(
+        90deg,
+        oklch(var(--c-leather-950) / 0.82) 0%,
+        oklch(var(--c-leather-950) / 0.6) 30%,
+        oklch(var(--c-leather-950) / 0.12) 58%,
+        transparent 72%
+      ),
+      linear-gradient(
+        180deg,
+        oklch(var(--c-leather-950) / 0.5) 0%,
+        transparent 20%,
+        transparent 80%,
+        oklch(var(--c-leather-950)) 100%
+      );
+  }
+}
+.sx-hero-second {
+  display: none;
+}
+.sx-cue {
+  display: none;
+}
+
+/* The number. */
+.sx-count-stage {
+  padding-block: 5rem;
+  background: oklch(var(--c-leather-950));
+}
+.sx-count-copy {
+  text-align: left;
+}
+.sx-count-num {
+  font-size: clamp(5.5rem, 26vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: oklch(var(--c-parchment-light));
+}
+.sx-count-line {
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  line-height: 1.1;
+}
+.sx-count-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 44rem;
+}
+.sx-count-tile {
+  padding: 0.25rem 1rem 0.25rem 1.1rem;
+  border-left: 1px solid oklch(var(--c-parchment) / 0.18);
+}
+.sx-count-tile:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.sx-count-tile dt {
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1;
+}
+@media (min-width: 1024px) {
+  .sx-count-num {
+    font-size: clamp(9rem, 15vw, 15rem);
+  }
+  .sx-count-line {
+    font-size: clamp(2.5rem, 3.4vw, 3.5rem);
+  }
+}
+.sx-float {
+  display: none;
+}
+
+/* Orientation: three columns under hairlines, no boxes. */
+.sx-orient-col {
+  padding-top: 1.25rem;
+  border-top: 1px solid oklch(var(--c-parchment) / 0.18);
+}
+.sx-orient-col h3 {
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+/* The steps. */
+.sx-steps .sx-sticky {
+  padding-block: 5rem;
+}
+.sx-steps-head {
+  margin-bottom: 3.5rem;
+}
+.sx-steps-row {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+}
+.sx-step {
+  position: relative;
+  padding-top: 1.5rem;
+  text-align: left;
+}
+.sx-step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: oklch(var(--c-parchment) / 0.14);
+}
+.sx-step h3 {
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  line-height: 1;
+}
+.sx-steps-line {
+  display: none;
+}
+@media (min-width: 768px) {
+  .sx-steps-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 3vw;
+  }
+}
+@media (min-width: 1024px) {
+  .sx-steps .sx-sticky {
+    padding-block: 7rem;
+  }
+  .sx-steps-head {
+    margin-bottom: 5rem;
+  }
+  .sx-step {
+    padding-top: 2rem;
+  }
+  .sx-step h3 {
+    font-size: clamp(2.75rem, 3.6vw, 4rem);
+  }
+  .sx-step p:last-child {
+    font-size: 1.125rem;
+  }
+}
+
+/* The features. Flat, they sit in a grid; on a desktop with motion on, they
+   become a row that slides across the screen (see the motion block). */
+.sx-feats-stage {
+  padding-block: 6rem;
+}
+.sx-feats-head {
+  margin-bottom: 3rem;
+}
+.sx-feats-track {
+  display: grid;
+  gap: 1rem;
+  width: min(calc(100% - 2.5rem), 1440px);
+  margin-inline: auto;
+}
+.sx-feature {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: oklch(var(--c-leather-900));
+  border: 1px solid oklch(var(--c-parchment) / 0.08);
+}
+.sx-feature-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: oklch(var(--c-gold-light));
+}
+.sx-feature-title {
+  font-size: 1.85rem;
+  line-height: 1.05;
+}
+.sx-feature-detail {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+@media (min-width: 768px) {
+  .sx-feats-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .sx-feats-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    width: min(calc(100% - 9vw), 1440px);
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .sx-feats-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .sx-feats-track {
+    display: flex;
+    gap: 1.5rem;
+    margin-inline: 0;
+    padding-inline: max(4.5vw, calc((100vw - 1440px) / 2));
+  }
+  .sx-feature {
+    flex: none;
+    width: clamp(340px, 29vw, 500px);
+    min-height: 44vh;
+    justify-content: space-between;
+    padding: 2.25rem;
+  }
+  .sx-feature-title {
+    font-size: clamp(2.1rem, 2.6vw, 2.75rem);
+  }
+  .sx-feature-detail {
+    font-size: 1.08rem;
+  }
+}
+
+/* The map's blurred backdrop: the same map, behind itself, so the pinned
+   scene fills the screen rather than floating on an empty page. */
+.map-backdrop {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(40px) saturate(0.9) brightness(0.36);
+  transform: scale(1.1);
+}
+.map-stage > .map-copy,
+.map-stage > .map-frame {
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 1024px) {
+  .map-stage {
+    grid-template-columns: minmax(0, 30rem) auto;
+    column-gap: 7vw;
+  }
+  .map-frame {
+    height: min(94dvh, 94vh);
+  }
+}
+
+/* The ask: no card, just the line over the morning. */
+.sx-ask {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sx-ask-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(52% 42% at 50% 50%, oklch(var(--c-leather-950) / 0.6), transparent 100%),
+    linear-gradient(
+      180deg,
+      oklch(var(--c-leather-950)) 0%,
+      oklch(var(--c-leather-950) / 0.2) 16%,
+      transparent 40%,
+      oklch(var(--c-leather-950) / 0.55) 80%,
+      oklch(var(--c-leather-950)) 100%
+    );
+}
+@media (max-width: 1023px) {
+  .sx-ask-shade {
+    background:
+      radial-gradient(80% 46% at 50% 48%, oklch(var(--c-leather-950) / 0.66), transparent 100%),
+      linear-gradient(
+        180deg,
+        oklch(var(--c-leather-950)) 0%,
+        oklch(var(--c-leather-950) / 0.2) 16%,
+        transparent 40%,
+        oklch(var(--c-leather-950) / 0.6) 78%,
+        oklch(var(--c-leather-950)) 100%
+      );
+  }
+}
+.sx-ask h2 {
+  font-size: clamp(3rem, 11vw, 4.5rem);
+  line-height: 0.98;
+}
+@media (min-width: 1024px) {
+  .sx-ask h2 {
+    font-size: clamp(4.5rem, 7.4vw, 8rem);
+  }
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pinned scenes: the section is tall, and the stage inside it sticks to the
+     screen while the reader scrolls through that height. */
+  .sx-hero {
+    height: 260vh;
+  }
+  .sx-count {
+    height: 240vh;
+  }
+  .sx-steps {
+    height: 230vh;
+  }
+  .sx-sticky,
+  .sx-hero .sx-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+  }
+  .sx-count-stage,
+  .sx-steps .sx-sticky {
+    padding-block: 0;
+  }
+
+  /* ------------------------------------------------------- act I, arrival */
+
+  /* On load, the title arrives a line at a time. */
+  .sx-intro {
+    animation: sx-arrive 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(250ms + var(--i, 0) * 110ms);
+  }
+  /* Then the scroll takes over: the sun comes up, the sky lightens, and the
+     camera climbs past the ridges (see the landscape's own rules below). */
+  .sx-hero-shade::after {
+    opacity: calc(clamp(0, (var(--p, 0) - 0.3) / 0.5, 1) * 0.12);
+  }
+
+  /* The title lifts away over the first 38%. */
+  .sx-hero-copy {
+    --a: clamp(0, var(--p, 0) / 0.38, 1);
+    opacity: calc(1 - var(--a) * 1.15);
+    transform: translate3d(0, calc(var(--a) * -12vh), 0);
+    will-change: transform, opacity;
+  }
+  .sx-hero[data-gone] .sx-hero-copy {
+    visibility: hidden;
+  }
+
+  /* And the promise takes its place, a line at a time. */
+  .sx-hero-second {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .sx-w {
+    --w: clamp(0, (var(--p, 0) - 0.36 - var(--i, 0) * 0.08) / 0.18, 1);
+    --we: calc(1 - (1 - var(--w)) * (1 - var(--w)));
+    opacity: var(--w);
+    transform: translate3d(0, calc((1 - var(--we)) * 0.5em), 0);
+    will-change: transform, opacity;
+  }
+  /* Near the end of the pin the whole line drifts up to make way. */
+  .sx-hero-second > p {
+    --o: clamp(0, (var(--p, 0) - 0.86) / 0.14, 1);
+    transform: translate3d(0, calc(var(--o) * -8vh), 0);
+    opacity: calc(1 - var(--o) * 0.7);
+  }
+
+  .sx-cue {
+    display: flex;
+    position: absolute;
+    bottom: 1.75rem;
+    left: 50%;
+    z-index: 12;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    transform: translateX(-50%);
+    opacity: calc(1 - var(--p, 0) * 8);
+  }
+  .sx-cue-line {
+    width: 1px;
+    height: 2.6rem;
+    background: linear-gradient(oklch(var(--c-parchment) / 0.9), transparent);
+    transform-origin: top;
+    animation: sx-cue 2200ms cubic-bezier(0.65, 0, 0.35, 1) 3;
+  }
+
+  /* -------------------------------------------------------- act II, claim */
+
+  .sx-count-label {
+    --l: clamp(0, var(--p, 0) / 0.12, 1);
+    opacity: var(--l);
+    transform: translate3d(0, calc((1 - var(--l)) * 12px), 0);
+  }
+  /* Settles from a little larger as the count runs up. No will-change, so
+     the browser redraws the figures at each size and they stay sharp. */
+  .sx-count-num {
+    --c: clamp(0, (var(--p, 0) - 0.02) / 0.44, 1);
+    --ce: calc(1 - (1 - var(--c)) * (1 - var(--c)) * (1 - var(--c)));
+    transform: scale(calc(1.18 - var(--ce) * 0.18));
+    transform-origin: 0% 60%;
+  }
+  .sx-count-line {
+    --d: clamp(0, (var(--p, 0) - 0.44) / 0.14, 1);
+    opacity: var(--d);
+    transform: translate3d(0, calc((1 - var(--d)) * 24px), 0);
+  }
+  .sx-count-tile {
+    --t: clamp(0, (var(--p, 0) - 0.56 - var(--i, 0) * 0.06) / 0.14, 1);
+    opacity: var(--t);
+    transform: translate3d(0, calc((1 - var(--t)) * 20px), 0);
+  }
+  /* The four regions drift past behind the number, each at its own speed. */
+  .sx-float {
+    display: block;
+    position: absolute;
+    width: clamp(7rem, 26vw, 17rem);
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 4px;
+    opacity: 0.38;
+    will-change: transform;
+  }
+  /* Two tidy columns on the right, each column moving as one, so the tiles
+     never slide over each other. */
+  .sx-float-0 {
+    top: 16%;
+    right: 25%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 55vh), 0);
+  }
+  .sx-float-1 {
+    top: 2%;
+    right: 4%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 95vh), 0);
+  }
+  .sx-float-2 {
+    bottom: 0%;
+    right: 25%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 55vh), 0);
+  }
+  .sx-float-3 {
+    bottom: -14%;
+    right: 4%;
+    transform: translate3d(0, calc((0.5 - var(--p, 0)) * 95vh), 0);
+  }
+  @media (min-width: 1024px) {
+    .sx-float {
+      width: clamp(10rem, 17vw, 16rem);
+    }
+  }
+  @media (max-width: 1023px) {
+    .sx-float {
+      opacity: 0.22;
+    }
+    .sx-float-0,
+    .sx-float-2,
+    .sx-float-3 {
+      display: none;
+    }
+  }
+
+  /* ------------------------------------------------------- reveals, 'enter'
+
+     `--p` here runs from 0 as the element's top enters at the bottom of the
+     screen to 1 once it has risen a little past the middle. One kind of
+     reveal on the whole page: a short rise as the thing comes into view. */
+  .sx-rise {
+    --r: clamp(0, var(--p, 1) / 0.8, 1);
+    opacity: var(--r);
+    transform: translate3d(0, calc((1 - var(--r)) * 40px), 0);
+  }
+
+  .sx-intro-block {
+    --h: clamp(0, var(--p, 1) / 0.6, 1);
+  }
+  .sx-intro-block > * {
+    opacity: var(--h);
+    transform: translate3d(0, calc((1 - var(--h)) * 28px), 0);
+  }
+  .sx-intro-block > :nth-child(2) {
+    --h2: clamp(0, (var(--p, 1) - 0.12) / 0.6, 1);
+    opacity: var(--h2);
+    transform: translate3d(0, calc((1 - var(--h2)) * 28px), 0);
+  }
+
+  /* Orientation: the three columns rise in, left to right. */
+  .sx-card {
+    --k: clamp(0, (var(--p, 1) - var(--i, 0) * 0.1) / 0.7, 1);
+    opacity: var(--k);
+    transform: translate3d(0, calc((1 - var(--k)) * 36px), 0);
+  }
+
+  /* Features on a phone or tablet: each card rises in after the one
+     before it. */
+  @media (max-width: 1023px) {
+    .sx-feature {
+      --f: clamp(0, (var(--p, 1) - var(--i, 0) * 0.08) / 0.7, 1);
+      opacity: var(--f);
+      transform: translate3d(0, calc((1 - var(--f)) * 40px), 0);
+    }
+  }
+
+  /* Features on a desktop: the section pins and the row of cards slides
+     sideways across the screen. `--hx` is the pin's progress. */
+  @media (min-width: 1024px) {
+    .sx-feats {
+      height: 340vh;
+    }
+    .sx-feats-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding-block: 0;
+    }
+    .sx-feats-track {
+      display: flex;
+      width: max-content;
+      transform: translate3d(calc(var(--hx, 0) * (100vw - 100%)), 0, 0);
+      will-change: transform;
+    }
+    .sx-feature {
+      /* Each card comes up to full strength as it passes the middle. */
+      --c: calc((var(--n) + 0.5) / 6 - var(--hx, 0));
+      --near: clamp(0, 1 - (var(--c) * var(--c)) * 14, 1);
+      transform: translate3d(0, calc((1 - var(--near)) * 18px), 0);
+      opacity: calc(0.5 + var(--near) * 0.5);
+    }
+  }
+
+  /* -------------------------------------------------------- steps, pinned */
+
+  .sx-steps-head {
+    --s: clamp(0, var(--p, 0) / 0.14, 1);
+    opacity: var(--s);
+    transform: translate3d(0, calc((1 - var(--s)) * 24px), 0);
+  }
+  .sx-steps-line {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    z-index: 1;
+    background: oklch(var(--c-gold-light));
+    transform: scaleX(var(--g));
+    transform-origin: left;
+    pointer-events: none;
+    --g: clamp(0, (var(--p, 0) - 0.14) / 0.66, 1);
+  }
+  .sx-step {
+    --k: clamp(0, (var(--p, 0) - 0.16 - var(--i, 0) * 0.22) / 0.12, 1);
+    opacity: calc(0.18 + var(--k) * 0.82);
+    transform: translate3d(0, calc((1 - var(--k)) * 22px), 0);
+  }
+  /* On a phone the steps stack, so the line runs down their left edge. */
+  @media (max-width: 767px) {
+    .sx-steps-row {
+      padding-left: 1.25rem;
+    }
+    .sx-steps-line {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: auto;
+      width: 1px;
+      height: auto;
+      transform: scaleY(var(--g));
+      transform-origin: top;
+    }
+    .sx-step::before {
+      display: none;
+    }
+  }
+
+  /* -------------------------------------------------- the landscape moves */
+
+  /* On load, the ridges settle and the sun lifts a little into place. */
+  .lx-layer {
+    animation: lx-rise 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--li, 0) * 70ms);
+  }
+  .lx-layer > .lx-svg {
+    will-change: transform;
+  }
+
+  /* The hero. As you scroll the sun comes up over the range, the sky lightens
+     into morning and the stars go out, and the camera climbs: near ridges
+     slide down past it and the far ones barely move. Everything here is a
+     translate or a small zoom, so nothing is ever enlarged past the size it
+     was drawn at and the edges stay sharp. */
+  .sx-hero .lx {
+    --road: calc(0.08 + 0.92 * clamp(0, (var(--p, 0) - 0.04) / 0.7, 1));
+    --flag: clamp(0, (var(--p, 0) - 0.7) / 0.08, 1);
+    --pe: calc(1 - (1 - var(--p, 0)) * (1 - var(--p, 0)));
+  }
+  .sx-hero .lx-sky::after {
+    opacity: calc(var(--p, 0) * 0.85);
+  }
+  .sx-hero .lx-layer > .lx-svg {
+    transform: translate3d(0, calc(var(--pe) * var(--ty, 0vh)), 0)
+      scale(calc(1 + var(--pe) * var(--zs, 0)));
+    transform-origin: 50% 80%;
+  }
+  .sx-hero .lx-stars > .lx-svg {
+    --ty: -3vh;
+    opacity: calc(1 - var(--p, 0) * 2.2);
+  }
+  .sx-hero .lx-clouds > .lx-svg {
+    transform: translate3d(calc(var(--p, 0) * -5vw), calc(var(--pe) * 2vh), 0);
+  }
+  .sx-hero .lx-sun > .lx-svg {
+    --ty: -20vh;
+    --zs: 0.06;
+  }
+  .sx-hero .lx-birds > .lx-svg {
+    transform: translate3d(calc(var(--p, 0) * -14vw), calc(var(--p, 0) * -6vh), 0);
+  }
+  .sx-hero .lx-haze > .lx-svg {
+    --ty: 0.6vh;
+  }
+  .sx-hero .lx-far > .lx-svg {
+    --ty: 1.5vh;
+    --zs: 0.01;
+  }
+  .sx-hero .lx-mid > .lx-svg {
+    --ty: 4vh;
+    --zs: 0.025;
+  }
+  .sx-hero .lx-summit > .lx-svg {
+    --ty: 8vh;
+    --zs: 0.06;
+  }
+  .sx-hero .lx-near > .lx-svg {
+    --ty: 22vh;
+    --zs: 0.1;
+  }
+  .sx-hero .lx-front > .lx-svg {
+    --ty: 44vh;
+    --zs: 0.16;
+  }
+  .sx-hero .lx-mist-1 {
+    transform: translate3d(calc(var(--p, 0) * 6vw), calc(var(--pe) * 6vh), 0);
+    opacity: calc(0.5 - var(--p, 0) * 0.25);
+  }
+  .sx-hero .lx-mist-2 {
+    transform: translate3d(calc(var(--p, 0) * -8vw), calc(var(--pe) * 18vh), 0);
+  }
+
+  /* The ask: the morning range slides past at depth as the section crosses
+     the screen. */
+  .sx-ask .lx {
+    --road: 1;
+    --flag: 1;
+  }
+  .sx-ask .lx-layer > .lx-svg {
+    transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * var(--ty2, 0vh)), 0);
+  }
+  .sx-ask .lx-sun > .lx-svg {
+    --ty2: -4vh;
+  }
+  .sx-ask .lx-far > .lx-svg {
+    --ty2: 2vh;
+  }
+  .sx-ask .lx-mid > .lx-svg {
+    --ty2: 4vh;
+  }
+  .sx-ask .lx-summit > .lx-svg {
+    --ty2: 8vh;
+  }
+  .sx-ask .lx-near > .lx-svg {
+    --ty2: 16vh;
+  }
+  .sx-ask .lx-front > .lx-svg {
+    --ty2: 28vh;
+  }
+
+  /* The map's backdrop drifts against the map. */
+  .map-backdrop {
+    transform: translate3d(0, calc((0.5 - var(--map-p, 0)) * 8%), 0) scale(1.1);
+  }
+
+  @keyframes sx-arrive {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes lx-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 3%, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes sx-cue {
+    0% {
+      transform: scaleY(0);
+      opacity: 1;
+    }
+    60% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+}
+
+/* The map's captions take the page's heading size. */
+.premium-landing .map-caption h2 {
+  font-size: clamp(2.25rem, 7vw, 2.75rem);
+  line-height: 1.02;
+}
+@media (min-width: 1024px) {
+  .premium-landing .map-caption h2 {
+    font-size: clamp(2.75rem, 3.6vw, 3.75rem);
+  }
+  .premium-landing .map-caption p.font-read {
+    font-size: 1.08rem;
+  }
+}

@@ -1,0 +1,50 @@
+# Proof, on every pull request that touches the landing page, that it moves as
+# you scroll: `scripts/check-scroll.mjs` walks the built page at a phone size
+# and a desktop size and fails if anything that should move stays still, if
+# the page scrolls sideways, or if anything throws. Its log carries small
+# screenshots as base64.
+#
+# Separate from CI because it downloads a browser, which takes a minute that
+# most pull requests do not need to spend. Playwright is installed here only,
+# not added to the project's dependencies.
+
+name: Scroll check
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/art/**'
+      - 'scripts/check-scroll.mjs'
+      - '.github/workflows/scroll-check.yml'
+
+concurrency:
+  group: scroll-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scroll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npx vite build
+
+      - name: Browser
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Walk the landing page
+        run: node scripts/check-scroll.mjs
