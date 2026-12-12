@@ -106,7 +106,7 @@ function BossDuel({ section }: { section: string }) {
           title="No boss here"
           detail="That region does not have a guardian. Head back and pick one of the four."
           action={
-            <Button variant="primary" onClick={() => navigate({ name: 'duels' })}>
+            <Button variant="primary" onClick={() => navigate({ name: 'path', section })}>
               The four guardians
             </Button>
           }
@@ -126,7 +126,7 @@ function BossDuel({ section }: { section: string }) {
   if (!unlocked) {
     return (
       <Page>
-        <BackLink to={{ name: 'duels' }} label="The four guardians" />
+        <BackLink to={{ name: 'path', section }} label="Back to the road" />
         <div className="mx-auto max-w-xl text-center">
           <div className="mx-auto w-44 opacity-40 grayscale">
             <BossArt section={sectionId} state="idle" />
@@ -164,7 +164,7 @@ function BossDuel({ section }: { section: string }) {
   if (phase === 'intro') {
     return (
       <Page>
-        <BackLink to={{ name: 'duels' }} label="The four guardians" />
+        <BackLink to={{ name: 'path', section }} label="Back to the road" />
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto w-56 animate-bossEnter">
             <BossArt section={sectionId} state="idle" />
@@ -254,7 +254,7 @@ function BossDuel({ section }: { section: string }) {
             >
               Fight again
             </Button>
-            <Button variant="primary" trailing onClick={() => navigate({ name: 'duels' })}>
+            <Button variant="primary" trailing onClick={() => navigate({ name: 'path', section })}>
               The other guardians
             </Button>
           </div>
@@ -406,7 +406,7 @@ function BossDuel({ section }: { section: string }) {
           </span>
           <button
             type="button"
-            onClick={() => navigate({ name: 'duels' })}
+            onClick={() => navigate({ name: 'path', section })}
             className="font-script text-[12px] uppercase tracking-[0.16em] text-ink-faint transition-colors hover:text-parchment"
           >
             Flee

@@ -9,11 +9,12 @@ import { PATH_BY_ID } from '@/content/zones';
 import { useStore } from '@/lib/store';
 import { useNavigate } from '@/lib/router';
 import { sfx } from '@/lib/sfx';
-import { cx } from '@/lib/utils';
+import type { CSSProperties } from 'react';
 import type { SectionId } from '@/types';
 import { bossFor } from '@/game/bosses';
 import { BossArt } from '@/game/BossArt';
 import { Glyph } from '@/components/Icon';
+import { LockSigil } from '@/game/Sigils';
 
 /** Landmarks cleared in a region, and how many there are. */
 export function regionStanding(
@@ -44,6 +45,8 @@ export function BossCard({
   const unlocked = cleared >= total && total > 0;
   const beaten = progress.achievements.includes(`boss-${boss.id}`);
 
+  const state = beaten ? 'beaten' : unlocked ? 'awake' : 'sealed';
+
   return (
     <button
       type="button"
@@ -51,53 +54,36 @@ export function BossCard({
         sfx.select();
         navigate({ name: 'boss', section });
       }}
-      className={cx(
-        'panel-lit mb-5 flex w-full items-center gap-4 p-5 text-left transition-all sm:gap-6',
-        unlocked && 'hover:-translate-y-0.5 hover:border-gold-deep',
-      )}
-      style={{ borderTopColor: boss.color, borderTopWidth: 3 }}
+      className="guardian"
+      data-state={state}
+      style={{ '--g-accent': boss.color } as CSSProperties}
     >
-      <div className={cx('w-[64px] flex-none sm:w-[86px]', !unlocked && 'opacity-55 grayscale')}>
+      <span className="guardian-art">
         <BossArt section={section} state={beaten ? 'defeated' : 'idle'} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="eyebrow">{boss.title}</div>
-        <h3
-          className="heading mt-1 text-[clamp(1.05rem,2.2vw,1.35rem)]"
-          style={{ color: boss.color }}
-        >
-          {boss.name}
-        </h3>
-        <p className="mt-1.5 font-read text-[14px] leading-relaxed text-parchment-dim">
-          {beaten
-            ? 'Defeated. Return whenever you want the practice.'
-            : unlocked
-              ? 'Every landmark is cleared. The guardian is awake and waiting.'
-              : `Sealed until all ${total} landmarks are cleared — ${cleared} so far.`}
-        </p>
-        <span className="mt-2 flex items-center gap-1 font-display text-[13px] font-semibold text-gold sm:hidden">
-          {unlocked ? (
-            <>
-              Fight
-              <Glyph name="chevronRight" size={13} strokeWidth={2} />
-            </>
-          ) : (
-            'Sealed'
-          )}
+      </span>
+      <span className="guardian-body">
+        <span className="hm-label">
+          {beaten ? 'Guardian defeated' : unlocked ? 'Guardian awake' : 'The guardian'}
         </span>
-      </div>
-
-      {/* Beside the text only when there is room; on a phone it took a
-          column that squeezed the description to a few words a line. */}
-      <span className="hidden flex-none items-center gap-1 font-display text-[13px] font-semibold text-gold sm:flex">
+        <span className="guardian-name">{boss.name}</span>
+        <span className="guardian-detail">
+          {beaten
+            ? 'Its Seal is broken. Fight it again any time for practice.'
+            : unlocked
+              ? "Every landmark is cleared. Win the duel to break this region's Seal."
+              : `Waits at the end of the road. Clear all ${total} landmarks to wake it, ${cleared} so far.`}
+        </span>
+      </span>
+      <span className="guardian-cta">
         {unlocked ? (
           <>
-            Fight
-            <Glyph name="chevronRight" size={13} strokeWidth={2} />
+            {beaten ? 'Rematch' : 'Fight'}
+            <Glyph name="chevronRight" size={14} strokeWidth={2} />
           </>
         ) : (
-          'Sealed'
+          <>
+            <LockSigil size={14} /> Sealed
+          </>
         )}
       </span>
     </button>

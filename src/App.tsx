@@ -54,7 +54,6 @@ const load = {
   home: () => import('@/screens/Home'),
   study: () => import('@/screens/Study'),
   zone: () => import('@/screens/Zone'),
-  duels: () => import('@/screens/Duels'),
   boss: () => import('@/screens/Boss'),
   codex: () => import('@/screens/Codex'),
   notes: () => import('@/screens/Notes'),
@@ -85,9 +84,6 @@ const StudyScreen = lazy(() =>
 );
 const ZoneScreen = lazy(() =>
   reloadOnChunkError(load.zone()).then((m) => ({ default: m.ZoneScreen })),
-);
-const DuelsScreen = lazy(() =>
-  reloadOnChunkError(load.duels()).then((m) => ({ default: m.DuelsScreen })),
 );
 const BossScreen = lazy(() =>
   reloadOnChunkError(load.boss()).then((m) => ({ default: m.BossScreen })),
@@ -448,8 +444,10 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
       return <StudyScreen section={route.section} />;
     case 'zone':
       return <ZoneScreen zoneId={route.zone} />;
+    /* The guardians live at the end of each road in Study now. The route stays
+       so old links land somewhere sensible. */
     case 'duels':
-      return <DuelsScreen />;
+      return <StudyScreen />;
     case 'boss':
       return <BossScreen section={route.section} />;
     case 'codex':

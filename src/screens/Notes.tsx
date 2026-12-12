@@ -72,65 +72,78 @@ export function NotesScreen({ section }: { section?: string }) {
 
       <SectionTabs active={active} hrefFor={(id) => hrefFor({ name: 'notes', section: id })} />
 
-      <div className="mb-7 flex items-center gap-4">
-        <ProgressBar
-          value={totalInSection ? readInSection / totalInSection : 0}
-          color={meta.color}
-          height={8}
-        />
-        <span className="flex-none font-script text-[11px] uppercase tracking-wide text-ink-faint">
-          {readInSection}/{totalInSection}
-        </span>
-      </div>
-
-      <div className="space-y-6">
-        {units.map((unit) => (
-          <section key={unit.id}>
-            <h2 className="heading mb-3 text-[1.125rem]" style={{ color: meta.color }}>
-              {unit.label}
-            </h2>
-            <div className="grid gap-2.5 md:grid-cols-2">
-              {unit.pages.map((page) => {
-                const read = progress.notesRead.includes(page.id);
-                return (
-                  <a
-                    key={page.id}
-                    href={hrefFor({ name: 'note', page: page.id })}
-                    onClick={() => sfx.select()}
-                    className="panel-quiet group flex items-start gap-4 p-4 transition-all hover:-translate-y-0.5 hover:border-gold-deep"
-                  >
-                    <span
-                      className={cx(
-                        'mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded border-2 text-[12px]',
-                        read
-                          ? 'border-woods bg-woods text-woods-ink'
-                          : 'border-leather-700 text-ink-faint',
-                      )}
-                      aria-hidden="true"
-                    >
-                      {read ? <Glyph name="check" size={14} strokeWidth={2.4} /> : null}
+      <div className="lb">
+        <aside className="lb-index" aria-label="Units">
+          <p className="hm-label">
+            {readInSection} of {totalInSection} read
+          </p>
+          <span className="hm-bar" aria-hidden="true">
+            <i
+              style={{
+                transform: `scaleX(${totalInSection ? readInSection / totalInSection : 0})`,
+                background: meta.fill,
+              }}
+            />
+          </span>
+          <ol className="lb-units">
+            {units.map((unit) => {
+              const readHere = unit.pages.filter((pg) => progress.notesRead.includes(pg.id)).length;
+              return (
+                <li key={unit.id}>
+                  <a href={`#unit-${unit.id}`} onClick={(e) => jumpTo(e, `unit-${unit.id}`)}>
+                    <span className="min-w-0 flex-1 truncate">{unit.label}</span>
+                    <span className="hm-small">
+                      {readHere}/{unit.pages.length}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block font-sans text-[15px] font-semibold leading-snug text-parchment">
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
+
+        <div className="lb-body">
+          {units.map((unit) => (
+            <section key={unit.id} id={`unit-${unit.id}`} className="lb-unit">
+              <h2 className="lb-unit-title">{unit.label}</h2>
+              <div className="lb-pages">
+                {unit.pages.map((page) => {
+                  const read = progress.notesRead.includes(page.id);
+                  return (
+                    <a
+                      key={page.id}
+                      href={hrefFor({ name: 'note', page: page.id })}
+                      onClick={() => sfx.select()}
+                      className="lb-page"
+                      data-read={read || undefined}
+                    >
+                      <span className="lb-page-top">
+                        <span className="hm-small">{page.minutes} min read</span>
+                        <span className="lb-check" aria-hidden="true">
+                          {read ? <Glyph name="check" size={12} strokeWidth={2.6} /> : null}
+                        </span>
+                      </span>
+                      <span className="lb-page-title">
                         {page.title}
                         {read && <span className="sr-only"> (read)</span>}
                       </span>
-                      <span className="mt-1 block text-[13px] leading-relaxed text-ink-faint">
-                        {page.summary}
-                      </span>
-                      <span className="mt-2 block font-script text-[10px] uppercase tracking-wide text-ink-faint">
-                        {page.minutes} min read
-                      </span>
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+                      <span className="lb-page-summary">{page.summary}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
     </Page>
   );
+}
+
+/* In-page jumps without touching the hash, which is the router's. */
+function jumpTo(event: React.MouseEvent, id: string) {
+  event.preventDefault();
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* -------------------------------------------------------------- reader */

@@ -21,20 +21,16 @@ import { sfx } from '@/lib/sfx';
 import { cx } from '@/lib/utils';
 import type { SectionId } from '@/types';
 import { Page } from '@/components/Shell';
-import {
-  Button,
-  EmptyState,
-  ProgressBar,
-  SectionHeading,
-  SectionTabs,
-  LinkButton,
-} from '@/components/ui';
+import { Button, EmptyState, SectionTabs } from '@/components/ui';
+import { Art } from '@/components/Art';
+import type { CSSProperties } from 'react';
 import { Wizzy } from '@/game/Wizzy';
 import { RoadChooser } from '@/game/RoadChooser';
 import { PROLOGUE_ID } from '@/game/story';
 import { BossCard } from '@/game/BossCard';
 import { ClearedSigil, LockSigil } from '@/game/Sigils';
 import { m, riseItem, staggerList } from '@/lib/motion';
+import { Glyph } from '@/components/Icon';
 
 export function StudyScreen({ section }: { section?: string }) {
   const navigate = useNavigate();
@@ -86,37 +82,41 @@ export function StudyScreen({ section }: { section?: string }) {
   const done = path.nodes.filter((n) => progress.zonesCleared[n.id] !== undefined).length;
   let unlockedSeen = false;
 
+  const pct = path.nodes.length ? done / path.nodes.length : 0;
+
   return (
     <>
-      <Page>
-        <SectionHeading
-          eyebrow={meta.name}
-          title={region.title}
-          detail={meta.blurb}
-          right={
-            <div className="flex flex-wrap gap-2">
-              <LinkButton href={hrefFor({ name: 'codex' })}>The Codex</LinkButton>
-              <LinkButton href={hrefFor({ name: 'drills', section: meta.id })}>
-                Free practice instead
-              </LinkButton>
+      <Page className="st">
+        <header className="st-hero" style={{ '--st-accent': region.color } as CSSProperties}>
+          <Art name={`region-${sectionId}`} priority sizes="100vw" className="st-hero-art" />
+          <div className="st-hero-body">
+            <p className="page-head-kicker">
+              {meta.name}
+              <span className="hm-dot" aria-hidden="true" />
+              {meta.questionCount} questions in {meta.minutes} minutes
+            </p>
+            <h1 className="page-head-title">{region.title}</h1>
+            <p className="st-hero-detail">{meta.blurb}</p>
+            <div className="st-hero-progress">
+              <span className="hm-bar" aria-hidden="true">
+                <i style={{ transform: `scaleX(${pct})`, background: region.color }} />
+              </span>
+              <span className="hm-small">
+                {done} of {path.nodes.length} landmarks cleared
+              </span>
             </div>
-          }
-        />
+          </div>
+        </header>
 
-        <SectionTabs active={sectionId} hrefFor={(id) => hrefFor({ name: 'path', section: id })} />
-
-        <div className="mb-2 font-script text-[12px] uppercase tracking-[0.16em] text-ink-faint">
-          {done} of {path.nodes.length} landmarks cleared
-        </div>
-        <div className="mb-7">
-          <ProgressBar
-            value={path.nodes.length ? done / path.nodes.length : 0}
-            color={region.color}
+        <div className="st-bar">
+          <SectionTabs
+            active={sectionId}
+            hrefFor={(id) => hrefFor({ name: 'path', section: id })}
           />
+          <a href={hrefFor({ name: 'drills', section: meta.id })} className="hm-link st-practise">
+            Practise {meta.name} freely
+          </a>
         </div>
-
-        {/* the guardian at the end of the road */}
-        <BossCard section={sectionId} cleared={done} total={path.nodes.length} />
 
         {/* A route, not a list of cards.
 
@@ -188,32 +188,36 @@ export function StudyScreen({ section }: { section?: string }) {
                     sfx.select();
                     navigate({ name: 'zone', zone: zone.id });
                   }}
-                  className={cx('route-card', cleared || locked ? 'panel-quiet' : 'panel')}
+                  className="route-card"
                 >
                   <span className="min-w-0 flex-1">
-                    <span
-                      className={cx(
-                        'block truncate font-display text-[16px] font-semibold',
-                        locked ? 'text-parchment-dim' : 'text-parchment',
-                      )}
-                    >
-                      {zone.name}
-                    </span>
-                    <span className="mt-0.5 block font-read text-[14px] text-ink-faint">
-                      {locked ? 'Clear the landmark before this one' : zone.sub}
+                    <span className="route-title">{zone.name}</span>
+                    <span className="route-sub">
+                      {locked ? 'Opens after the landmark before it' : zone.sub}
                     </span>
                   </span>
 
-                  {best !== null && (
-                    <span className="num flex-none text-[19px]" style={{ color: region.color }}>
+                  {best !== null ? (
+                    <span className="route-score" style={{ color: region.color }}>
                       {best}%
                     </span>
+                  ) : (
+                    state === 'current' && (
+                      <span className="route-go">
+                        Start
+                        <Glyph name="chevronRight" size={14} strokeWidth={2} />
+                      </span>
+                    )
                   )}
                 </button>
               </m.li>
             );
           })}
         </m.ol>
+
+        {/* The guardian stands where the road ends, not above it. */}
+        <BossCard section={sectionId} cleared={done} total={path.nodes.length} />
+
         {/* Room for Wizzy, who is fixed to the bottom corner and about 150px
             tall: without it the last landmarks sat under him at full scroll. */}
         {!chooseRoad && heardPrologue && <div aria-hidden="true" className="h-40" />}
