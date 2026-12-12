@@ -59,6 +59,51 @@ function valueNoise(seed: number, spacing: number) {
 /** A rectangle on the grid, as a path fragment. */
 const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 
+const RECT_RE = /M(-?[\d.]+) (-?[\d.]+)h(-?[\d.]+)v(-?[\d.]+)h-?[\d.]+Z/g;
+const RECTS_ONLY = /^(?:M-?[\d.]+ -?[\d.]+h-?[\d.]+v-?[\d.]+h-?[\d.]+Z)*$/;
+
+/** Fewer, bigger rectangles for the same pixels: runs that touch side by
+ *  side on one row join, then equal runs stacked in a column join. A layer
+ *  is rasterised again in tiles as the camera pans, so this keeps panning
+ *  cheap. Only for paths made of rect() calls; anything else is returned as
+ *  it is. */
+export function mergeRects(d: string): string {
+  if (!d || !RECTS_ONLY.test(d)) return d;
+  const rs: Array<[number, number, number, number]> = [];
+  for (const m of d.matchAll(RECT_RE)) rs.push([+m[1]!, +m[2]!, +m[3]!, +m[4]!]);
+  /* Side by side on a row. */
+  rs.sort((a, b) => a[1] - b[1] || a[3] - b[3] || a[0] - b[0]);
+  const rows: Array<[number, number, number, number]> = [];
+  for (const r of rs) {
+    const last = rows[rows.length - 1];
+    if (last && last[1] === r[1] && last[3] === r[3] && r[0] <= last[0] + last[2]) {
+      last[2] = Math.max(last[2], r[0] + r[2] - last[0]);
+    } else rows.push([...r]);
+  }
+  /* Stacked in a column. */
+  rows.sort((a, b) => a[0] - b[0] || a[2] - b[2] || a[1] - b[1]);
+  const out: Array<[number, number, number, number]> = [];
+  for (const r of rows) {
+    const last = out[out.length - 1];
+    if (last && last[0] === r[0] && last[2] === r[2] && r[1] <= last[1] + last[3]) {
+      last[3] = Math.max(last[3], r[1] + r[3] - last[1]);
+    } else out.push([...r]);
+  }
+  return out.map(([x, y, w, h]) => rect(x, y, w, h)).join('');
+}
+
+/** mergeRects over every path string in a nested art object. */
+function mergeAll<T>(o: T): T {
+  if (typeof o === 'string') return mergeRects(o) as T;
+  if (Array.isArray(o)) return o.map(mergeAll) as T;
+  if (o && typeof o === 'object') {
+    return Object.fromEntries(
+      Object.entries(o).map(([k, v]) => [k, typeof v === 'function' ? v : mergeAll(v)]),
+    ) as T;
+  }
+  return o;
+}
+
 /** Rows of art pixels from a little picture: one string per row, any
  *  character in `on` is a filled pixel. Runs merge into one rectangle. */
 export function sprite(rows: string[], on: string, x0 = 0, y0 = 0, size = PX) {
@@ -446,7 +491,7 @@ export const ROAD_DASH_D = (() => {
     if (i % 4 > 1) continue;
     d += rect(x, snap(roadY(x + PX / 2) - PX / 2), PX, PX);
   }
-  return d;
+  return mergeRects(d);
 })();
 
 /** Where the traveller's feet go at x: on the pixel row of the dashes. */
@@ -476,7 +521,7 @@ export const VERGE_D = (() => {
     if (rnd() < 0.55) grass += rect(x, y - PX * Math.floor(rnd() * 3), PX, PX * 3);
     if (rnd() < 0.035) flowers += rect(x, y - PX * 3, PX, PX);
   }
-  return { grass, flowers };
+  return { grass: mergeRects(grass), flowers };
 })();
 
 /* -------------------------------------------------------- the whole scene
@@ -499,7 +544,7 @@ const front = ridge({ width: FRONT_W, base: 905, amp: 40, seed: 53, spacing: 180
 const town = village(hills, HILLS_W * 0.36, HILLS_W * 0.36 + 300, 5);
 const town2 = village(hills, HILLS_W * 0.12, HILLS_W * 0.12 + 140, 9);
 
-export const SCENE = {
+export const SCENE = mergeAll({
   far: { w: FAR_W, ridge: far },
   range: {
     w: RANGE_W,
@@ -568,4 +613,4 @@ export const SCENE = {
   clouds: [cloud(64, 3), cloud(90, 8), cloud(52, 12)],
   sun: disc(15, 5),
   moon: crescent(6),
-};
+});
