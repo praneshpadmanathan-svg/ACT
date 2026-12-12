@@ -11,10 +11,11 @@
    with no card at all — the feature list especially — were the hardest thing
    on the page to read. */
 
-import { RealmExplorer } from '@/components/RealmExplorer';
 import { MapScroll } from '@/components/MapScroll';
 import { RankShowcase } from '@/components/RankShowcase';
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Scrub, useScrub, prefersReducedMotion } from '@/lib/scrub';
+import '@/landing-scroll.css';
 
 /* Three narrow imports rather than one from `@/content`. This is the only
    screen the app does not load lazily — it is the front door — so anything it
@@ -43,64 +44,6 @@ import { OPERATOR_LINE } from '@/lib/business';
 const TryQuestion = lazy(() =>
   import('@/components/TryQuestion').then((m) => ({ default: m.TryQuestion })),
 );
-
-/* --------------------------------------------------------------- hero depth
-
-   Pointer parallax on the hero and nowhere else on the page.
-
-   Two numbers on a CSS variable; `.hero-plate` in the stylesheet does the rest.
-   Deliberately not React state: a state update per `pointermove` would
-   re-render the entire landing page sixty times a second in order to move one
-   painting fourteen pixels. Deliberately not a spring either — the long
-   transition on the class is what makes the plate feel heavy rather than
-   stuck to the cursor.
-
-   The reduced-motion check is `matchMedia` rather than the app's
-   `useReducedMotion`, which lives in `@/lib/motion`. This screen is the only
-   one the app does not load lazily, so an import here is an import in the
-   first paint, and one boolean is not worth putting the motion library on the
-   critical path for. */
-function usePointerDepth<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    /* A coarse pointer has no hover position to read, and a touch drag would
-       snap the plate to wherever the finger landed rather than drift. */
-    if (
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      !window.matchMedia('(pointer: fine)').matches
-    ) {
-      return;
-    }
-
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-        el.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-      });
-    };
-    const rest = () => {
-      el.style.setProperty('--px', '0');
-      el.style.setProperty('--py', '0');
-    };
-
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerleave', rest);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerleave', rest);
-    };
-  }, []);
-
-  return ref;
-}
 
 /* ------------------------------------------------------------- highlighting
 
@@ -144,17 +87,12 @@ function Ornament() {
   );
 }
 
-/* A heading, its ornament, and one line of intro on a thin veil.
-
-   Carries `act-rise` for every section on the page, which is where the scroll
-   score actually lives: each act announces itself as it comes up. It belongs
-   here rather than on the `<section>` for the reason given in the stylesheet —
-   a `view()` range is measured against the animated element's own height, so
-   putting it on a tall section would stretch a 200 ms arrival across half a
-   screen of scrolling. */
+/* A heading, its ornament, and one line of intro on a thin veil. It rises
+   into place as it comes up the screen, the heading first and the line under
+   it a beat later. */
 function SectionIntro({ title, lead }: { title: ReactNode; lead: ReactNode }) {
   return (
-    <div className="act-rise mb-11 text-center">
+    <Scrub className="sx-intro-block mb-11 text-center">
       <h2 className="heading text-balance text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
         {title}
       </h2>
@@ -165,7 +103,7 @@ function SectionIntro({ title, lead }: { title: ReactNode; lead: ReactNode }) {
       >
         {lead}
       </p>
-    </div>
+    </Scrub>
   );
 }
 
@@ -304,7 +242,32 @@ export function Landing() {
   const cleared = landmarksCleared(progress);
   const totalLandmarks = REGION_ORDER.reduce((n, id) => n + (PATH_BY_ID[id]?.nodes.length ?? 0), 0);
 
-  const heroRef = usePointerDepth<HTMLElement>();
+  /* The hero's copy fades out as you scroll into the pin; once it has gone it
+     must stop taking clicks too, or the invisible buttons sit over the line
+     that replaced them. */
+  const heroRef = useScrub<HTMLElement>('pin', (p, el) => {
+    el.toggleAttribute('data-gone', p > 0.4);
+  });
+
+  /* The question count runs up from zero across the first half of its pin.
+     Written straight to the DOM, so scrolling never re-renders the page. */
+  const countRef = useRef<HTMLSpanElement | null>(null);
+  const countUp = (p: number) => {
+    const el = countRef.current;
+    if (!el) return;
+    const t = Math.min(1, Math.max(0, (p - 0.04) / 0.42));
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(LIBRARY_STATS.totalQuestions * eased).toLocaleString();
+  };
+
+  const jumpToQuestion = () => {
+    const sample = document.getElementById('try-question');
+    sample?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    sample?.focus({ preventScroll: true });
+  };
 
   const begin = () => {
     sfx.achieve();
@@ -391,17 +354,12 @@ export function Landing() {
 
       {/* ------------------------------------------------------- act I — arrival
 
-          The ridge, the title, one thing to do. The claim that used to be
-          crammed under the buttons is now its own act, because a hero carrying
-          a headline, a paragraph, two buttons, a display-size number, three
-          sub-stats and a ticket line is not a hero — it is the whole page,
-          stacked. */}
-      <section
-        ref={heroRef}
-        className="relative isolate flex min-h-[82dvh] items-center overflow-hidden"
-      >
-        <div className="hero-plate">
-          <div className="hero-plate-in">
+          Pinned for a screen and a bit. The painting pushes in and darkens
+          while the title lifts away, and the promise takes its place in the
+          middle of the screen, one line at a time. */}
+      <section ref={heroRef} className="sx-hero" aria-label="ACT Command">
+        <div className="sx-sticky">
+          <div className="sx-hero-art" aria-hidden="true">
             {/* The traveller stands at ~36% across; a centred phone crop showed
                 sky and river and a sliver of the figure. */}
             <Art
@@ -410,204 +368,214 @@ export function Landing() {
               className="h-full w-full select-none object-cover object-[36%_50%] sm:object-center"
             />
           </div>
-        </div>
-        <div className="hero-scrim" />
+          <div className="hero-scrim sx-hero-shade" aria-hidden="true" />
 
-        <div className="hero-type-block shell relative z-10 pb-20 pt-28 text-center">
-          {/* Two different people arrive at this door.
+          <div className="hero-type-block sx-hero-copy shell relative z-10 text-center">
+            {/* Two different people arrive at this door: a stranger who needs
+                to be told what this is, and a returning player who needs one
+                thing, back in. Only the lines that speak to you change. */}
+            <Eyebrow className="hero-type sx-intro mb-5 text-parchment-light">
+              {!returning
+                ? 'The 2025+ Enhanced ACT'
+                : isGuest
+                  ? 'Playing as a guest on this browser'
+                  : 'The road is where you left it'}
+            </Eyebrow>
 
-              One has never heard of the app and needs to be told what it is.
-              The other has a world in progress and needs one thing: back in.
-              They were being handed the same pitch — a returning player read
-              an advert for a thing they already own, every single visit. The
-              artwork, the layout and everything below the fold are shared;
-              only the three lines that speak to you directly change. */}
-          {/* Parchment, not the eyebrow's usual gold. Thirteen-point gold letter-
-              forms land on the brightest band of the sunset — gold on orange is
-              a hue clash before it is a contrast one, and no amount of shadow
-              fixes a pair of colours that are the same colour. Gold on this page
-              means the thing you press and the number you earned; a dateline is
-              neither, so it gives the colour up and becomes legible. */}
-          <Eyebrow className="hero-type mb-5 text-parchment-light">
-            {!returning
-              ? 'The 2025+ Enhanced ACT'
-              : isGuest
-                ? 'Playing as a guest on this browser'
-                : 'The road is where you left it'}
-          </Eyebrow>
+            <h1 className="heading hero-type text-[clamp(2.4rem,7vw,4.4rem)] leading-[1.1] text-parchment-light">
+              <span className="sx-intro block" style={{ '--i': 1 } as CSSProperties}>
+                {returning ? 'Welcome back,' : 'Your climb to 36'}
+              </span>
+              <span
+                className="sx-intro mt-1 block text-gold-bright"
+                style={{ '--i': 2 } as CSSProperties}
+              >
+                {returning ? `${playerName}.` : 'starts here.'}
+              </span>
+            </h1>
 
-          <h1 className="heading hero-type text-[clamp(2.4rem,7vw,4.4rem)] leading-[1.1] text-parchment-light">
-            {returning ? (
-              <>
-                Welcome back,
-                <span className="mt-1 block text-gold-bright">{playerName}.</span>
-              </>
-            ) : (
-              <>
-                Your climb to 36
-                <span className="mt-1 block text-gold-bright">starts here.</span>
-              </>
-            )}
-          </h1>
-
-          {/* Still no veil over the artwork — the open composition was always
-              the right instinct. What it was missing is that an open
-              composition still owes its type a ground: `.hero-scrim`'s
-              bottom-anchored radial and `.hero-type`'s shadow ladder put one
-              under the words without laying a slab across the painting. */}
-          <p className="hero-type mx-auto mt-6 max-w-2xl font-read text-[clamp(1.05rem,2vw,1.3rem)] leading-relaxed text-parchment-dim">
-            {returning ? (
-              <>
-                <Hl>{cleared}</Hl> of <Hl tone="cream">{totalLandmarks}</Hl> landmarks taken, and{' '}
-                <Hl tone="cream">the Grey has not moved since you left</Hl>. Pick up where you
-                stopped.
-              </>
-            ) : (
-              <>
-                Cross <Hl tone="cream">four regions</Hl>, master every skill the test asks for, and
-                work <Hl>{LIBRARY_STATS.totalQuestions.toLocaleString()}</Hl> practice questions
-                where <Hl tone="cream">every answer is explained</Hl>.
-              </>
-            )}
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            {returning ? (
-              <>
-                <Button
-                  variant="primary"
-                  size="lg"
-                  trailing
-                  onClick={() => navigate({ name: 'home' })}
-                >
-                  {isGuest ? 'Keep playing as guest' : 'Continue your quest'}
-                </Button>
-                {isGuest ? (
-                  <a
-                    className="btn btn-ghost btn-lg"
-                    href={hrefFor({ name: 'auth', mode: 'signin' })}
-                    onClick={() => sfx.select()}
-                  >
-                    Log in instead
-                  </a>
-                ) : (
-                  <a
-                    className="btn btn-ghost btn-lg"
-                    href={hrefFor({ name: 'path' })}
-                    onClick={() => sfx.select()}
-                  >
-                    Open Study
-                  </a>
-                )}
-                {isGuest && (
-                  <p className="hero-type w-full font-read text-[14px] text-parchment-dim">
-                    You are not logged in, so this progress lives only in this browser.{' '}
-                    <a
-                      href={hrefFor({ name: 'auth', mode: 'signup' })}
-                      onClick={() => sfx.select()}
-                      className="font-semibold text-parchment underline underline-offset-4"
-                    >
-                      Create a free account
-                    </a>{' '}
-                    to keep it.
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <Button
-                  variant="primary"
-                  size="lg"
-                  trailing
-                  onClick={begin}
-                  onPointerEnter={warm}
-                  onFocus={warm}
-                >
-                  Start free ACT practice
-                </Button>
-                <Button
-                  size="lg"
-                  onClick={() => {
-                    const sample = document.getElementById('try-question');
-                    sample?.scrollIntoView({
-                      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                        ? 'auto'
-                        : 'smooth',
-                      block: 'start',
-                    });
-                    sample?.focus({ preventScroll: true });
-                  }}
-                >
-                  Try a question first
-                </Button>
-              </>
-            )}
-          </div>
-
-          <p className="hero-type mt-9 font-script text-[12px] uppercase leading-[1.8] tracking-[0.1em] text-parchment">
-            Every{'\u00a0'}answer{'\u00a0'}explained · Free · No{'\u00a0'}account{'\u00a0'}needed
-          </p>
-        </div>
-      </section>
-
-      {/* -------------------------------------------- the map, told as you scroll
-
-          The painted world map under the Grey. Nothing moves until this
-          reaches the top of the screen; then each region pops up off the map
-          in colour as you scroll past it. See `MapScroll`. */}
-      <MapScroll onBegin={begin} />
-
-      {/* --------------------------------------------------- act II — the claim
-
-          One number, the size of the claim it is making.
-
-          It used to be a chip in a row of chips at the bottom of the hero,
-          which gave "1,407 questions" exactly the same weight as "100% free".
-          The bank is the reason to use this app; nothing else on the page has
-          to carry that much, so nothing else gets set this big. */}
-      <section className="relative border-y border-leather-700/70 bg-leather-950/55 py-16 sm:py-20">
-        <div className="shell">
-          <div className="text-center">
-            <p className="label-sm">Written for this app — not collected from anywhere</p>
-            {/* Keep the real count readable before any animation or observer runs. */}
-            <div
-              className="bank-count landing-bank-count mt-3 text-gold-bright"
-              style={{
-                textShadow: '0 0 52px oklch(var(--c-gold) / 0.22)',
-              }}
+            <p
+              className="hero-type sx-intro mx-auto mt-6 max-w-2xl font-read text-[clamp(1.05rem,2vw,1.3rem)] leading-relaxed text-parchment-dim"
+              style={{ '--i': 3 } as CSSProperties}
             >
-              {LIBRARY_STATS.totalQuestions.toLocaleString()}
+              {returning ? (
+                <>
+                  <Hl>{cleared}</Hl> of <Hl tone="cream">{totalLandmarks}</Hl> landmarks taken, and{' '}
+                  <Hl tone="cream">the Grey has not moved since you left</Hl>. Pick up where you
+                  stopped.
+                </>
+              ) : (
+                <>
+                  Cross <Hl tone="cream">four regions</Hl>, master every skill the test asks for,
+                  and work <Hl>{LIBRARY_STATS.totalQuestions.toLocaleString()}</Hl> practice
+                  questions where <Hl tone="cream">every answer is explained</Hl>.
+                </>
+              )}
+            </p>
+
+            <div
+              className="sx-intro mt-9 flex flex-wrap items-center justify-center gap-3"
+              style={{ '--i': 4 } as CSSProperties}
+            >
+              {returning ? (
+                <>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    trailing
+                    onClick={() => navigate({ name: 'home' })}
+                  >
+                    {isGuest ? 'Keep playing as guest' : 'Continue your quest'}
+                  </Button>
+                  {isGuest ? (
+                    <a
+                      className="btn btn-ghost btn-lg"
+                      href={hrefFor({ name: 'auth', mode: 'signin' })}
+                      onClick={() => sfx.select()}
+                    >
+                      Log in instead
+                    </a>
+                  ) : (
+                    <a
+                      className="btn btn-ghost btn-lg"
+                      href={hrefFor({ name: 'path' })}
+                      onClick={() => sfx.select()}
+                    >
+                      Open Study
+                    </a>
+                  )}
+                  {isGuest && (
+                    <p className="hero-type w-full font-read text-[14px] text-parchment-dim">
+                      You are not logged in, so this progress lives only in this browser.{' '}
+                      <a
+                        href={hrefFor({ name: 'auth', mode: 'signup' })}
+                        onClick={() => sfx.select()}
+                        className="font-semibold text-parchment underline underline-offset-4"
+                      >
+                        Create a free account
+                      </a>{' '}
+                      to keep it.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    trailing
+                    onClick={begin}
+                    onPointerEnter={warm}
+                    onFocus={warm}
+                  >
+                    Start free ACT practice
+                  </Button>
+                  <Button size="lg" onClick={jumpToQuestion}>
+                    Try a question first
+                  </Button>
+                </>
+              )}
             </div>
-            <p className="heading mt-5 text-balance text-[clamp(1.2rem,3vw,1.75rem)] text-parchment-light">
-              questions. <span className="text-gold-bright">Every answer explained.</span>
+
+            <p
+              className="hero-type sx-intro mt-9 font-script text-[12px] uppercase leading-[1.8] tracking-[0.1em] text-parchment"
+              style={{ '--i': 5 } as CSSProperties}
+            >
+              Every{' '}answer{' '}explained · Free · No{' '}account{' '}needed
             </p>
           </div>
 
-          <dl className="act-stagger mx-auto mt-11 grid max-w-2xl grid-cols-3 gap-4">
-            {[
-              [LIBRARY_STATS.notePages.toLocaleString(), 'Library pages'],
-              [LIBRARY_STATS.passages.toLocaleString(), 'passages'],
-              ['4', 'regions'],
-            ].map(([value, label]) => (
-              <div key={label} className="veil px-4 py-5 text-center">
-                <dt className="num text-[clamp(1.3rem,3.4vw,1.7rem)] font-semibold leading-none text-parchment-light">
-                  {value}
-                </dt>
-                <dd className="label-sm mt-2">{label}</dd>
-              </div>
-            ))}
-          </dl>
+          {/* What takes the title's place as the painting pushes in. */}
+          <div className="sx-hero-second shell" aria-hidden="true">
+            <p className="heading hero-type text-[clamp(2.1rem,6.4vw,4.4rem)] leading-[1.12] text-parchment-light">
+              <span className="sx-w block" style={{ '--i': 0 } as CSSProperties}>
+                Four regions.
+              </span>
+              <span className="sx-w block" style={{ '--i': 1 } as CSSProperties}>
+                One road.
+              </span>
+              <span className="sx-w block text-gold-bright" style={{ '--i': 2 } as CSSProperties}>
+                Every answer explained.
+              </span>
+            </p>
+          </div>
+
+          <p
+            className="sx-cue hero-type font-script text-[11px] uppercase tracking-[0.24em] text-parchment"
+            aria-hidden="true"
+          >
+            Scroll
+            <span className="sx-cue-line" />
+          </p>
         </div>
       </section>
 
+      {/* --------------------------------------------------- act II — the claim
+
+          One number, the size of the claim it is making. Pinned: the count
+          runs up from zero as it shrinks into place, then the line under it
+          and the three smaller numbers rise in, while the four region
+          paintings drift past behind it at different speeds. */}
+      <Scrub as="section" mode="pin" className="sx-count" onProgress={countUp}>
+        <div className="sx-sticky sx-count-stage">
+          {(['english', 'reading', 'math', 'science'] as const).map((id, i) => (
+            <div key={id} className={`sx-float sx-float-${i}`} aria-hidden="true">
+              <Art
+                name={`region-${id}`}
+                sizes="(max-width: 767px) 40vw, 22vw"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ))}
+          <div className="sx-count-copy shell relative z-10 text-center">
+            <p className="label-sm sx-count-label">
+              Written for this app — not collected from anywhere
+            </p>
+            {/* The real count stays readable to assistive tech and before any
+                script runs; the animated one is decoration. */}
+            <div className="bank-count landing-bank-count sx-count-num mt-3 text-gold-bright">
+              <span className="sr-only">{LIBRARY_STATS.totalQuestions.toLocaleString()}</span>
+              <span ref={countRef} aria-hidden="true">
+                {LIBRARY_STATS.totalQuestions.toLocaleString()}
+              </span>
+            </div>
+            <p className="heading sx-count-line mt-5 text-balance text-[clamp(1.2rem,3vw,1.75rem)] text-parchment-light">
+              questions. <span className="text-gold-bright">Every answer explained.</span>
+            </p>
+
+            <dl className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-3 sm:gap-4">
+              {[
+                [LIBRARY_STATS.notePages.toLocaleString(), 'Library pages'],
+                [LIBRARY_STATS.passages.toLocaleString(), 'passages'],
+                ['4', 'regions'],
+              ].map(([value, label], i) => (
+                <div
+                  key={label}
+                  className="veil sx-count-tile px-3 py-5 text-center"
+                  style={{ '--i': i } as CSSProperties}
+                >
+                  <dt className="num text-[clamp(1.3rem,3.4vw,1.7rem)] font-semibold leading-none text-parchment-light">
+                    {value}
+                  </dt>
+                  <dd className="label-sm mt-2">{label}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </Scrub>
+
+      {/* -------------------------------------------- the map, told as you scroll
+
+          The painted world map, pinned. The camera glides down it while each
+          region pops up off the map in colour. See `MapScroll`. */}
+      <MapScroll onBegin={begin} />
+
       {/* ------------------------------------------------------ orientation
 
-          Straight after the hero, because a page whose first heading is "Your
-          climb to 36" has assumed you know what 36 is out of, what the ACT
-          is, and whether any of it applies to you. Enough of the answer to
-          keep reading; the rest is on the FAQ. */}
-      <section className="border-b border-leather-700 bg-leather-950/40 py-14">
-        <div className="act-stagger shell grid gap-5 md:grid-cols-3">
+          Three cards that fly in from the left, the bottom and the right. */}
+      <section className="sx-clip border-b border-leather-700 bg-leather-950/40 py-20">
+        <div className="shell grid gap-5 md:grid-cols-3">
           {[
             {
               t: 'New to this?',
@@ -637,24 +605,26 @@ export function Landing() {
                 </>
               ),
             },
-          ].map((c) => (
-            <div key={c.t} className="veil p-6">
+          ].map((c, i) => (
+            <Scrub key={c.t} className={`veil sx-card sx-from-${i} p-6`}>
               <h3 className="heading text-[16px] text-parchment-light">{c.t}</h3>
               <p className="mt-2 font-read text-[15px] leading-[1.65] text-parchment-dim">{c.d}</p>
-            </div>
+            </Scrub>
           ))}
         </div>
-        <p className="shell mt-6 text-center font-read text-[14.5px] text-parchment-dim">
-          Longer answers — including whether this actually works, and why it is free —{' '}
-          <a
-            href={hrefFor({ name: 'faq' })}
-            onClick={() => sfx.select()}
-            className="text-gold underline underline-offset-4 hover:text-gold-bright"
-          >
-            are on the FAQ
-          </a>
-          .
-        </p>
+        <Scrub className="sx-rise">
+          <p className="shell mt-8 text-center font-read text-[14.5px] text-parchment-dim">
+            Longer answers — including whether this actually works, and why it is free —{' '}
+            <a
+              href={hrefFor({ name: 'faq' })}
+              onClick={() => sfx.select()}
+              className="text-gold underline underline-offset-4 hover:text-gold-bright"
+            >
+              are on the FAQ
+            </a>
+            .
+          </p>
+        </Scrub>
       </section>
 
       {/* ---------------------------------------------------- try one now */}
@@ -662,7 +632,7 @@ export function Landing() {
         id="try-question"
         tabIndex={-1}
         aria-label="Try a practice question"
-        className="shell scroll-mt-8 py-20"
+        className="shell scroll-mt-8 py-24"
       >
         <SectionIntro
           title={
@@ -678,44 +648,26 @@ export function Landing() {
             </>
           }
         />
-        {/* A fixed-height placeholder, not a spinner: the section already has
-            a heading and a lead paragraph above it, and a box that grows when
-            the chunk lands would shove them up the page mid-read. The same
-            height is reserved before the mount, so the reserved space and the
-            Suspense fallback are the same box and the page never jumps. */}
-        <div className="act-rise">
+        {/* A fixed-height placeholder, not a spinner, so the page never jumps
+            when the chunk lands. */}
+        <Scrub className="sx-rise sx-grow">
           <NearViewport minHeight="420px">
             <Suspense fallback={<div className="proof-sheet mx-auto min-h-[420px] max-w-3xl" />}>
               <TryQuestion onFinish={begin} />
             </Suspense>
           </NearViewport>
-        </div>
+        </Scrub>
       </section>
 
-      {/* --------------------------------------------------------- regions */}
-      <section className="shell py-20">
-        <SectionIntro
-          title={
-            <>
-              Four regions, <span className="text-gold-bright">one road</span>
-            </>
-          }
-          lead={
-            <>
-              Every landmark on a road is <Hl tone="cream">one ACT skill</Hl>. Clear it to open the
-              next.
-            </>
-          }
-        />
-
-        <RealmExplorer onBegin={begin} />
-      </section>
-
-      <div className="shell pb-20">
+      <Scrub className="shell sx-rise sx-grow pb-24">
         <RankShowcase />
-      </div>
-      {/* -------------------------------------------------------- features */}
-      <section className="border-y border-leather-700 bg-leather-950/50 py-20">
+      </Scrub>
+
+      {/* -------------------------------------------------------- features
+
+          Each card tips up off the page and settles into place as it comes
+          into view, one after another across the row. */}
+      <section className="sx-clip border-y border-leather-700 bg-leather-950/50 py-24">
         <div className="shell">
           <SectionIntro
             title={
@@ -731,11 +683,15 @@ export function Landing() {
             }
           />
 
-          <div className="act-stagger grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <div key={f.id} className="veil veil-lift flex gap-4 p-6">
+          <div className="sx-tilt-stage grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f, i) => (
+              <Scrub
+                key={f.id}
+                className="veil veil-lift sx-feature flex gap-4 p-6"
+                style={{ '--i': i % 3 } as CSSProperties}
+              >
                 <span
-                  className="flex h-10 w-10 flex-none items-center justify-center rounded-lg
+                  className="sx-feature-glyph flex h-10 w-10 flex-none items-center justify-center rounded-lg
                              border border-gold-deep/50 bg-leather-900/70 text-gold"
                 >
                   <NavGlyph name={f.glyph} size={19} />
@@ -748,107 +704,113 @@ export function Landing() {
                     {f.detail}
                   </p>
                 </div>
-              </div>
+              </Scrub>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ----------------------------------------------------------- steps */}
-      <section className="shell py-20">
-        <SectionIntro
-          title={
-            <>
-              How it <span className="text-gold-bright">works</span>
-            </>
-          }
-          lead={
-            <>
-              Three moves, repeated at <Hl tone="cream">every landmark</Hl>, all the way to the
-              Summit.
-            </>
-          }
-        />
+      {/* ----------------------------------------------------------- steps
 
-        <div className="act-stagger grid gap-4 md:grid-cols-3">
-          {STEPS.map((step) => (
-            <div key={step.n} className="veil veil-lift p-7 text-center">
-              <div
-                className="num mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full
-                           border-2 border-gold-deep bg-leather-900/80 text-[19px] text-gold"
-              >
-                {step.n}
-              </div>
-              <h3 className="heading text-[17px] text-parchment-light">{step.title}</h3>
-              <p className="mt-2 font-read text-[15px] leading-[1.65] text-parchment-dim">
-                {step.detail}
+          Pinned. A gilt line draws through the three steps, and each one pops
+          in as the line reaches it. */}
+      <Scrub as="section" mode="pin" className="sx-steps" aria-label="How it works">
+        <div className="sx-sticky">
+          <div className="shell w-full">
+            <div className="sx-steps-head text-center">
+              <h2 className="heading text-balance text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
+                How it <span className="text-gold-bright">works</span>
+              </h2>
+              <Ornament />
+              <p className="mx-auto max-w-xl font-read text-[15.5px] leading-relaxed text-parchment-dim">
+                Three moves, repeated at <Hl tone="cream">every landmark</Hl>, all the way to the
+                Summit.
               </p>
             </div>
-          ))}
+            <div className="sx-steps-row">
+              <span className="sx-steps-line" aria-hidden="true" />
+              {STEPS.map((step, i) => (
+                <div key={step.n} className="veil sx-step" style={{ '--i': i } as CSSProperties}>
+                  <div
+                    className="num sx-step-n flex h-12 w-12 flex-none items-center justify-center rounded-full
+                               border-2 border-gold-deep bg-leather-900 text-[19px] text-gold"
+                  >
+                    {step.n}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="heading text-[17px] text-parchment-light">{step.title}</h3>
+                    <p className="mt-1 font-read text-[15px] leading-[1.6] text-parchment-dim">
+                      {step.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </section>
+      </Scrub>
 
       {/* ----------------------------------------------------- act V — the ask
 
-          Quiet on purpose. Deep leather, one gilt CTA, and the trademark line
-          set as a line of the page rather than as six-point small print under
-          the footer nav — it is the single most important thing a stranger can
-          be told about who made this, and burying it was the wrong instinct
-          even though nothing required it to be anywhere else. */}
-      <section className="shell pb-24 text-center">
-        <div className="act-ask act-rise mx-auto max-w-2xl px-8 py-14">
-          <h2 className="heading text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
-            Ready to <span className="text-gold-bright">set out?</span>
-          </h2>
-          <Ornament />
-          <p className="mx-auto max-w-md font-read text-[15.5px] leading-relaxed text-parchment-dim">
-            <Hl tone="woods">Free</Hl>, no downloads, and your progress saves as you go.
-          </p>
-          {/* "100% free" with nothing after it reads as a catch, and for a
-              product used by minors it reads as the worst kind of catch. The
-              reason is unglamorous and fits in a sentence, so it goes here
-              rather than only in the FAQ. */}
-          <p className="mx-auto mt-3 max-w-md font-read text-[14px] leading-relaxed text-ink-faint">
-            Free because it is small and cheap to run — no ads, nothing sold, and no paid tier
-            behind this one.{' '}
-            <a
-              href={hrefFor({ name: 'faq' })}
-              onClick={() => sfx.select()}
-              className="text-parchment-dim underline underline-offset-4 hover:text-parchment"
-            >
-              The longer answer
-            </a>
-            .
-          </p>
-          <Button
-            variant="primary"
-            size="lg"
-            trailing
-            className="mt-8"
-            onClick={begin}
-            onPointerEnter={warm}
-            onFocus={warm}
-          >
-            Begin your quest
-          </Button>
-          <p className="mt-5 font-read text-[14px] text-ink-faint">
-            Or{' '}
-            <a
-              href={hrefFor({ name: 'auth', mode: 'signup' })}
-              onClick={() => sfx.select()}
-              className="text-gold underline underline-offset-4 hover:text-gold-bright"
-            >
-              create an account
-            </a>{' '}
-            to carry your progress between devices.
-          </p>
-
-          <p className="mx-auto mt-10 max-w-md border-t border-leather-700/60 pt-6 font-read text-[13px] leading-relaxed text-parchment-dim">
-            Not affiliated with, endorsed by, or connected to ACT, Inc. “ACT” is their registered
-            trademark. <Hl tone="cream">Every question here was written for this app.</Hl>
-          </p>
+          The camp at dusk, pulling back as you arrive, with one gilt card
+          rising over it. The trademark line stays a line of the page rather
+          than small print under the footer nav. */}
+      <Scrub as="section" mode="view" className="sx-ask">
+        <div className="sx-ask-art" aria-hidden="true">
+          <Art name="camp-bg" className="h-full w-full object-cover" />
         </div>
-      </section>
+        <div className="sx-ask-shade" aria-hidden="true" />
+        <div className="shell relative z-10 py-28 text-center">
+          <Scrub className="act-ask sx-rise sx-grow mx-auto max-w-2xl px-8 py-14">
+            <h2 className="heading text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
+              Ready to <span className="text-gold-bright">set out?</span>
+            </h2>
+            <Ornament />
+            <p className="mx-auto max-w-md font-read text-[15.5px] leading-relaxed text-parchment-dim">
+              <Hl tone="woods">Free</Hl>, no downloads, and your progress saves as you go.
+            </p>
+            <p className="mx-auto mt-3 max-w-md font-read text-[14px] leading-relaxed text-ink-faint">
+              Free because it is small and cheap to run — no ads, nothing sold, and no paid tier
+              behind this one.{' '}
+              <a
+                href={hrefFor({ name: 'faq' })}
+                onClick={() => sfx.select()}
+                className="text-parchment-dim underline underline-offset-4 hover:text-parchment"
+              >
+                The longer answer
+              </a>
+              .
+            </p>
+            <Button
+              variant="primary"
+              size="lg"
+              trailing
+              className="mt-8"
+              onClick={begin}
+              onPointerEnter={warm}
+              onFocus={warm}
+            >
+              Begin your quest
+            </Button>
+            <p className="mt-5 font-read text-[14px] text-ink-faint">
+              Or{' '}
+              <a
+                href={hrefFor({ name: 'auth', mode: 'signup' })}
+                onClick={() => sfx.select()}
+                className="text-gold underline underline-offset-4 hover:text-gold-bright"
+              >
+                create an account
+              </a>{' '}
+              to carry your progress between devices.
+            </p>
+
+            <p className="mx-auto mt-10 max-w-md border-t border-leather-700/60 pt-6 font-read text-[13px] leading-relaxed text-parchment-dim">
+              Not affiliated with, endorsed by, or connected to ACT, Inc. “ACT” is their registered
+              trademark. <Hl tone="cream">Every question here was written for this app.</Hl>
+            </p>
+          </Scrub>
+        </div>
+      </Scrub>
 
       <footer className="border-t border-leather-700 py-10 text-center">
         <p className="font-script text-[12px] uppercase tracking-[0.2em] text-ink-faint">
