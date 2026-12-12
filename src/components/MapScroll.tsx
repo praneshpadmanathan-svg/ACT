@@ -209,6 +209,11 @@ export function MapScroll({ onBegin }: { onBegin: () => void }) {
       aria-label="The map of the realm"
     >
       <div className="map-stage">
+        {/* The same map, blown up and blurred to fill the screen behind the
+            frame, so the scene runs edge to edge on a wide desktop. */}
+        <div className="map-backdrop" aria-hidden="true">
+          <Art name="world-map" sizes="40vw" className="h-full w-full select-none object-cover" />
+        </div>
         <div className="map-copy">
           <ol className="map-rail" aria-label="Places on the map">
             {STOPS.slice(1, LAST).map((stop, i) => {

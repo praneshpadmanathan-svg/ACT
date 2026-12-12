@@ -12,10 +12,13 @@
    on the page to read. */
 
 import { MapScroll } from '@/components/MapScroll';
+import { Landscape } from '@/components/Landscape';
 import { RankShowcase } from '@/components/RankShowcase';
 import { lazy, Suspense, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Scrub, useScrub, prefersReducedMotion } from '@/lib/scrub';
 import '@/landing-scroll.css';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/plus-jakarta-sans';
 
 /* Three narrow imports rather than one from `@/content`. This is the only
    screen the app does not load lazily — it is the front door — so anything it
@@ -260,6 +263,12 @@ export function Landing() {
     el.textContent = Math.round(LIBRARY_STATS.totalQuestions * eased).toLocaleString();
   };
 
+  /* The features slide sideways on a desktop. The section's own `--p` is
+     taken by its pin, so the sideways distance gets a name of its own. */
+  const slideFeatures = (p: number, el: HTMLElement) => {
+    el.style.setProperty('--hx', p.toFixed(4));
+  };
+
   const jumpToQuestion = () => {
     const sample = document.getElementById('try-question');
     sample?.scrollIntoView({
@@ -359,18 +368,10 @@ export function Landing() {
           middle of the screen, one line at a time. */}
       <section ref={heroRef} className="sx-hero" aria-label="ACT Command">
         <div className="sx-sticky">
-          <div className="sx-hero-art" aria-hidden="true">
-            {/* The traveller stands at ~36% across; a centred phone crop showed
-                sky and river and a sliver of the figure. */}
-            <Art
-              name="landing-hero"
-              priority
-              className="h-full w-full select-none object-cover object-[36%_50%] sm:object-center"
-            />
-          </div>
-          <div className="hero-scrim sx-hero-shade" aria-hidden="true" />
+          <Landscape />
+          <div className="sx-hero-shade" aria-hidden="true" />
 
-          <div className="hero-type-block sx-hero-copy shell relative z-10 text-center">
+          <div className="hero-type-block sx-hero-copy sx-wide relative z-10 text-center">
             {/* Two different people arrive at this door: a stranger who needs
                 to be told what this is, and a returning player who needs one
                 thing, back in. Only the lines that speak to you change. */}
@@ -486,7 +487,7 @@ export function Landing() {
           </div>
 
           {/* What takes the title's place as the painting pushes in. */}
-          <div className="sx-hero-second shell" aria-hidden="true">
+          <div className="sx-hero-second sx-wide" aria-hidden="true">
             <p className="heading hero-type text-[clamp(2.1rem,6.4vw,4.4rem)] leading-[1.12] text-parchment-light">
               <span className="sx-w block" style={{ '--i': 0 } as CSSProperties}>
                 Four regions.
@@ -527,7 +528,7 @@ export function Landing() {
               />
             </div>
           ))}
-          <div className="sx-count-copy shell relative z-10 text-center">
+          <div className="sx-count-copy sx-wide relative z-10 text-center">
             <p className="label-sm sx-count-label">
               Written for this app — not collected from anywhere
             </p>
@@ -574,8 +575,8 @@ export function Landing() {
       {/* ------------------------------------------------------ orientation
 
           Three cards that fly in from the left, the bottom and the right. */}
-      <section className="sx-clip border-b border-leather-700 bg-leather-950/40 py-20">
-        <div className="shell grid gap-5 md:grid-cols-3">
+      <section className="sx-clip sx-full sx-orient border-b border-leather-700 py-20">
+        <div className="sx-wide grid gap-5 md:grid-cols-3">
           {[
             {
               t: 'New to this?',
@@ -613,7 +614,7 @@ export function Landing() {
           ))}
         </div>
         <Scrub className="sx-rise">
-          <p className="shell mt-8 text-center font-read text-[14.5px] text-parchment-dim">
+          <p className="sx-wide mt-10 text-center font-read text-[15px] text-parchment-dim">
             Longer answers — including whether this actually works, and why it is free —{' '}
             <a
               href={hrefFor({ name: 'faq' })}
@@ -632,7 +633,7 @@ export function Landing() {
         id="try-question"
         tabIndex={-1}
         aria-label="Try a practice question"
-        className="shell scroll-mt-8 py-24"
+        className="sx-wide sx-full scroll-mt-8 py-24"
       >
         <SectionIntro
           title={
@@ -659,56 +660,62 @@ export function Landing() {
         </Scrub>
       </section>
 
-      <Scrub className="shell sx-rise sx-grow pb-24">
+      <Scrub className="sx-wide sx-full sx-rise sx-grow py-24">
         <RankShowcase />
       </Scrub>
 
       {/* -------------------------------------------------------- features
 
-          Each card tips up off the page and settles into place as it comes
-          into view, one after another across the row. */}
-      <section className="sx-clip border-y border-leather-700 bg-leather-950/50 py-24">
-        <div className="shell">
-          <SectionIntro
-            title={
-              <>
-                Everything you need to hit <span className="text-gold-bright">your target</span>
-              </>
-            }
-            lead={
-              <>
-                Six things that actually <Hl tone="cream">move a score</Hl> — and nothing that just
-                looks busy.
-              </>
-            }
-          />
+          On a desktop the section pins and the six cards slide across the
+          screen sideways as you scroll down. On a phone they stack, and each
+          one tips up off the page and settles as it comes into view. */}
+      <Scrub
+        as="section"
+        mode="pin"
+        className="sx-feats sx-clip border-y border-leather-700"
+        onProgress={slideFeatures}
+      >
+        <div className="sx-feats-stage">
+          <div className="sx-wide">
+            <SectionIntro
+              title={
+                <>
+                  Everything you need to hit <span className="text-gold-bright">your target</span>
+                </>
+              }
+              lead={
+                <>
+                  Six things that actually <Hl tone="cream">move a score</Hl> — and nothing that
+                  just looks busy.
+                </>
+              }
+            />
+          </div>
 
-          <div className="sx-tilt-stage grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="sx-feats-track sx-tilt-stage">
             {FEATURES.map((f, i) => (
               <Scrub
                 key={f.id}
-                className="veil veil-lift sx-feature flex gap-4 p-6"
-                style={{ '--i': i % 3 } as CSSProperties}
+                className="veil sx-feature"
+                style={{ '--i': i % 3, '--n': i } as CSSProperties}
               >
-                <span
-                  className="sx-feature-glyph flex h-10 w-10 flex-none items-center justify-center rounded-lg
-                             border border-gold-deep/50 bg-leather-900/70 text-gold"
-                >
-                  <NavGlyph name={f.glyph} size={19} />
+                <span className="sx-feature-num num" aria-hidden="true">
+                  0{i + 1}
+                </span>
+                <span className="sx-feature-glyph flex flex-none items-center justify-center text-gold">
+                  <NavGlyph name={f.glyph} size={26} />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="heading text-[16px] leading-snug text-parchment-light">
+                  <h3 className="heading sx-feature-title leading-snug text-parchment-light">
                     {f.title}
                   </h3>
-                  <p className="mt-2 font-read text-[15px] leading-[1.65] text-parchment-dim">
-                    {f.detail}
-                  </p>
+                  <p className="sx-feature-detail mt-2 font-read text-parchment-dim">{f.detail}</p>
                 </div>
               </Scrub>
             ))}
           </div>
         </div>
-      </section>
+      </Scrub>
 
       {/* ----------------------------------------------------------- steps
 
@@ -716,7 +723,7 @@ export function Landing() {
           in as the line reaches it. */}
       <Scrub as="section" mode="pin" className="sx-steps" aria-label="How it works">
         <div className="sx-sticky">
-          <div className="shell w-full">
+          <div className="sx-wide">
             <div className="sx-steps-head text-center">
               <h2 className="heading text-balance text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
                 How it <span className="text-gold-bright">works</span>
@@ -756,11 +763,9 @@ export function Landing() {
           rising over it. The trademark line stays a line of the page rather
           than small print under the footer nav. */}
       <Scrub as="section" mode="view" className="sx-ask">
-        <div className="sx-ask-art" aria-hidden="true">
-          <Art name="camp-bg" className="h-full w-full object-cover" />
-        </div>
+        <Landscape variant="night" />
         <div className="sx-ask-shade" aria-hidden="true" />
-        <div className="shell relative z-10 py-28 text-center">
+        <div className="sx-wide sx-full relative z-10 py-28 text-center">
           <Scrub className="act-ask sx-rise sx-grow mx-auto max-w-2xl px-8 py-14">
             <h2 className="heading text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
               Ready to <span className="text-gold-bright">set out?</span>

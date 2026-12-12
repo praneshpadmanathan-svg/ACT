@@ -35,7 +35,8 @@ const failures = [];
 
 /* What should move, and the property that shows it. */
 const PROBES = {
-  heroArt: ['.sx-hero-art img', 'transform'],
+  heroArt: ['.sx-hero .lx-front', 'transform'],
+  heroRoad: ['.sx-hero .lx-road', 'strokeDashoffset'],
   heroTitle: ['.sx-hero-copy', 'opacity'],
   heroPromise: ['.sx-w', 'opacity'],
   count: ['.sx-count-num', 'transform'],
@@ -47,7 +48,7 @@ const PROBES = {
   feature: ['.sx-feature', 'transform'],
   stepLine: ['.sx-steps-line', 'transform'],
   step: ['.sx-step', 'opacity'],
-  askArt: ['.sx-ask-art img', 'transform'],
+  askArt: ['.sx-ask .lx-front', 'transform'],
 };
 
 async function readProbes(page) {
@@ -161,6 +162,9 @@ async function run(label, viewport, { reduced = false, quality = 45 } = {}) {
     ['cards set', () => bringTo(page, '.sx-from-0', 0.3), false],
     ['features in', () => bringTo(page, '.sx-feature', 0.9), true],
     ['features set', () => bringTo(page, '.sx-feature', 0.35), false],
+    ['feats .3', () => pinTo(page, '.sx-feats', 0.3), false],
+    ['feats .6', () => pinTo(page, '.sx-feats', 0.6), true],
+    ['feats .95', () => pinTo(page, '.sx-feats', 0.95), true],
     ['steps .1', () => pinTo(page, '.sx-steps', 0.1), false],
     ['steps .45', () => pinTo(page, '.sx-steps', 0.45), true],
     ['steps .9', () => pinTo(page, '.sx-steps', 0.9), true],

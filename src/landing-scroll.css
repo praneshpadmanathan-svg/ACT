@@ -20,6 +20,155 @@
   overflow-x: clip;
 }
 
+/* ------------------------------------------------------------- the type */
+
+/* The landing page has its own voice: Fraunces for the big lines, Plus
+   Jakarta Sans for everything else. The legibility setting still wins, so a
+   reader who chose Atkinson keeps it here too. */
+:root:not([data-font='legible']) .premium-landing {
+  --font-sans: 'Plus Jakarta Sans Variable';
+  --font-read: 'Plus Jakarta Sans Variable';
+  --font-heading: 'Fraunces Variable';
+}
+:root:not([data-font='legible']) .premium-landing .hero-type-block h1,
+:root:not([data-font='legible']) .premium-landing .heading {
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  font-variation-settings:
+    'opsz' 96,
+    'SOFT' 40;
+}
+:root:not([data-font='legible']) .premium-landing .sx-hero-copy h1,
+:root:not([data-font='legible']) .premium-landing .sx-hero-second p {
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+
+/* ------------------------------------------------------- the full screen */
+
+/* Every scene spans the whole window; the reading measure inside it is
+   wider than the app's usual 1200px shell, up to 1480px. */
+.sx-wide {
+  width: min(calc(100% - 2.5rem), 1480px);
+  margin-inline: auto;
+}
+.sx-full {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.sx-orient {
+  background:
+    radial-gradient(70% 60% at 15% 20%, oklch(var(--c-gilt) / 0.08), transparent 70%),
+    radial-gradient(60% 60% at 90% 90%, oklch(var(--c-gold) / 0.06), transparent 70%);
+}
+@media (min-width: 1024px) {
+  .sx-hero-copy h1 {
+    font-size: clamp(3.5rem, 6.6vw, 7.25rem);
+    line-height: 1.02;
+  }
+  .sx-hero-second p {
+    font-size: clamp(3.25rem, 6.2vw, 6.75rem);
+    line-height: 1.04;
+  }
+  .sx-intro-block h2 {
+    font-size: clamp(1.9rem, 3.6vw, 3.4rem);
+    line-height: 1.08;
+  }
+  .sx-count-num {
+    font-size: clamp(6rem, 11vw, 12rem);
+    line-height: 1;
+  }
+  .sx-count-line {
+    font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+  }
+  .sx-hero-copy > p {
+    max-width: 46rem;
+    font-size: 1.35rem;
+  }
+}
+
+/* ------------------------------------------------------ the landscape art */
+
+/* Hand-built SVG mountains (src/components/Landscape.tsx), in layers that
+   move at different depths. Flat colours, no photographs. */
+.lx {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lx-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #0c0a1e 0%,
+    #24163d 26%,
+    #5a2a4f 48%,
+    #b8574a 66%,
+    #f0a04b 80%,
+    #f6c66a 92%
+  );
+}
+.lx--night .lx-sky {
+  background: linear-gradient(180deg, #03050f 0%, #0b1230 38%, #1b2850 66%, #34477a 88%);
+}
+.lx-layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 66% 36%;
+}
+.lx-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lx-mist {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 22%;
+  filter: blur(28px);
+  opacity: 0.55;
+  background: radial-gradient(50% 50% at 50% 50%, #f7c9a0, transparent 70%);
+}
+.lx-mist-1 {
+  top: 50%;
+}
+.lx-mist-2 {
+  top: 66%;
+  opacity: 0.35;
+}
+.lx--night .lx-mist {
+  background: radial-gradient(50% 50% at 50% 50%, #8fa6d6, transparent 70%);
+  opacity: 0.25;
+}
+.lx-road,
+.lx-road-glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: calc((1 - var(--road, 1)) * 1000px);
+}
+.lx-road {
+  stroke: #f2c14e;
+  stroke-width: 5;
+}
+.lx-road-glow {
+  stroke: #ffd98a;
+  stroke-width: 16;
+  opacity: 0.28;
+}
+.lx-flag {
+  opacity: var(--flag, 1);
+}
+
 /* ------------------------------------------------------- the static layout */
 
 .sx-hero,
@@ -35,25 +184,36 @@
   overflow: hidden;
 }
 
-/* The hero. Its copy and scrim reuse the old hero's classes for their type
-   shadow and gradient, but not its scroll-timeline animations, which would
-   fight the motion below on the browsers that run them. */
-.sx-hero .hero-type-block,
-.sx-hero .hero-scrim {
+/* The hero. Its copy reuses the old hero's class for its padding, but not
+   that class's scroll-timeline animation, which would fight the motion below
+   on the browsers that run it. */
+.sx-hero .hero-type-block {
   animation: none;
 }
 .sx-hero .sx-sticky {
-  min-height: 92vh;
-  min-height: 92svh;
+  min-height: 100vh;
+  min-height: 100svh;
   isolation: isolate;
 }
-.sx-hero-art {
-  position: absolute;
-  inset: -4% 0;
-  z-index: -2;
-}
 .sx-hero-shade {
+  position: absolute;
+  inset: 0;
   z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      62% 52% at 50% 50%,
+      oklch(var(--c-leather-950) / 0.62),
+      oklch(var(--c-leather-950) / 0.2) 70%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      oklch(var(--c-leather-950) / 0.55) 0%,
+      transparent 22%,
+      transparent 74%,
+      oklch(var(--c-leather-950)) 100%
+    );
 }
 .sx-hero-shade::after {
   content: '';
@@ -119,16 +279,120 @@
   }
 }
 
+/* The features. Flat, they sit in a grid; on a desktop with motion on, they
+   become a row that slides across the screen (see the motion block). */
+.sx-feats-stage {
+  padding-block: 6rem;
+}
+.sx-feats-track {
+  display: grid;
+  gap: 1rem;
+  width: min(calc(100% - 2.5rem), 1480px);
+  margin-inline: auto;
+}
+.sx-feature {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  overflow: hidden;
+}
+.sx-feature-glyph {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: oklch(var(--c-gold) / 0.1);
+  border: 1px solid oklch(var(--c-gold) / 0.3);
+}
+.sx-feature-num {
+  display: none;
+}
+@media (min-width: 768px) {
+  .sx-feats-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .sx-feats-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .sx-feats-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .sx-feats-track {
+    display: flex;
+    gap: 1.75rem;
+    margin-inline: 0;
+    padding-inline: max(4vw, calc((100vw - 1480px) / 2));
+  }
+  .sx-feature {
+    flex: none;
+    width: clamp(340px, 30vw, 520px);
+    min-height: 50vh;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.5rem;
+  }
+  .sx-feature-num {
+    display: block;
+    position: absolute;
+    top: 1.25rem;
+    right: 1.75rem;
+    font-size: clamp(5rem, 9vw, 9rem);
+    line-height: 1;
+    font-weight: 700;
+    color: oklch(var(--c-gold) / 0.12);
+  }
+  .sx-feature-glyph {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 1.25rem;
+  }
+  .sx-feature-title {
+    font-size: 1.75rem;
+  }
+  .sx-feature-detail {
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+}
+
+/* The map's blurred backdrop: the same map, behind itself, so the pinned
+   scene fills the screen rather than floating on an empty page. */
+.map-backdrop {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(36px) saturate(1.1) brightness(0.42);
+  transform: scale(1.1);
+}
+.map-stage > .map-copy,
+.map-stage > .map-frame {
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 1024px) {
+  .map-stage {
+    grid-template-columns: minmax(0, 30rem) auto;
+    column-gap: 7vw;
+  }
+  .map-frame {
+    height: min(94dvh, 94vh);
+  }
+}
+
 /* The ask. */
 .sx-ask {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-}
-.sx-ask-art {
-  position: absolute;
-  inset: -8% 0;
-  z-index: -2;
 }
 .sx-ask-shade {
   position: absolute;
@@ -177,16 +441,8 @@
     animation: sx-arrive 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: calc(150ms + var(--i, 0) * 130ms);
   }
-  .sx-hero-art {
-    animation: sx-settle 2400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  /* Then the scroll takes over. The painting pushes in and lifts. */
-  .sx-hero-art img {
-    transform: translate3d(0, calc(var(--p, 0) * -6%), 0) scale(calc(1 + var(--p, 0) * 0.38));
-    transform-origin: 42% 55%;
-    will-change: transform;
-  }
+  /* Then the scroll takes over: the camera flies into the mountains (see the
+     landscape's own rules below), and the screen darkens behind the type. */
   .sx-hero-shade::after {
     opacity: calc(var(--p, 0) * 0.6);
   }
@@ -362,20 +618,50 @@
     }
   }
 
-  /* Features: each card tips up off the page and settles, one after another
-     across the row. */
-  .sx-tilt-stage {
-    perspective: 1100px;
+  /* Features on a phone or tablet: each card tips up off the page and
+     settles, one after another. */
+  @media (max-width: 1023px) {
+    .sx-tilt-stage {
+      perspective: 1100px;
+    }
+    .sx-feature {
+      --f: clamp(0, (var(--p, 1) - var(--i, 0) * 0.12) / 0.7, 1);
+      opacity: var(--f);
+      transform: translate3d(0, calc((1 - var(--f)) * 90px), 0)
+        rotateX(calc((1 - var(--f)) * 28deg)) scale(calc(0.9 + var(--f) * 0.1));
+      transform-origin: 50% 100%;
+    }
+    .sx-feature-glyph {
+      transform: rotate(calc((1 - var(--f)) * -120deg)) scale(calc(0.3 + var(--f) * 0.7));
+    }
   }
-  .sx-feature {
-    --f: clamp(0, (var(--p, 1) - var(--i, 0) * 0.12) / 0.7, 1);
-    opacity: var(--f);
-    transform: translate3d(0, calc((1 - var(--f)) * 90px), 0) rotateX(calc((1 - var(--f)) * 28deg))
-      scale(calc(0.9 + var(--f) * 0.1));
-    transform-origin: 50% 100%;
-  }
-  .sx-feature-glyph {
-    transform: rotate(calc((1 - var(--f)) * -120deg)) scale(calc(0.3 + var(--f) * 0.7));
+
+  /* Features on a desktop: the section pins and the row of cards slides
+     sideways across the screen. `--hx` is the pin's progress. */
+  @media (min-width: 1024px) {
+    .sx-feats {
+      height: 360vh;
+    }
+    .sx-feats-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding-block: 0;
+    }
+    .sx-feats-track {
+      display: flex;
+      width: max-content;
+      transform: translate3d(calc(var(--hx, 0) * (100vw - 100%)), 0, 0);
+      will-change: transform;
+    }
+    .sx-feature {
+      /* Each card lifts and brightens as it passes the middle of the screen. */
+      --c: calc((var(--n) + 0.5) / 6 - var(--hx, 0));
+      --near: clamp(0, 1 - (var(--c) * var(--c)) * 18, 1);
+      transform: translate3d(0, calc((1 - var(--near)) * 26px), 0)
+        scale(calc(0.94 + var(--near) * 0.06));
+      opacity: calc(0.55 + var(--near) * 0.45);
+    }
   }
 
   /* -------------------------------------------------------- steps, pinned */
@@ -430,15 +716,106 @@
     }
   }
 
-  /* ----------------------------------------------------------- the ask */
+  /* -------------------------------------------------- the landscape moves */
 
-  /* 'view': 0 as the section enters at the bottom, 1 as it leaves the top.
-     The camp pulls back and sinks as you arrive. */
-  .sx-ask-art img {
-    transform: translate3d(0, calc((var(--p, 0.5) - 0.5) * 12%), 0)
-      scale(calc(1.35 - var(--p, 0.5) * 0.3));
+  /* On load, each layer rises into place, the far ones first. */
+  .lx-layer .lx-svg {
+    animation: lx-rise 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--li, 0) * 90ms);
+  }
+  .lx-twinkle {
+    animation: lx-twinkle 3.6s ease-in-out infinite alternate;
+  }
+  .lx-twinkle-1 {
+    animation-delay: -1.2s;
+  }
+  .lx-twinkle-2 {
+    animation-delay: -2.4s;
+  }
+  .lx-mist {
+    animation: lx-drift 26s ease-in-out infinite alternate;
+  }
+  .lx-mist-2 {
+    animation-duration: 34s;
+    animation-direction: alternate-reverse;
+  }
+  .lx-flag-cloth {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: lx-flap 1.6s ease-in-out infinite alternate;
+  }
+
+  /* The hero: the camera flies toward the summit. Near layers rush past and
+     the far ones barely move, and the road draws itself up the mountain. */
+  .sx-hero .lx {
+    --road: calc(0.16 + 0.84 * clamp(0, var(--p, 0) / 0.72, 1));
+    --flag: clamp(0, (var(--p, 0) - 0.68) / 0.08, 1);
+  }
+  .sx-hero .lx-layer {
+    transform: translate3d(0, calc(var(--p, 0) * var(--ty, 0vh)), 0)
+      scale(calc(1 + var(--p, 0) * var(--zs, 0)));
     will-change: transform;
   }
+  .sx-hero .lx-stars {
+    --ty: -4vh;
+    --zs: 0.02;
+  }
+  .sx-hero .lx-sun {
+    --ty: 6vh;
+    --zs: 0.06;
+  }
+  .sx-hero .lx-far {
+    --ty: -2vh;
+    --zs: 0.08;
+  }
+  .sx-hero .lx-mid {
+    --zs: 0.16;
+  }
+  .sx-hero .lx-summit {
+    --ty: 2vh;
+    --zs: 0.32;
+  }
+  .sx-hero .lx-near {
+    --ty: 10vh;
+    --zs: 0.75;
+  }
+  .sx-hero .lx-front {
+    --ty: 30vh;
+    --zs: 1.6;
+  }
+
+  /* The ask: the night range slides past at depth as the section crosses
+     the screen. */
+  .sx-ask .lx {
+    --road: 1;
+    --flag: 1;
+  }
+  .sx-ask .lx-layer {
+    transform: translate3d(0, calc((0.5 - var(--p, 0.5)) * var(--ty2, 0vh)), 0);
+    will-change: transform;
+  }
+  .sx-ask .lx-far {
+    --ty2: 2vh;
+  }
+  .sx-ask .lx-mid {
+    --ty2: 4vh;
+  }
+  .sx-ask .lx-summit {
+    --ty2: 8vh;
+  }
+  .sx-ask .lx-near {
+    --ty2: 16vh;
+  }
+  .sx-ask .lx-front {
+    --ty2: 30vh;
+  }
+
+  /* The map's backdrop drifts against the map. */
+  .map-backdrop {
+    transform: translate3d(0, calc((0.5 - var(--map-p, 0)) * 8%), 0) scale(1.1);
+  }
+
+  /* ----------------------------------------------------------- the ask */
 
   @keyframes sx-arrive {
     from {
@@ -452,14 +829,38 @@
       filter: none;
     }
   }
-  @keyframes sx-settle {
+  @keyframes lx-rise {
     from {
       opacity: 0;
-      transform: scale(1.12);
+      transform: translate3d(0, 12%, 0);
     }
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes lx-twinkle {
+    from {
+      opacity: 0.25;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes lx-drift {
+    from {
+      transform: translate3d(-6%, 0, 0);
+    }
+    to {
+      transform: translate3d(6%, 0, 0);
+    }
+  }
+  @keyframes lx-flap {
+    from {
+      transform: skewY(-4deg) scaleX(0.92);
+    }
+    to {
+      transform: skewY(5deg) scaleX(1.04);
     }
   }
   @keyframes sx-cue {
