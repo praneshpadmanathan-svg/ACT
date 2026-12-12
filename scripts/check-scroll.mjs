@@ -35,7 +35,7 @@ const failures = [];
 
 /* What should move, and the property that shows it. */
 const PROBES = {
-  heroArt: ['.sx-hero .lx-front', 'transform'],
+  heroArt: ['.sx-hero .lx-front .lx-svg', 'transform'],
   heroRoad: ['.sx-hero .lx-road', 'strokeDashoffset'],
   heroTitle: ['.sx-hero-copy', 'opacity'],
   heroPromise: ['.sx-w', 'opacity'],
@@ -48,7 +48,7 @@ const PROBES = {
   feature: ['.sx-feature', 'transform'],
   stepLine: ['.sx-steps-line', 'transform'],
   step: ['.sx-step', 'opacity'],
-  askArt: ['.sx-ask .lx-front', 'transform'],
+  askArt: ['.sx-ask .lx-front .lx-svg', 'transform'],
 };
 
 async function readProbes(page) {
@@ -70,7 +70,9 @@ async function readProbes(page) {
   }, PROBES);
 }
 
-const settle = (page) => page.waitForTimeout(160);
+/* The page eases toward each new scroll position over a few hundred
+   milliseconds (see src/lib/scrub.tsx), so wait for it to arrive. */
+const settle = (page) => page.waitForTimeout(700);
 
 async function scrollToY(page, y) {
   await page.evaluate((y) => window.scrollTo(0, y), y);

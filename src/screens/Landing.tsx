@@ -1,15 +1,11 @@
 /* The landing page.
 
-   Keeps the shape that worked — pixel-art hero, promise, features, steps,
-   closing CTA — but rebuilt in the fantasy register with real typography and
-   spacing, and with numbers pulled from the content library rather than
-   hardcoded copy that can drift out of date.
-
-   Everything below the hero sits on a veil: a semi-transparent slab that lets
-   the page's warm texture through but gives the type a surface to sit on.
-   Before that, body copy floated directly on a dark expanse, and the sections
-   with no card at all — the feature list especially — were the hardest thing
-   on the page to read. */
+   Told as you scroll, at dawn: the sun comes up over the range as you leave
+   the hero, and the page ends on the same range in full morning. One serif
+   for the big lines, one sans for reading, one mono for the small labels;
+   hairlines instead of boxes; one solid button where there is one thing to
+   do. Numbers are pulled from the content library rather than hardcoded copy
+   that can drift out of date. */
 
 import { MapScroll } from '@/components/MapScroll';
 import { Landscape } from '@/components/Landscape';
@@ -17,8 +13,10 @@ import { RankShowcase } from '@/components/RankShowcase';
 import { lazy, Suspense, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Scrub, useScrub, prefersReducedMotion } from '@/lib/scrub';
 import '@/landing-scroll.css';
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 
 /* Three narrow imports rather than one from `@/content`. This is the only
    screen the app does not load lazily — it is the front door — so anything it
@@ -32,7 +30,7 @@ import { useStore } from '@/lib/store';
 import { landmarksCleared } from '@/lib/progress';
 import { sfx } from '@/lib/sfx';
 import { cx } from '@/lib/utils';
-import { Button, Eyebrow } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { Glyph } from '@/components/Icon';
 import { NavGlyph, type GlyphName } from '@/components/NavGlyph';
 import { REGION_ORDER } from '@/content/regionFlavor';
@@ -81,31 +79,14 @@ function Hl({ tone = 'gold', children }: { tone?: Tone; children: ReactNode }) {
    the fourth had no token, which is presumably why the set was hand-written
    in the first place. `--c-village-text` now exists for it. */
 
-/* A rule broken by a diamond, under every section heading. */
-function Ornament() {
-  return (
-    <div className="orn my-6" aria-hidden="true">
-      <Glyph name="spark" size={11} className="text-gold" />
-    </div>
-  );
-}
-
-/* A heading, its ornament, and one line of intro on a thin veil. It rises
-   into place as it comes up the screen, the heading first and the line under
-   it a beat later. */
+/* A section's opening: a hairline, the heading on the left and its one line
+   of intro on the right. It rises into place as it comes up the screen, the
+   heading first and the line a beat later. */
 function SectionIntro({ title, lead }: { title: ReactNode; lead: ReactNode }) {
   return (
-    <Scrub className="sx-intro-block mb-11 text-center">
-      <h2 className="heading text-balance text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
-        {title}
-      </h2>
-      <Ornament />
-      <p
-        className="veil-thin mx-auto max-w-xl px-5 py-3 font-read text-[15.5px]
-                   leading-relaxed text-parchment-dim"
-      >
-        {lead}
-      </p>
+    <Scrub className="sx-intro-block mb-14">
+      <h2 className="heading text-balance text-parchment-light">{title}</h2>
+      <p className="font-read text-parchment-dim">{lead}</p>
     </Scrub>
   );
 }
@@ -301,8 +282,8 @@ export function Landing() {
     <div className="min-h-dvh premium-landing">
       <header className="absolute inset-x-0 top-0 z-30">
         <div className="shell flex h-16 items-center">
-          <span className="flex items-center gap-2 font-heading text-[16px] font-semibold tracking-wide text-parchment">
-            <Glyph name="spark" size={15} className="text-gold" />
+          <span className="flex items-center gap-2 font-heading text-[21px] text-parchment-light">
+            <Glyph name="spark" size={14} className="text-gold-light" />
             ACT Command
           </span>
           <div className="ml-auto flex items-center gap-2">
@@ -371,32 +352,29 @@ export function Landing() {
           <Landscape />
           <div className="sx-hero-shade" aria-hidden="true" />
 
-          <div className="hero-type-block sx-hero-copy sx-wide relative z-10 text-center">
+          <div className="hero-type-block sx-hero-copy sx-wide relative z-10">
             {/* Two different people arrive at this door: a stranger who needs
                 to be told what this is, and a returning player who needs one
                 thing, back in. Only the lines that speak to you change. */}
-            <Eyebrow className="hero-type sx-intro mb-5 text-parchment-light">
+            <p className="sx-mono hero-type sx-intro mb-6 text-gold-light">
               {!returning
-                ? 'The 2025+ Enhanced ACT'
+                ? 'For the 2025+ Enhanced ACT'
                 : isGuest
                   ? 'Playing as a guest on this browser'
                   : 'The road is where you left it'}
-            </Eyebrow>
+            </p>
 
-            <h1 className="heading hero-type text-[clamp(2.4rem,7vw,4.4rem)] leading-[1.1] text-parchment-light">
+            <h1 className="heading hero-type text-parchment-light">
               <span className="sx-intro block" style={{ '--i': 1 } as CSSProperties}>
                 {returning ? 'Welcome back,' : 'Your climb to 36'}
               </span>
-              <span
-                className="sx-intro mt-1 block text-gold-bright"
-                style={{ '--i': 2 } as CSSProperties}
-              >
+              <span className="sx-intro sx-accent block" style={{ '--i': 2 } as CSSProperties}>
                 {returning ? `${playerName}.` : 'starts here.'}
               </span>
             </h1>
 
             <p
-              className="hero-type sx-intro mx-auto mt-6 max-w-2xl font-read text-[clamp(1.05rem,2vw,1.3rem)] leading-relaxed text-parchment-dim"
+              className="hero-type sx-intro mt-7 font-read text-[1.08rem] leading-relaxed text-parchment-dim"
               style={{ '--i': 3 } as CSSProperties}
             >
               {returning ? (
@@ -415,7 +393,7 @@ export function Landing() {
             </p>
 
             <div
-              className="sx-intro mt-9 flex flex-wrap items-center justify-center gap-3"
+              className="sx-intro mt-9 flex flex-wrap items-center gap-x-4 gap-y-3"
               style={{ '--i': 4 } as CSSProperties}
             >
               {returning ? (
@@ -471,15 +449,16 @@ export function Landing() {
                   >
                     Start free ACT practice
                   </Button>
-                  <Button size="lg" onClick={jumpToQuestion}>
+                  <button type="button" className="sx-link" onClick={jumpToQuestion}>
                     Try a question first
-                  </Button>
+                    <Glyph name="chevronRight" size={14} />
+                  </button>
                 </>
               )}
             </div>
 
             <p
-              className="hero-type sx-intro mt-9 font-script text-[12px] uppercase leading-[1.8] tracking-[0.1em] text-parchment"
+              className="sx-mono hero-type sx-intro mt-10 text-ink-faint"
               style={{ '--i': 5 } as CSSProperties}
             >
               Every{' '}answer{' '}explained · Free · No{' '}account{' '}needed
@@ -488,23 +467,20 @@ export function Landing() {
 
           {/* What takes the title's place as the painting pushes in. */}
           <div className="sx-hero-second sx-wide" aria-hidden="true">
-            <p className="heading hero-type text-[clamp(2.1rem,6.4vw,4.4rem)] leading-[1.12] text-parchment-light">
+            <p className="heading hero-type text-[clamp(3rem,12vw,4.75rem)] text-parchment-light">
               <span className="sx-w block" style={{ '--i': 0 } as CSSProperties}>
                 Four regions.
               </span>
               <span className="sx-w block" style={{ '--i': 1 } as CSSProperties}>
                 One road.
               </span>
-              <span className="sx-w block text-gold-bright" style={{ '--i': 2 } as CSSProperties}>
+              <span className="sx-w sx-accent block" style={{ '--i': 2 } as CSSProperties}>
                 Every answer explained.
               </span>
             </p>
           </div>
 
-          <p
-            className="sx-cue hero-type font-script text-[11px] uppercase tracking-[0.24em] text-parchment"
-            aria-hidden="true"
-          >
+          <p className="sx-cue sx-mono hero-type text-parchment-dim" aria-hidden="true">
             Scroll
             <span className="sx-cue-line" />
           </p>
@@ -528,37 +504,31 @@ export function Landing() {
               />
             </div>
           ))}
-          <div className="sx-count-copy sx-wide relative z-10 text-center">
-            <p className="label-sm sx-count-label">
+          <div className="sx-count-copy sx-wide relative z-10">
+            <p className="sx-mono sx-count-label text-gold-light">
               Written for this app — not collected from anywhere
             </p>
             {/* The real count stays readable to assistive tech and before any
                 script runs; the animated one is decoration. */}
-            <div className="bank-count landing-bank-count sx-count-num mt-3 text-gold-bright">
+            <div className="num sx-count-num mt-4">
               <span className="sr-only">{LIBRARY_STATS.totalQuestions.toLocaleString()}</span>
               <span ref={countRef} aria-hidden="true">
                 {LIBRARY_STATS.totalQuestions.toLocaleString()}
               </span>
             </div>
-            <p className="heading sx-count-line mt-5 text-balance text-[clamp(1.2rem,3vw,1.75rem)] text-parchment-light">
-              questions. <span className="text-gold-bright">Every answer explained.</span>
+            <p className="heading sx-count-line mt-4 text-balance text-parchment-light">
+              practice questions. <span className="sx-accent">Every answer explained.</span>
             </p>
 
-            <dl className="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-3 sm:gap-4">
+            <dl className="sx-count-stats mt-14">
               {[
                 [LIBRARY_STATS.notePages.toLocaleString(), 'Library pages'],
                 [LIBRARY_STATS.passages.toLocaleString(), 'passages'],
                 ['4', 'regions'],
               ].map(([value, label], i) => (
-                <div
-                  key={label}
-                  className="veil sx-count-tile px-3 py-5 text-center"
-                  style={{ '--i': i } as CSSProperties}
-                >
-                  <dt className="num text-[clamp(1.3rem,3.4vw,1.7rem)] font-semibold leading-none text-parchment-light">
-                    {value}
-                  </dt>
-                  <dd className="label-sm mt-2">{label}</dd>
+                <div key={label} className="sx-count-tile" style={{ '--i': i } as CSSProperties}>
+                  <dt className="num text-parchment-light">{value}</dt>
+                  <dd className="sx-mono mt-2 text-parchment-dim">{label}</dd>
                 </div>
               ))}
             </dl>
@@ -575,8 +545,8 @@ export function Landing() {
       {/* ------------------------------------------------------ orientation
 
           Three cards that fly in from the left, the bottom and the right. */}
-      <section className="sx-clip sx-full sx-orient border-b border-leather-700 py-20">
-        <div className="sx-wide grid gap-5 md:grid-cols-3">
+      <section className="sx-clip sx-full py-24">
+        <div className="sx-wide grid gap-10 md:grid-cols-3 md:gap-[3vw]">
           {[
             {
               t: 'New to this?',
@@ -607,19 +577,25 @@ export function Landing() {
               ),
             },
           ].map((c, i) => (
-            <Scrub key={c.t} className={`veil sx-card sx-from-${i} p-6`}>
-              <h3 className="heading text-[16px] text-parchment-light">{c.t}</h3>
-              <p className="mt-2 font-read text-[15px] leading-[1.65] text-parchment-dim">{c.d}</p>
+            <Scrub
+              key={c.t}
+              className={`sx-card sx-orient-col sx-from-${i}`}
+              style={{ '--i': i } as CSSProperties}
+            >
+              <h3 className="heading text-parchment-light">{c.t}</h3>
+              <p className="mt-3 max-w-[30rem] font-read text-[16px] leading-[1.65] text-parchment-dim">
+                {c.d}
+              </p>
             </Scrub>
           ))}
         </div>
         <Scrub className="sx-rise">
-          <p className="sx-wide mt-10 text-center font-read text-[15px] text-parchment-dim">
+          <p className="sx-wide mt-14 font-read text-[15px] text-parchment-dim">
             Longer answers — including whether this actually works, and why it is free —{' '}
             <a
               href={hrefFor({ name: 'faq' })}
               onClick={() => sfx.select()}
-              className="text-gold underline underline-offset-4 hover:text-gold-bright"
+              className="text-parchment underline decoration-parchment/40 underline-offset-4 hover:text-parchment-light hover:decoration-parchment-light"
             >
               are on the FAQ
             </a>
@@ -638,7 +614,7 @@ export function Landing() {
         <SectionIntro
           title={
             <>
-              Try <span className="text-gold-bright">one question</span>
+              Try <span className="sx-accent">one question</span>
             </>
           }
           lead={
@@ -651,7 +627,7 @@ export function Landing() {
         />
         {/* A fixed-height placeholder, not a spinner, so the page never jumps
             when the chunk lands. */}
-        <Scrub className="sx-rise sx-grow">
+        <Scrub className="sx-rise">
           <NearViewport minHeight="420px">
             <Suspense fallback={<div className="proof-sheet mx-auto min-h-[420px] max-w-3xl" />}>
               <TryQuestion onFinish={begin} />
@@ -660,7 +636,7 @@ export function Landing() {
         </Scrub>
       </section>
 
-      <Scrub className="sx-wide sx-full sx-rise sx-grow py-24">
+      <Scrub className="sx-wide sx-full sx-rise py-24">
         <RankShowcase />
       </Scrub>
 
@@ -669,18 +645,13 @@ export function Landing() {
           On a desktop the section pins and the six cards slide across the
           screen sideways as you scroll down. On a phone they stack, and each
           one tips up off the page and settles as it comes into view. */}
-      <Scrub
-        as="section"
-        mode="pin"
-        className="sx-feats sx-clip border-y border-leather-700"
-        onProgress={slideFeatures}
-      >
+      <Scrub as="section" mode="pin" className="sx-feats sx-clip" onProgress={slideFeatures}>
         <div className="sx-feats-stage">
-          <div className="sx-wide">
+          <div className="sx-wide sx-feats-head">
             <SectionIntro
               title={
                 <>
-                  Everything you need to hit <span className="text-gold-bright">your target</span>
+                  Everything you need to hit <span className="sx-accent">your target</span>
                 </>
               }
               lead={
@@ -696,15 +667,13 @@ export function Landing() {
             {FEATURES.map((f, i) => (
               <Scrub
                 key={f.id}
-                className="veil sx-feature"
+                className="sx-feature"
                 style={{ '--i': i % 3, '--n': i } as CSSProperties}
               >
-                <span className="sx-feature-num num" aria-hidden="true">
-                  0{i + 1}
-                </span>
-                <span className="sx-feature-glyph flex flex-none items-center justify-center text-gold">
-                  <NavGlyph name={f.glyph} size={26} />
-                </span>
+                <div className="sx-feature-top" aria-hidden="true">
+                  <span className="sx-mono">0{i + 1}</span>
+                  <NavGlyph name={f.glyph} size={22} />
+                </div>
                 <div className="min-w-0">
                   <h3 className="heading sx-feature-title leading-snug text-parchment-light">
                     {f.title}
@@ -724,12 +693,11 @@ export function Landing() {
       <Scrub as="section" mode="pin" className="sx-steps" aria-label="How it works">
         <div className="sx-sticky">
           <div className="sx-wide">
-            <div className="sx-steps-head text-center">
-              <h2 className="heading text-balance text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
-                How it <span className="text-gold-bright">works</span>
+            <div className="sx-steps-head sx-intro-block">
+              <h2 className="heading text-balance text-parchment-light">
+                How it <span className="sx-accent">works</span>
               </h2>
-              <Ornament />
-              <p className="mx-auto max-w-xl font-read text-[15.5px] leading-relaxed text-parchment-dim">
+              <p className="font-read text-parchment-dim">
                 Three moves, repeated at <Hl tone="cream">every landmark</Hl>, all the way to the
                 Summit.
               </p>
@@ -737,19 +705,12 @@ export function Landing() {
             <div className="sx-steps-row">
               <span className="sx-steps-line" aria-hidden="true" />
               {STEPS.map((step, i) => (
-                <div key={step.n} className="veil sx-step" style={{ '--i': i } as CSSProperties}>
-                  <div
-                    className="num sx-step-n flex h-12 w-12 flex-none items-center justify-center rounded-full
-                               border-2 border-gold-deep bg-leather-900 text-[19px] text-gold"
-                  >
-                    {step.n}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="heading text-[17px] text-parchment-light">{step.title}</h3>
-                    <p className="mt-1 font-read text-[15px] leading-[1.6] text-parchment-dim">
-                      {step.detail}
-                    </p>
-                  </div>
+                <div key={step.n} className="sx-step" style={{ '--i': i } as CSSProperties}>
+                  <p className="sx-mono text-gold-light">0{step.n}</p>
+                  <h3 className="heading mt-5 text-parchment-light">{step.title}</h3>
+                  <p className="mt-3 max-w-[24rem] font-read text-[16px] leading-[1.6] text-parchment-dim">
+                    {step.detail}
+                  </p>
                 </div>
               ))}
             </div>
@@ -763,18 +724,17 @@ export function Landing() {
           rising over it. The trademark line stays a line of the page rather
           than small print under the footer nav. */}
       <Scrub as="section" mode="view" className="sx-ask">
-        <Landscape variant="night" />
+        <Landscape variant="morning" />
         <div className="sx-ask-shade" aria-hidden="true" />
         <div className="sx-wide sx-full relative z-10 py-28 text-center">
-          <Scrub className="act-ask sx-rise sx-grow mx-auto max-w-2xl px-8 py-14">
-            <h2 className="heading text-[clamp(1.5rem,3.2vw,2rem)] text-parchment-light">
-              Ready to <span className="text-gold-bright">set out?</span>
+          <Scrub className="sx-rise mx-auto max-w-3xl">
+            <h2 className="heading text-parchment-light">
+              Ready to <span className="sx-accent">set out?</span>
             </h2>
-            <Ornament />
-            <p className="mx-auto max-w-md font-read text-[15.5px] leading-relaxed text-parchment-dim">
+            <p className="mx-auto mt-7 max-w-md font-read text-[17px] leading-relaxed text-parchment">
               <Hl tone="woods">Free</Hl>, no downloads, and your progress saves as you go.
             </p>
-            <p className="mx-auto mt-3 max-w-md font-read text-[14px] leading-relaxed text-ink-faint">
+            <p className="mx-auto mt-3 max-w-md font-read text-[14px] leading-relaxed text-parchment-dim">
               Free because it is small and cheap to run — no ads, nothing sold, and no paid tier
               behind this one.{' '}
               <a
@@ -790,26 +750,26 @@ export function Landing() {
               variant="primary"
               size="lg"
               trailing
-              className="mt-8"
+              className="mt-9"
               onClick={begin}
               onPointerEnter={warm}
               onFocus={warm}
             >
               Begin your quest
             </Button>
-            <p className="mt-5 font-read text-[14px] text-ink-faint">
+            <p className="mt-5 font-read text-[14px] text-parchment-dim">
               Or{' '}
               <a
                 href={hrefFor({ name: 'auth', mode: 'signup' })}
                 onClick={() => sfx.select()}
-                className="text-gold underline underline-offset-4 hover:text-gold-bright"
+                className="text-parchment underline decoration-parchment/40 underline-offset-4 hover:text-parchment-light"
               >
                 create an account
               </a>{' '}
               to carry your progress between devices.
             </p>
 
-            <p className="mx-auto mt-10 max-w-md border-t border-leather-700/60 pt-6 font-read text-[13px] leading-relaxed text-parchment-dim">
+            <p className="sx-mono mx-auto mt-16 max-w-md text-parchment-dim">
               Not affiliated with, endorsed by, or connected to ACT, Inc. “ACT” is their registered
               trademark. <Hl tone="cream">Every question here was written for this app.</Hl>
             </p>

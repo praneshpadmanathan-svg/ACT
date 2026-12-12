@@ -37,7 +37,10 @@ export type ScrubMode = 'pin' | 'view' | 'enter';
 interface Entry {
   el: HTMLElement;
   mode: ScrubMode;
+  /** The value last written to `--p`. */
   last: number;
+  /** Where the scroll says `--p` should be; `last` eases toward it. */
+  target: number;
   onProgress?: (p: number, el: HTMLElement) => void;
 }
 
@@ -57,22 +60,56 @@ function measure(e: Entry, vh: number) {
   return (vh - r.top) / (vh * 0.55);
 }
 
-function tick() {
+/* How much of the remaining distance `--p` covers each 60 Hz frame. A wheel
+   notch or a trackpad flick moves the page in steps; easing toward the target
+   turns those steps into one glide, the way a camera on a dolly settles. */
+const EASE = 0.16;
+let lastTime = 0;
+let snap = true;
+
+function write(e: Entry, p: number) {
+  e.last = p;
+  e.el.style.setProperty('--p', p.toFixed(4));
+  e.onProgress?.(p, e.el);
+}
+
+function tick(now: number) {
   frame = 0;
   const vh = window.innerHeight;
+  const dt = lastTime ? Math.min(now - lastTime, 100) : 16.7;
+  lastTime = now;
+  /* Frame-rate independent: the same glide at 60, 120 or 144 Hz. */
+  const k = 1 - Math.pow(1 - EASE, dt / 16.7);
+  let moving = false;
   for (const e of entries) {
-    const p = clamp01(measure(e, vh));
-    if (p === e.last) continue;
-    /* Skip changes too small to see, but always land exactly on the ends. */
-    if (Math.abs(p - e.last) < 0.0008 && p !== 0 && p !== 1) continue;
-    e.last = p;
-    e.el.style.setProperty('--p', p.toFixed(4));
-    e.onProgress?.(p, e.el);
+    e.target = clamp01(measure(e, vh));
+    if (snap || e.last < 0) {
+      if (e.target !== e.last) write(e, e.target);
+      continue;
+    }
+    const gap = e.target - e.last;
+    if (gap === 0) continue;
+    /* Close enough to see no difference: land exactly on the target. */
+    if (Math.abs(gap) < 0.0006) {
+      write(e, e.target);
+      continue;
+    }
+    write(e, e.last + gap * k);
+    moving = true;
   }
+  snap = false;
+  if (moving) frame = requestAnimationFrame(tick);
+  else lastTime = 0;
 }
 
 function schedule() {
   if (!frame) frame = requestAnimationFrame(tick);
+}
+
+/* A resize changes every measurement at once; jump rather than glide. */
+function resized() {
+  snap = true;
+  schedule();
 }
 
 function listen(on: boolean) {
@@ -80,7 +117,7 @@ function listen(on: boolean) {
   listening = on;
   const fn = on ? window.addEventListener : window.removeEventListener;
   fn('scroll', schedule, { passive: true } as AddEventListenerOptions);
-  fn('resize', schedule, { passive: true } as AddEventListenerOptions);
+  fn('resize', resized, { passive: true } as AddEventListenerOptions);
 }
 
 export const prefersReducedMotion = () =>
@@ -108,7 +145,13 @@ export function useScrub<T extends HTMLElement>(
       cb.current?.(1, el);
       return;
     }
-    const entry: Entry = { el, mode, last: -1, onProgress: (p, node) => cb.current?.(p, node) };
+    const entry: Entry = {
+      el,
+      mode,
+      last: -1,
+      target: 0,
+      onProgress: (p, node) => cb.current?.(p, node),
+    };
     entries.add(entry);
     listen(true);
     schedule();
