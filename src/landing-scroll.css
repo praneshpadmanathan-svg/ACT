@@ -302,6 +302,21 @@
   transform-origin: 50% 70%;
   backface-visibility: hidden;
 }
+/* On a tall, narrow screen the drawing is cropped to a strip of its middle,
+   which would leave the summit and the sun off the edge. There each layer
+   keeps the drawing's own shape at the full height and is shifted so the
+   strip shown is centred between the summit and the sun. `translate` is its
+   own property, so it adds to the transforms the motion block sets. */
+@media (max-aspect-ratio: 1/1) {
+  .lx-layer {
+    left: 50%;
+    right: auto;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 16 / 9;
+    translate: -71.875% 0;
+  }
+}
 .lx-svg {
   display: block;
   width: 100%;
@@ -656,14 +671,16 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    oklch(var(--c-leather-950)) 0%,
-    oklch(var(--c-leather-950) / 0.55) 22%,
-    oklch(var(--c-leather-950) / 0.2) 50%,
-    oklch(var(--c-leather-950) / 0.75) 82%,
-    oklch(var(--c-leather-950)) 100%
-  );
+  background:
+    radial-gradient(44% 38% at 50% 48%, oklch(var(--c-leather-950) / 0.42), transparent 100%),
+    linear-gradient(
+      180deg,
+      oklch(var(--c-leather-950)) 0%,
+      oklch(var(--c-leather-950) / 0.2) 16%,
+      transparent 40%,
+      oklch(var(--c-leather-950) / 0.55) 80%,
+      oklch(var(--c-leather-950)) 100%
+    );
 }
 .sx-ask h2 {
   font-size: clamp(3rem, 11vw, 4.5rem);

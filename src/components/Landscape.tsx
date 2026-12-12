@@ -84,21 +84,35 @@ const heightAt = (ys: number[], x: number) => {
   return a + (b - a) * (f - i);
 };
 
-/** Warm facets on the slopes that face a sun at `sunX`. */
+/** Light on the slopes that face a sun at `sunX`: a band under the crest
+ *  that is deep where the slope turns toward the sun and thins to nothing
+ *  where it turns away. Its lower edge is smoothed, so it reads as light
+ *  falling across rock rather than as a row of steps. */
 function facets(ys: number[], sunX: number, depth: number) {
-  let d = '';
-  for (let i = 0; i < N; i++) {
-    const x0 = xAt(i);
-    const x1 = xAt(i + 1);
-    const y0 = ys[i] ?? 0;
-    const y1 = ys[i + 1] ?? y0;
-    const dy = y1 - y0;
-    const facing = x1 <= sunX ? dy > 0.4 : x0 >= sunX ? dy < -0.4 : false;
-    if (!facing) continue;
-    const k = Math.min(depth, 6 + Math.abs(dy) * 2.4);
-    d += `M${f1(x0)},${f1(y0)} L${f1(x1)},${f1(y1)} L${f1(x1)},${f1(y1 + k)} L${f1(x0)},${f1(y0 + k * 0.7)} Z `;
+  const raw = ys.map((y, i) => {
+    const a = ys[Math.max(0, i - 1)] ?? y;
+    const b = ys[Math.min(ys.length - 1, i + 1)] ?? y;
+    const dy = (b - a) / 2;
+    const toward = xAt(i) < sunX ? dy : -dy;
+    return Math.max(0, Math.min(1, toward / 3.2));
+  });
+  let w = raw;
+  for (let pass = 0; pass < 3; pass++) {
+    w = w.map((_, i) => {
+      let sum = 0;
+      let n = 0;
+      for (let k = -5; k <= 5; k++) {
+        const v = w[i + k];
+        if (v === undefined) continue;
+        sum += v;
+        n++;
+      }
+      return sum / n;
+    });
   }
-  return d;
+  const top = ys.map((y, i) => `${f1(xAt(i))},${f1(y)}`);
+  const bottom = ys.map((y, i) => `${f1(xAt(i))},${f1(y + depth * (w[i] ?? 0))}`).reverse();
+  return `M${top.join(' L')} L${bottom.join(' L')} Z`;
 }
 
 /** Gullies running down from the crest, each wandering a little. */
@@ -149,25 +163,32 @@ function forest(seed: number, ys: number[], clumps: number, size: number) {
   return d;
 }
 
-/** Thin cloud bands, flat underneath and soft on top. */
+/** Long cloud bands, flat underneath and gently heaped on top, the way
+ *  high cloud lies at dawn. The top is a sum of two slow waves, so it rolls
+ *  rather than bristles. */
 function clouds(seed: number, count: number, top: number, bottom: number) {
   const r = rng(seed);
   return Array.from({ length: count }, () => {
     const cx = r() * W;
     const cy = top + r() * (bottom - top);
-    const len = 220 + r() * 620;
-    const thick = 5 + r() * 14;
-    const pts = 24;
+    const len = 260 + r() * 640;
+    const thick = 6 + r() * 12;
+    const k1 = 2 + r() * 3;
+    const k2 = 6 + r() * 5;
+    const p1 = r() * 6.28;
+    const p2 = r() * 6.28;
+    const pts = 48;
     let up = '';
     let down = '';
     for (let i = 0; i <= pts; i++) {
       const t = i / pts;
-      const env = Math.sin(Math.PI * t) ** 0.7;
+      const env = Math.sin(Math.PI * t) ** 0.55;
+      const roll = 0.72 + 0.22 * Math.sin(t * k1 * 3.14 + p1) + 0.12 * Math.sin(t * k2 * 3.14 + p2);
       const x = cx - len / 2 + t * len;
-      up += `${i ? ' L' : 'M'}${f1(x)},${f1(cy - env * thick * (0.6 + r() * 0.7))}`;
-      down = ` L${f1(x)},${f1(cy + env * thick * 0.25)}` + down;
+      up += `${i ? ' L' : 'M'}${f1(x)},${f1(cy - env * thick * roll)}`;
+      down = ` L${f1(x)},${f1(cy + env * thick * 0.18)}` + down;
     }
-    return { d: up + down + ' Z', o: 0.35 + r() * 0.5 };
+    return { d: up + down + ' Z', o: 0.3 + r() * 0.45 };
   });
 }
 
@@ -178,7 +199,7 @@ const SUMMIT: Peak = { x: 1060, height: 300, width: 150 };
 const RIDGES = {
   haze: ridgeHeights(71, 545, 90, 0.55, [{ x: 520, height: 40, width: 220 }]),
   far: ridgeHeights(11, 585, 140, 0.56, [{ x: 330, height: 90, width: 160 }]),
-  mid: ridgeHeights(29, 650, 150, 0.55, [{ x: 1380, height: 70, width: 140 }]),
+  mid: ridgeHeights(29, 650, 150, 0.55, [{ x: 200, height: 70, width: 140 }]),
   summit: ridgeHeights(5, 700, 110, 0.53, [SUMMIT, { x: 880, height: 70, width: 90 }]),
   near: ridgeHeights(47, 785, 90, 0.5),
   front: ridgeHeights(83, 870, 60, 0.5),
@@ -239,12 +260,12 @@ const stars = (() => {
 })();
 
 const BIRDS: Pt[] = [
-  [610, 330],
-  [640, 316],
-  [668, 338],
-  [700, 322],
-  [1240, 270],
-  [1268, 282],
+  [1170, 392],
+  [1196, 378],
+  [1222, 398],
+  [1250, 384],
+  [1452, 318],
+  [1478, 330],
 ];
 
 interface Palette {
@@ -268,8 +289,8 @@ interface Palette {
 }
 
 const DAWN: Palette = {
-  sun: [760, 588],
-  disc: 58,
+  sun: [1310, 566],
+  disc: 54,
   glow: ['#fff4d6', '#ffc58a', '#ff8f6b'],
   rim: '#ffd6a8',
   cloudLit: '#ffc9a0',
@@ -288,7 +309,7 @@ const DAWN: Palette = {
 };
 
 const MORNING: Palette = {
-  sun: [420, 250],
+  sun: [1330, 214],
   disc: 44,
   glow: ['#fffaea', '#ffe1a6', '#ffb37a'],
   rim: '#fff0cf',
@@ -356,7 +377,12 @@ export function Landscape({ variant = 'dawn' }: { variant?: 'dawn' | 'morning' }
   const ridge = { lit, sunX: sx };
 
   const snowAll = `M${SUMMIT.x - 70},${peakY + 74} L${SUMMIT.x - 34},${peakY + 34} L${SUMMIT.x - 14},${peakY + 16} L${SUMMIT.x},${peakY} L${SUMMIT.x + 22},${peakY + 20} L${SUMMIT.x + 44},${peakY + 40} L${SUMMIT.x + 78},${peakY + 80} L${SUMMIT.x + 52},${peakY + 66} L${SUMMIT.x + 34},${peakY + 90} L${SUMMIT.x + 14},${peakY + 62} L${SUMMIT.x - 6},${peakY + 84} L${SUMMIT.x - 26},${peakY + 58} L${SUMMIT.x - 46},${peakY + 80} Z`;
-  const snowLit = `M${SUMMIT.x - 70},${peakY + 74} L${SUMMIT.x - 34},${peakY + 34} L${SUMMIT.x - 14},${peakY + 16} L${SUMMIT.x},${peakY} L${SUMMIT.x + 2},${peakY + 40} L${SUMMIT.x - 6},${peakY + 84} L${SUMMIT.x - 26},${peakY + 58} L${SUMMIT.x - 46},${peakY + 80} Z`;
+  /* The half of the snow that faces the sun. */
+  const X = SUMMIT.x;
+  const snowLit =
+    sx < X
+      ? `M${X - 70},${peakY + 74} L${X - 34},${peakY + 34} L${X - 14},${peakY + 16} L${X},${peakY} L${X + 2},${peakY + 40} L${X - 6},${peakY + 84} L${X - 26},${peakY + 58} L${X - 46},${peakY + 80} Z`
+      : `M${X - 2},${peakY + 40} L${X},${peakY} L${X + 22},${peakY + 20} L${X + 44},${peakY + 40} L${X + 78},${peakY + 80} L${X + 52},${peakY + 66} L${X + 34},${peakY + 90} L${X + 14},${peakY + 62} Z`;
 
   return (
     <div className={`lx lx--${variant}`} aria-hidden="true">
