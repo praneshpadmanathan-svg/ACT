@@ -1,0 +1,102 @@
+/* Screenshots of the inside of the app, for review.
+
+   Starts a fresh guest, walks the first-visit flow by pressing whatever
+   button moves it on, then visits the main screens. Prints each frame into
+   the log as base64 between `SHOT <name>` and `END SHOT`, like
+   check-scroll.mjs. It fails only if a page throws.
+
+     npx vite build && node scripts/shoot-inside.mjs  */
+
+/* global window */
+
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { preview } from 'vite';
+import { chromium } from 'playwright';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+if (!existsSync(join(ROOT, 'dist/index.html'))) {
+  console.error('shoot-inside: no dist/, run `npx vite build` first.');
+  process.exit(2);
+}
+
+const server = await preview({ root: ROOT, logLevel: 'silent', preview: { port: 0, open: false } });
+const base = server.resolvedUrls.local[0].replace(/\/$/, '');
+const browser = await chromium.launch();
+const errors = [];
+
+async function shot(page, name, quality = 50) {
+  await page.waitForTimeout(900);
+  const buf = await page.screenshot({ type: 'jpeg', quality });
+  console.log(`SHOT ${name}`);
+  const b64 = buf.toString('base64');
+  for (let i = 0; i < b64.length; i += 4000) console.log(b64.slice(i, i + 4000));
+  console.log('END SHOT');
+}
+
+/* The buttons that move the first-visit flow on, most specific first. */
+const FORWARD = [
+  'Next',
+  'Continue',
+  'Build my plan',
+  'Set out',
+  '1–3 months',
+  'First time',
+  '30',
+  'English',
+  'Skip for now',
+];
+
+async function pressForward(page) {
+  for (const name of FORWARD) {
+    const b = page.getByRole('button', { name, exact: true });
+    if ((await b.count()) && (await b.first().isVisible())) {
+      await b.first().click();
+      return name;
+    }
+  }
+  return null;
+}
+
+async function run(label, viewport) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  await context.addInitScript(() => {
+    if (!window.sessionStorage.getItem('shoot-seeded')) {
+      window.localStorage.clear();
+      window.localStorage.setItem('act-command:guest', '1');
+      window.sessionStorage.setItem('shoot-seeded', '1');
+    }
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
+  await page.goto(`${base}/#/onboarding`);
+  await page.waitForLoadState('networkidle');
+
+  for (let i = 0; i < 16; i++) {
+    const hash = await page.evaluate(() => window.location.hash);
+    if (!hash.startsWith('#/onboarding')) break;
+    await shot(page, `${label}-onboard_${String(i).padStart(2, '0')}`);
+    const pressed = await pressForward(page);
+    console.log(`${label} step ${i}: pressed ${pressed}`);
+    if (!pressed) break;
+  }
+  await shot(page, `${label}-after-onboarding`);
+
+  for (const route of ['home', 'path/english', 'drills', 'notes', 'tests', 'stats', 'codex']) {
+    await page.goto(`${base}/#/${route}`);
+    await page.waitForLoadState('networkidle');
+    await shot(page, `${label}-${route.replace('/', '-')}`);
+  }
+  await context.close();
+}
+
+await run('desktop', { width: 1440, height: 900 });
+await run('phone', { width: 390, height: 844 });
+
+await browser.close();
+await server.close();
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
