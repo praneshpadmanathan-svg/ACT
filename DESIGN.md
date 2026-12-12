@@ -87,6 +87,35 @@ hairlines; on paper, from one soft neutral shadow.
 - The light layer (`src/lib/fx.ts`) is for answers and rank-ups only.
 - `prefers-reduced-motion` turns all of it off.
 
+### The landing scene (the one exception)
+
+The front door is allowed to be a piece of animation, because it is the one
+place the product has to show what it is before anyone presses anything. It
+lives in `src/components/landing` and `src/landing-scene.css`, and is the only
+place the rules above are relaxed.
+
+- A short title card on a first visit (about two seconds, once per session,
+  skipped by any key, click, wheel or touch), then a dusk landscape that
+  rises in layer by layer.
+- Scrolling walks the traveller along the road. The camera pans with depth
+  per layer, the sun sets and the village lights come on; at each road's
+  signpost the words change to that section. Scroll drives position; time
+  only drives the small ambient loops (the walk cycle, clouds, birds,
+  fireflies, stars), which pause when the scene is off screen.
+- It is pixel art: the landscape, the traveller, the sun, moon, clouds and
+  signposts are drawn as square art pixels (5 world units each) in vector
+  form with crisp edges, so they stay sharp at any size, 4K included. Skies
+  and glows are hard-edged colour bands, not soft gradients, and the sprite
+  motion (the walk cycle, birds, flags, the title card) moves in steps. Text
+  stays in the app's own fonts so it reads cleanly.
+- Everything moves by `transform` or `opacity`, one scroll handler per frame.
+- Below the scene, sections rise in once as they arrive (`data-reveal`), and
+  the dotted road line inks itself down into the page.
+- With reduced motion: no title card, a single still frame at dusk with the
+  opening words, and nothing rises in.
+- The scene is lit by its own sunset in both themes: it carries the dark
+  palette even when the app is light.
+
 ## Not allowed
 
 Tracked all-caps eyebrows · one accented word in a headline · ornament

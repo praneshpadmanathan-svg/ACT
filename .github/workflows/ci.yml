@@ -109,3 +109,20 @@ jobs:
 
       - name: Contrast and legibility
         run: npm run check:contrast
+
+      # The landing page's opening scene, photographed along its scroll: the
+      # title card, each of the four roads, the page below, and the still
+      # frame for reduced motion, on a desktop and a phone-sized window.
+      # Fails on an uncaught error; otherwise the pictures are for a person
+      # to look at, in the run's `landing-screenshots` artifact.
+      - name: Landing screenshots
+        run: node scripts/shoot-landing.mjs
+
+      - name: Upload landing screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: landing-screenshots
+          path: shots/
+          retention-days: 14
+          if-no-files-found: ignore

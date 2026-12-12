@@ -138,7 +138,9 @@
      restores every pairing inside it at once. */
   :root,
   [data-theme='dark'],
-  .story-overlay {
+  .story-overlay,
+  .scene-stage,
+  .intro-curtain {
     color-scheme: dark;
     --vignette-ink: oklch(var(--c-gold-deep));
 
