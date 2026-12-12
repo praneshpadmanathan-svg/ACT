@@ -23,9 +23,7 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    /* `.claude/skills` is vendored agent tooling (see its VENDORED.md):
-       other people's code, linted by them, never shipped in the app. */
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'public/**', '.claude/skills/**'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'public/**'],
   },
 
   /* ------------------------------------------------------------ the app */
@@ -97,12 +95,6 @@ export default tseslint.config(
       sourceType: 'module',
       globals: { ...globals.node },
     },
-  },
-  {
-    /* Node on the outside, a browser on the inside: the functions this script
-       hands to `page.evaluate` run in the page Chromium is showing. */
-    files: ['scripts/check-contrast.mjs', 'scripts/shoot-landing.mjs'],
-    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
     /* `vite.config.ts` is TypeScript and needs the TS parser, or the whole
