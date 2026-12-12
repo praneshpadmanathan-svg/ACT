@@ -193,9 +193,9 @@ function GuideScene() {
 
 function ReviewScene() {
   const gaps = [
-    ['1 day', 6],
-    ['3 days', 19],
-    ['1 week', 44],
+    ['1 day', 16],
+    ['3 days', 42],
+    ['1 week', 70],
     ['16 days', 100],
   ] as const;
   return (
