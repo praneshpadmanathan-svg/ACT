@@ -577,6 +577,23 @@
     column-gap: 3vw;
   }
 }
+@media (min-width: 1024px) {
+  .sx-steps .sx-sticky {
+    padding-block: 7rem;
+  }
+  .sx-steps-head {
+    margin-bottom: 5rem;
+  }
+  .sx-step {
+    padding-top: 2rem;
+  }
+  .sx-step h3 {
+    font-size: clamp(2.75rem, 3.6vw, 4rem);
+  }
+  .sx-step p:last-child {
+    font-size: 1.125rem;
+  }
+}
 
 /* The features. Flat, they sit in a grid; on a desktop with motion on, they
    become a row that slides across the screen (see the motion block). */
@@ -702,6 +719,20 @@
       oklch(var(--c-leather-950) / 0.55) 80%,
       oklch(var(--c-leather-950)) 100%
     );
+}
+@media (max-width: 1023px) {
+  .sx-ask-shade {
+    background:
+      radial-gradient(80% 46% at 50% 48%, oklch(var(--c-leather-950) / 0.66), transparent 100%),
+      linear-gradient(
+        180deg,
+        oklch(var(--c-leather-950)) 0%,
+        oklch(var(--c-leather-950) / 0.2) 16%,
+        transparent 40%,
+        oklch(var(--c-leather-950) / 0.6) 78%,
+        oklch(var(--c-leather-950)) 100%
+      );
+  }
 }
 .sx-ask h2 {
   font-size: clamp(3rem, 11vw, 4.5rem);
@@ -869,7 +900,8 @@
       opacity: 0.22;
     }
     .sx-float-0,
-    .sx-float-2 {
+    .sx-float-2,
+    .sx-float-3 {
       display: none;
     }
   }
