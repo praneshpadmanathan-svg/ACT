@@ -73,7 +73,7 @@ async function run(label, viewport) {
   await page.goto(`${base}/#/onboarding`);
   await page.waitForLoadState('networkidle');
 
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 20; i++) {
     const hash = await page.evaluate(() => window.location.hash);
     if (!hash.startsWith('#/onboarding')) break;
     await shot(page, `${label}-onboard_${String(i).padStart(2, '0')}`);

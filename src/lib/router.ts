@@ -19,6 +19,7 @@ export type Route =
   | { name: 'cookies' }
   | { name: 'faq' }
   | { name: 'onboarding' }
+  | { name: 'guide' }
   | { name: 'home' }
   | { name: 'path'; section?: string }
   | { name: 'zone'; zone: string }
@@ -77,6 +78,8 @@ export function parseRoute(hash: string = currentHash()): Route {
       return { name: 'faq' };
     case 'onboarding':
       return { name: 'onboarding' };
+    case 'guide':
+      return { name: 'guide' };
     case 'home':
       return { name: 'home' };
     /* `#/map` was the adventure map. Old bookmarks and any link that escaped

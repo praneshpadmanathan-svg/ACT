@@ -75,6 +75,13 @@ const GROUPS: NavGroup[] = [
         match: ['path', 'zone', 'codex'],
         hint: 'Lesson, then quiz',
       },
+      {
+        label: 'How it works',
+        glyph: 'star',
+        route: { name: 'guide' },
+        match: ['guide'],
+        hint: 'A two-minute tour',
+      },
     ],
   },
   {

@@ -10,13 +10,11 @@
 import { MapScroll } from '@/components/MapScroll';
 import { Landscape } from '@/components/Landscape';
 import { RankShowcase } from '@/components/RankShowcase';
+import { ActGlance, FeatureScene, StepScene } from '@/components/LandingVisuals';
+import { PixelSky } from '@/components/PixelSky';
 import { lazy, Suspense, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Scrub, useScrub, prefersReducedMotion } from '@/lib/scrub';
 import '@/landing-scroll.css';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
 
 /* Three narrow imports rather than one from `@/content`. This is the only
    screen the app does not load lazily — it is the front door — so anything it
@@ -280,6 +278,7 @@ export function Landing() {
 
   return (
     <div className="min-h-dvh premium-landing">
+      <PixelSky className="sx-pixel-sky" />
       <header className="absolute inset-x-0 top-0 z-30">
         <div className="shell flex h-16 items-center">
           <span className="flex items-center gap-2 font-heading text-[21px] text-parchment-light">
@@ -542,55 +541,24 @@ export function Landing() {
           region pops up off the map in colour. See `MapScroll`. */}
       <MapScroll onBegin={begin} />
 
-      {/* ------------------------------------------------------ orientation
+      {/* ---------------------------------------------------- at a glance
 
-          Three cards that fly in from the left, the bottom and the right. */}
-      <section className="sx-clip sx-full py-24">
-        <div className="sx-wide grid gap-10 md:grid-cols-3 md:gap-[3vw]">
-          {[
-            {
-              t: 'New to this?',
-              d: (
-                <>
-                  The ACT is a US university admissions test scored on a{' '}
-                  <Hl tone="cream">1 to 36</Hl> scale. Practise English, math, reading, and science
-                  here, with explanations as you go.
-                </>
-              ),
-            },
-            {
-              t: 'Who it is for',
-              d: (
-                <>
-                  Students <Hl tone="cream">13 and over</Hl> sitting the ACT. Most are 15 to 17 and
-                  somewhere between three months and a week out from test day.
-                </>
-              ),
-            },
-            {
-              t: 'What it costs you',
-              d: (
-                <>
-                  <Hl tone="cream">Start with one question.</Hl> No payment, no account needed, no
-                  app to install. Build a routine at your own pace.
-                </>
-              ),
-            },
-          ].map((c, i) => (
-            <Scrub
-              key={c.t}
-              className={`sx-card sx-orient-col sx-from-${i}`}
-              style={{ '--i': i } as CSSProperties}
-            >
-              <h3 className="heading text-parchment-light">{c.t}</h3>
-              <p className="mt-3 max-w-[30rem] font-read text-[16px] leading-[1.65] text-parchment-dim">
-                {c.d}
-              </p>
-            </Scrub>
-          ))}
-        </div>
-        <Scrub className="sx-rise">
-          <p className="sx-wide mt-14 font-read text-[15px] text-parchment-dim">
+          The test itself, as pictures: the four sections sized by their time
+          limits, how the score is put together, and what this costs you. */}
+      <section className="sx-clip sx-full py-24" aria-label="The ACT at a glance">
+        <div className="sx-wide">
+          <SectionIntro
+            title={
+              <>
+                The ACT, <span className="sx-accent">at a glance</span>
+              </>
+            }
+            lead={<>Three sections everyone takes, one optional, scored 1 to 36.</>}
+          />
+          <Scrub className="sx-rise">
+            <ActGlance />
+          </Scrub>
+          <p className="mt-10 font-read text-[15px] text-parchment-dim">
             Does it actually work, and why is it free?{' '}
             <a
               href={hrefFor({ name: 'faq' })}
@@ -601,7 +569,7 @@ export function Landing() {
             </a>
             .
           </p>
-        </Scrub>
+        </div>
       </section>
 
       {/* ---------------------------------------------------- try one now */}
@@ -674,6 +642,7 @@ export function Landing() {
                   <span className="sx-mono">0{i + 1}</span>
                   <NavGlyph name={f.glyph} size={22} />
                 </div>
+                <FeatureScene id={f.id} />
                 <div className="min-w-0">
                   <h3 className="heading sx-feature-title leading-snug text-parchment-light">
                     {f.title}
@@ -706,8 +675,9 @@ export function Landing() {
               <span className="sx-steps-line" aria-hidden="true" />
               {STEPS.map((step, i) => (
                 <div key={step.n} className="sx-step" style={{ '--i': i } as CSSProperties}>
-                  <p className="sx-mono text-gold-light">0{step.n}</p>
-                  <h3 className="heading mt-5 text-parchment-light">{step.title}</h3>
+                  <StepScene n={step.n} />
+                  <p className="sx-mono mt-6 text-gold-light">0{step.n}</p>
+                  <h3 className="heading mt-3 text-parchment-light">{step.title}</h3>
                   <p className="mt-3 max-w-[24rem] font-read text-[16px] leading-[1.6] text-parchment-dim">
                     {step.detail}
                   </p>

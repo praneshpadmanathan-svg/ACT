@@ -8,29 +8,13 @@ import { installErrorReporting } from './lib/report';
 import { registerServiceWorker } from './lib/pwa';
 import { reloadForNewBuild } from './lib/chunkReload';
 
-/* Fonts, served from our own origin.
-
-   These used to come from Google Fonts over a <link> in index.html, which meant
-   every visitor's IP address reached Google before the page had painted a
-   single pixel. For a site whose audience is 13-to-17-year-olds, that is a
-   third party learning something about a minor for no benefit to the minor.
-
-   Self-hosting removes the request entirely, lets the Content-Security-Policy
-   drop external style and font sources, and paints faster besides — no DNS
-   lookup, no TLS handshake and no round trip to a second origin before any text
-   can render. Latin subsets only, and only the weights the design uses.
-
-   IM Fell English SC used to be imported here for the `font-script` role and
-   is gone: it was a second serif display face doing the same job as Cinzel,
-   and four families to render one app's worth of text was one too many. Cinzel
-   holds both roles now — see the note in tailwind.config.js. */
-import '@fontsource/cinzel/latin-500.css';
-import '@fontsource/cinzel/latin-600.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-500.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/inter/latin-700.css';
+/* Fonts, served from our own origin (no third-party request before paint).
+   Geist for reading and interface text, Geist Mono for small labels and
+   numbers, Instrument Serif for headings. Latin weights only. */
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 
 import './index.css';
 import './premium.css';

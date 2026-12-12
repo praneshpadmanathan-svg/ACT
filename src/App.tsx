@@ -50,6 +50,7 @@ const load = {
   legal: () => import('@/screens/Legal'),
   explain: () => import('@/screens/Explain'),
   onboarding: () => import('@/screens/Onboarding'),
+  guide: () => import('@/screens/Guide'),
   home: () => import('@/screens/Home'),
   study: () => import('@/screens/Study'),
   zone: () => import('@/screens/Zone'),
@@ -74,6 +75,9 @@ const ExplainScreen = lazy(() =>
 );
 const Onboarding = lazy(() =>
   reloadOnChunkError(load.onboarding()).then((m) => ({ default: m.Onboarding })),
+);
+const GuideScreen = lazy(() =>
+  reloadOnChunkError(load.guide()).then((m) => ({ default: m.GuideScreen })),
 );
 const Home = lazy(() => reloadOnChunkError(load.home()).then((m) => ({ default: m.Home })));
 const StudyScreen = lazy(() =>
@@ -142,6 +146,7 @@ const BARE_ROUTES = new Set([
   'landing',
   'auth',
   'onboarding',
+  'guide',
   'privacy',
   'terms',
   'cookies',
@@ -435,6 +440,8 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
       return <ExplainScreen />;
     case 'onboarding':
       return <Onboarding />;
+    case 'guide':
+      return <GuideScreen />;
     case 'home':
       return <Home />;
     case 'path':

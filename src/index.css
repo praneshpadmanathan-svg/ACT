@@ -87,17 +87,17 @@
        fixed near-black lettering on top. Darkening the token for the text
        role dropped those to 3.07:1: dark ink on a dark fill. A fill whose
        text does not move must not move either. */
-    --c-gilt: 73.5% 0.1462 84.27;
-    --c-gilt-bright: 86.28% 0.139 92.43;
+    --c-gilt: 77% 0.125 60;
+    --c-gilt-bright: 86% 0.1 72;
 
     /* Reading typeface, swapped by the high-legibility setting. */
-    --font-read: 'Inter';
-    --font-sans: 'Inter';
+    --font-read: 'Geist Variable';
+    --font-sans: 'Geist Variable';
     /* Titles only. Inter everywhere left the landing hero as the one line of
        Cinzel on the site, so the page changed voice a sentence after it
        opened and every screen inside read as a generic dashboard. Headings
        carry the world; body, labels and controls stay in Inter for reading. */
-    --font-heading: 'Cinzel';
+    --font-heading: 'Instrument Serif';
 
     /* How much bigger every piece of text runs. Set by the type-size setting;
        consumed by the `postcss-text-scale` plugin, which wraps every
@@ -142,28 +142,28 @@
     color-scheme: dark;
     --vignette-ink: oklch(var(--c-gold-deep));
 
-    --c-leather-950: 17.62% 0.0119 73.11;
-    --c-leather-900: 20.54% 0.015 72.5;
-    --c-leather-850: 23.63% 0.0182 70.5;
-    --c-leather-800: 27.13% 0.0235 72.17;
-    --c-leather-750: 31.31% 0.0284 73.19;
-    --c-leather-700: 36.6% 0.0349 73.37;
-    --c-leather-600: 42.52% 0.0429 73.08;
+    --c-leather-950: 16.4% 0.034 281;
+    --c-leather-900: 19.4% 0.039 283;
+    --c-leather-850: 22.6% 0.044 285;
+    --c-leather-800: 26.2% 0.049 287;
+    --c-leather-750: 30.2% 0.053 289;
+    --c-leather-700: 35.2% 0.056 291;
+    --c-leather-600: 41.8% 0.058 295;
 
-    --c-parchment: 93.4% 0.0355 85.41;
-    --c-parchment-light: 96.31% 0.0228 84.59;
-    --c-parchment-dim: 88.94% 0.0443 85.23;
-    --c-parchment-edge: 78.44% 0.0577 82.84;
-    --c-parchment-deep: 71.17% 0.067 80.43;
+    --c-parchment: 93.6% 0.024 72;
+    --c-parchment-light: 97.2% 0.014 76;
+    --c-parchment-dim: 85.5% 0.028 62;
+    --c-parchment-edge: 77% 0.038 52;
+    --c-parchment-deep: 69% 0.048 42;
 
     --c-ink: 26.16% 0.0242 77.48;
     --c-ink-soft: 42.48% 0.0376 77.55;
-    --c-ink-faint: 68.12% 0.055 83.19;
+    --c-ink-faint: 72% 0.032 300;
 
-    --c-gold: 73.5% 0.1462 84.27;
-    --c-gold-light: 86.47% 0.1109 88.82;
-    --c-gold-bright: 86.28% 0.139 92.43;
-    --c-gold-deep: 58.35% 0.1155 83.37;
+    --c-gold: 77% 0.125 60;
+    --c-gold-light: 88% 0.075 70;
+    --c-gold-bright: 86% 0.1 72;
+    --c-gold-deep: 63% 0.115 46;
 
     --c-village: 75.07% 0.1295 79.85;
     --c-woods: 66.78% 0.116 148;
@@ -222,7 +222,7 @@
        for what the light theme has to do instead. */
     --rank-tint: 100%;
 
-    --c-body: 89.66% 0.0314 86.46;
+    --c-body: 90% 0.022 70;
 
     /* The chrome, as a translucent slab. Overridden in light. */
     --veil-top: 27.13% 0.0235 72.17;
@@ -2145,7 +2145,7 @@
   /* Readability pass: quiet surfaces, clear controls, and selective display type. */
   .premium-landing .hero-type-block h1,
   .home-rank-name {
-    font-family: Cinzel, Georgia, serif;
+    font-family: 'Instrument Serif', Georgia, serif;
   }
   [data-font='legible'] .premium-landing .hero-type-block h1,
   [data-font='legible'] .home-rank-name {
@@ -2209,5 +2209,120 @@
   .rail-item {
     min-height: 3.25rem;
     border-radius: 0.75rem;
+  }
+
+  /* ------------------------------------------------------------- dawn inside
+
+     The inside of the app speaks the landing page's language: Geist for
+     reading and controls, Geist Mono for small labels and figures in
+     ordinary case, Instrument Serif only for page titles, quiet cream pills
+     for the thing to do. The legibility setting (Atkinson) still wins. */
+  :root:not([data-font='legible']) {
+    --font-mono: 'Geist Mono Variable';
+  }
+  :root:not([data-font='legible']) body {
+    font-weight: 450;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  .heading {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+  :root:not([data-font='legible']) h1.heading,
+  :root:not([data-font='legible']) .heading-display {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    -webkit-text-stroke: 0.022em currentColor;
+  }
+  .eyebrow {
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: oklch(var(--c-gold-light));
+  }
+  .label-sm {
+    font-family: var(--font-sans), ui-sans-serif, sans-serif;
+    letter-spacing: 0;
+  }
+  /* The tracked-out small capitals were the loudest "generated" tell. Labels
+     are mono, in ordinary case, and no smaller than 12px. */
+  .font-script.uppercase {
+    font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .num {
+    font-family: var(--font-sans), ui-sans-serif, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'tnum' 1;
+  }
+  .panel,
+  .panel-quiet,
+  .panel-lit {
+    border-radius: 1.25rem;
+    border-color: oklch(var(--c-parchment) / 0.09);
+    background-color: oklch(var(--c-leather-900) / 0.82);
+    box-shadow:
+      0 1px 0 oklch(var(--c-parchment) / 0.05) inset,
+      0 18px 40px -24px oklch(0% 0 0 / 0.6);
+  }
+  a.panel:hover,
+  button.panel:hover,
+  a.panel-lit:hover,
+  button.panel-lit:hover,
+  a.panel-quiet:hover,
+  button.panel-quiet:hover {
+    border-color: oklch(var(--c-parchment) / 0.2);
+  }
+  .panel-lit::before {
+    display: none;
+  }
+  .mat-paper {
+    background-image: none;
+    border-color: oklch(var(--c-paper-edge) / 0.6);
+  }
+  .btn {
+    border-radius: 999px;
+    font-family: var(--font-sans), ui-sans-serif, sans-serif;
+    font-weight: 550;
+    letter-spacing: -0.005em;
+  }
+  .btn-primary {
+    background-image: none;
+    background-color: oklch(var(--c-parchment-light));
+    border-color: transparent;
+    color: oklch(var(--c-leather-950));
+    box-shadow: none;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-image: none;
+    background-color: oklch(var(--c-gold-light));
+  }
+  .btn-primary::after {
+    display: none;
+  }
+  .btn-ghost {
+    background-color: oklch(var(--c-parchment) / 0.04);
+    border-color: oklch(var(--c-parchment) / 0.2);
+    color: oklch(var(--c-parchment));
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: oklch(var(--c-parchment) / 0.09);
+    border-color: oklch(var(--c-parchment) / 0.38);
+  }
+  .btn:focus-visible {
+    border-radius: 999px;
+  }
+  .chip {
+    border-radius: 999px;
   }
 }
