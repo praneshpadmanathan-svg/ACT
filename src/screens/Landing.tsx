@@ -9,13 +9,19 @@
 
    What it keeps is what only this product has: the painting, the four
    regions with their real landmarks, the ranks, and a real question to try.
-   The painting sits beside the words rather than under them: the traveller
-   stands a third of the way across, so a centred headline landed on the
-   figure and needed a scrim and a text-shadow ladder to stay legible. */
+   The opening is now a scene rather than a picture: a dusk landscape you walk
+   through by scrolling, with a short title card before it on a first visit
+   (see components/landing). The words for each of the four sections arrive as
+   the traveller reaches that section's signpost, and the page below rises in
+   as it is reached. With reduced motion all of that is one still frame. */
 
 import { RealmExplorer } from '@/components/RealmExplorer';
 import { RankShowcase } from '@/components/RankShowcase';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { RoadScene } from '@/components/landing/RoadScene';
+import { IntroCurtain, INTRO_HANDOFF_S, shouldPlayIntro } from '@/components/landing/IntroCurtain';
+import { useReveal } from '@/components/landing/useReveal';
+import '@/landing-scene.css';
 
 /* Three narrow imports rather than one from `@/content`. This is the only
    screen the app does not load lazily — it is the front door — so anything it
@@ -30,7 +36,6 @@ import { landmarksCleared } from '@/lib/progress';
 import { sfx } from '@/lib/sfx';
 import { Button, LinkButton } from '@/components/ui';
 import { REGION_ORDER } from '@/content/regionFlavor';
-import { Art } from '@/components/Art';
 import { NearViewport } from '@/components/NearViewport';
 import { CONTACT } from '@/lib/contact';
 import { OPERATOR_LINE } from '@/lib/business';
@@ -82,6 +87,14 @@ export function Landing() {
      greeted as a stranger with a button offering to start them a new world. */
   const returning = (hasStarted || !isGuest) && Boolean(progress.profile);
 
+  /* The title card plays first on a first visit; the landscape waits for it. */
+  const [intro, setIntro] = useState(shouldPlayIntro);
+  const [enterDelay] = useState(() => (intro ? INTRO_HANDOFF_S : 0.05));
+  const endIntro = useCallback(() => setIntro(false), []);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  useReveal(rootRef);
+
   /* Counted from the same content the map counts, so the page cannot claim a
      total the world does not have. */
   const cleared = landmarksCleared(progress);
@@ -111,143 +124,193 @@ export function Landing() {
   };
 
   return (
-    <div className="landing min-h-dvh">
+    <div ref={rootRef} className="landing min-h-dvh">
       {/* Landing renders no Shell, so it supplies its own skip link and
-          <main>, as Auth and Onboarding do. */}
+          <main>, as Auth and Onboarding do. The header sits on the opening
+          scene, so the skip link goes to the opening words instead. */}
       <a
-        href="#main"
+        href="#landing-title"
         onClick={(event) => {
           event.preventDefault();
-          const main = document.getElementById('main');
-          main?.focus({ preventScroll: true });
-          main?.scrollIntoView({ block: 'start' });
+          const title = document.getElementById('landing-title');
+          title?.focus({ preventScroll: true });
+          title?.scrollIntoView({ block: 'center' });
         }}
         className="sr-only rounded-lg border-2 border-gold bg-leather-850 px-4 py-2 text-[13px] text-gold focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[100]"
       >
         Skip to content
       </a>
-      <header className="shell flex h-16 items-center">
-        <span className="wordmark whitespace-nowrap text-[17px]" translate="no">
-          ACT Command
-        </span>
-        <nav className="ml-auto flex items-center gap-1 sm:gap-2" aria-label="Site">
-          <a
-            href={hrefFor({ name: 'faq' })}
-            onClick={() => sfx.select()}
-            className="landing-navlink hidden sm:inline-flex"
-          >
-            What is this?
-          </a>
-          {/* The header says which of three people you are: a logged-in
-              player, a guest who has been here, or a visitor. */}
-          {!isGuest ? (
-            <>
-              <span className="mr-1 hidden max-w-[12rem] truncate text-[13px] text-parchment-dim md:inline">
-                Logged in as <span className="text-parchment">{playerName}</span>
-              </span>
-              <button
-                type="button"
-                className="landing-navlink inline-flex"
-                onClick={() => {
-                  sfx.select();
-                  void signOut();
-                }}
-              >
-                Log out
-              </button>
-              <LinkButton size="sm" href={hrefFor({ name: 'home' })}>
-                Open the app
-              </LinkButton>
-            </>
-          ) : (
-            <>
-              <a
-                className="landing-navlink inline-flex"
-                href={hrefFor({ name: 'auth', mode: 'signin' })}
-                onClick={() => sfx.select()}
-              >
-                Log in
-              </a>
-              {returning ? (
-                <LinkButton
-                  size="sm"
-                  className="whitespace-nowrap"
-                  href={hrefFor({ name: 'home' })}
-                >
-                  Back to your road
-                </LinkButton>
-              ) : (
-                /* Ghost, not gold: the hero's button is this view's one
-                   primary action, and the header repeats it quietly. */
-                <Button
-                  size="sm"
-                  className="whitespace-nowrap"
-                  onClick={begin}
-                  onPointerEnter={warm}
-                  onFocus={warm}
-                >
-                  Start free
-                </Button>
-              )}
-            </>
-          )}
-        </nav>
-      </header>
+
+      {intro && <IntroCurtain onDone={endIntro} />}
 
       <main id="main" tabIndex={-1} className="outline-none">
-        {/* ------------------------------------------------------------- hero */}
-        <section className="landing-hero shell" aria-labelledby="landing-title">
-          <div className="landing-hero-copy">
-            {returning ? (
-              <>
-                <h1 id="landing-title" className="landing-h1">
-                  Your road is where you left it
-                </h1>
-                <p className="landing-lead">
-                  {cleared === 0
-                    ? `You have ${totalLandmarks} landmarks ahead of you and none cleared yet. The first one takes about 12 minutes.`
-                    : `${cleared} of ${totalLandmarks} landmarks cleared so far.`}
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 id="landing-title" className="landing-h1">
-                  ACT practice, one skill at a time
-                </h1>
-                <p className="landing-lead">
-                  English, Math, Reading and Science, laid out as four roads across a painted
-                  country. Each landmark teaches one skill the test asks for, and all {QUESTIONS}{' '}
-                  practice questions explain their answers.
-                </p>
-              </>
-            )}
-
-            <div className="landing-actions">
+        <RoadScene
+          enterDelay={enterDelay}
+          header={
+            <header className="shell flex h-16 items-center">
+              <span className="wordmark whitespace-nowrap text-[17px]" translate="no">
+                ACT Command
+              </span>
+              <nav className="ml-auto flex items-center gap-1 sm:gap-2" aria-label="Site">
+                <a
+                  href={hrefFor({ name: 'faq' })}
+                  onClick={() => sfx.select()}
+                  className="landing-navlink hidden sm:inline-flex"
+                >
+                  What is this?
+                </a>
+                {/* The header says which of three people you are: a logged-in
+                    player, a guest who has been here, or a visitor. */}
+                {!isGuest ? (
+                  <>
+                    <span className="mr-1 hidden max-w-[12rem] truncate text-[13px] text-parchment-dim md:inline">
+                      Logged in as <span className="text-parchment">{playerName}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="landing-navlink inline-flex"
+                      onClick={() => {
+                        sfx.select();
+                        void signOut();
+                      }}
+                    >
+                      Log out
+                    </button>
+                    <LinkButton size="sm" href={hrefFor({ name: 'home' })}>
+                      Open the app
+                    </LinkButton>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      className="landing-navlink inline-flex"
+                      href={hrefFor({ name: 'auth', mode: 'signin' })}
+                      onClick={() => sfx.select()}
+                    >
+                      Log in
+                    </a>
+                    {returning ? (
+                      <LinkButton
+                        size="sm"
+                        className="whitespace-nowrap"
+                        href={hrefFor({ name: 'home' })}
+                      >
+                        Back to your road
+                      </LinkButton>
+                    ) : (
+                      /* Ghost, not gold: the hero's button is this view's one
+                         primary action, and the header repeats it quietly. */
+                      <Button
+                        size="sm"
+                        className="whitespace-nowrap"
+                        onClick={begin}
+                        onPointerEnter={warm}
+                        onFocus={warm}
+                      >
+                        Start free
+                      </Button>
+                    )}
+                  </>
+                )}
+              </nav>
+            </header>
+          }
+          hero={
+            <>
               {returning ? (
                 <>
-                  <LinkButton variant="primary" size="lg" href={hrefFor({ name: 'home' })}>
-                    Back to your road
-                  </LinkButton>
-                  {isGuest ? (
-                    <a
-                      className="btn btn-ghost btn-lg"
-                      href={hrefFor({ name: 'auth', mode: 'signup' })}
-                      onClick={() => sfx.select()}
-                    >
-                      Save it with an account
-                    </a>
-                  ) : (
-                    <a
-                      className="btn btn-ghost btn-lg"
-                      href={hrefFor({ name: 'path' })}
-                      onClick={() => sfx.select()}
-                    >
-                      Open Study
-                    </a>
-                  )}
+                  <h1 id="landing-title" tabIndex={-1} className="landing-h1 outline-none">
+                    Your road is where you left it
+                  </h1>
+                  <p className="landing-lead">
+                    {cleared === 0
+                      ? `You have ${totalLandmarks} landmarks ahead of you and none cleared yet. The first one takes about 12 minutes.`
+                      : `${cleared} of ${totalLandmarks} landmarks cleared so far.`}
+                  </p>
                 </>
               ) : (
                 <>
+                  <h1 id="landing-title" tabIndex={-1} className="landing-h1 outline-none">
+                    ACT practice, one skill at a time
+                  </h1>
+                  <p className="landing-lead">
+                    English, Math, Reading and Science, laid out as four roads across a painted
+                    country. Each landmark teaches one skill the test asks for, and all {QUESTIONS}{' '}
+                    practice questions explain their answers.
+                  </p>
+                </>
+              )}
+
+              <div className="landing-actions">
+                {returning ? (
+                  <>
+                    <LinkButton variant="primary" size="lg" href={hrefFor({ name: 'home' })}>
+                      Back to your road
+                    </LinkButton>
+                    {isGuest ? (
+                      <a
+                        className="btn btn-ghost btn-lg"
+                        href={hrefFor({ name: 'auth', mode: 'signup' })}
+                        onClick={() => sfx.select()}
+                      >
+                        Save it with an account
+                      </a>
+                    ) : (
+                      <a
+                        className="btn btn-ghost btn-lg"
+                        href={hrefFor({ name: 'path' })}
+                        onClick={() => sfx.select()}
+                      >
+                        Open Study
+                      </a>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      onClick={begin}
+                      onPointerEnter={warm}
+                      onFocus={warm}
+                    >
+                      Start practising
+                    </Button>
+                    <Button size="lg" onClick={toSample}>
+                      Try a question
+                    </Button>
+                  </>
+                )}
+              </div>
+
+              <p className="mt-5 text-[14px] text-ink-faint">
+                {returning && isGuest
+                  ? 'You are not logged in, so this progress is saved in this browser only.'
+                  : 'Free, and no account needed.'}
+              </p>
+            </>
+          }
+          finale={
+            <>
+              <p className="scene-beat-kicker">
+                <span
+                  className="scene-beat-dot"
+                  style={{ background: 'oklch(var(--c-region-summit))' }}
+                  aria-hidden="true"
+                />
+                The end of the road
+              </p>
+              <h2 className="scene-beat-title">Test day, ready for it</h2>
+              <p className="scene-beat-line">
+                {totalLandmarks} landmarks across four roads, then timed practice on a real clock.
+                The first landmark takes about 12 minutes.
+              </p>
+              <div className="landing-actions">
+                {returning ? (
+                  <LinkButton variant="primary" size="lg" href={hrefFor({ name: 'home' })}>
+                    Back to your road
+                  </LinkButton>
+                ) : (
                   <Button
                     variant="primary"
                     size="lg"
@@ -257,31 +320,47 @@ export function Landing() {
                   >
                     Start practising
                   </Button>
-                  <Button size="lg" onClick={toSample}>
-                    Try a question
-                  </Button>
-                </>
-              )}
-            </div>
+                )}
+                <Button size="lg" onClick={toSample}>
+                  Try a question
+                </Button>
+              </div>
+            </>
+          }
+        />
 
-            <p className="mt-5 text-[14px] text-ink-faint">
-              {returning && isGuest
-                ? 'You are not logged in, so this progress is saved in this browser only.'
-                : 'Free, and no account needed.'}
-            </p>
-          </div>
-
-          <div className="landing-hero-art">
-            {/* The traveller at the cliff's edge, looking down the road at the
-              village: the whole product in one picture, shown whole. */}
-            <Art
-              name="landing-hero"
-              priority
-              sizes="(max-width: 900px) 100vw, 60vw"
-              className="h-full w-full select-none object-cover"
-            />
-          </div>
-        </section>
+        {/* The road carries on down the page from the scene. */}
+        <svg
+          className="landing-trail"
+          data-reveal
+          viewBox="0 0 1200 72"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <mask id="trail-mask" maskUnits="userSpaceOnUse">
+              <path
+                className="trail-mask"
+                d="M 600 0 C 600 30 300 30 220 72"
+                pathLength={1}
+                fill="none"
+                stroke="#fff"
+                strokeWidth="10"
+              />
+            </mask>
+          </defs>
+          <path
+            d="M 600 0 C 600 30 300 30 220 72"
+            fill="none"
+            stroke="oklch(var(--c-gold) / 0.7)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="0 12"
+            vectorEffect="non-scaling-stroke"
+            mask="url(#trail-mask)"
+          />
+        </svg>
 
         {/* ------------------------------------------------------ orientation
           Straight after the hero, because the headline assumes you know what
@@ -289,21 +368,21 @@ export function Landing() {
         <section className="landing-band">
           <div className="shell">
             <dl className="landing-facts">
-              <div>
+              <div data-reveal style={{ ['--i' as string]: 0 }}>
                 <dt>The ACT</dt>
                 <dd>
                   A US university admissions test, scored from 1 to 36, in four sections: English,
                   Math, Reading and Science.
                 </dd>
               </div>
-              <div>
+              <div data-reveal style={{ ['--i' as string]: 1 }}>
                 <dt>Who it’s for</dt>
                 <dd>
                   Students 13 and over preparing for it. Most are 15 to 17 and between a week and 3
                   months from test day.
                 </dd>
               </div>
-              <div>
+              <div data-reveal style={{ ['--i' as string]: 2 }}>
                 <dt>What it costs</dt>
                 <dd>
                   Nothing. No payment, nothing to install, and no account unless you want your
@@ -311,7 +390,7 @@ export function Landing() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-8 text-[14.5px] text-parchment-dim">
+            <p data-reveal className="mt-8 text-[14.5px] text-parchment-dim">
               Whether it works, why it’s free, and the rest:{' '}
               <a
                 href={hrefFor({ name: 'faq' })}
@@ -331,7 +410,7 @@ export function Landing() {
           aria-labelledby="try-title"
           className="shell scroll-mt-8 py-24"
         >
-          <div className="landing-section-head">
+          <div className="landing-section-head" data-reveal>
             <h2 id="try-title" className="landing-h2">
               Try a question
             </h2>
@@ -351,7 +430,7 @@ export function Landing() {
 
         {/* --------------------------------------------------------- regions */}
         <section className="below-fold shell py-24" aria-labelledby="roads-title">
-          <div className="landing-section-head">
+          <div className="landing-section-head" data-reveal>
             <h2 id="roads-title" className="landing-h2">
               Four roads, one for each section
             </h2>
@@ -360,22 +439,24 @@ export function Landing() {
               quiz; get 5 right and the next landmark opens.
             </p>
           </div>
-          <RealmExplorer onBegin={begin} />
+          <div data-reveal>
+            <RealmExplorer onBegin={begin} />
+          </div>
         </section>
 
-        <div className="below-fold shell pb-24">
+        <div className="below-fold shell pb-24" data-reveal>
           <RankShowcase />
         </div>
 
         {/* ---------------------------------------------------- also inside */}
         <section className="below-fold landing-band" aria-labelledby="also-title">
           <div className="shell">
-            <h2 id="also-title" className="landing-h2">
+            <h2 id="also-title" className="landing-h2" data-reveal>
               Also in the app
             </h2>
             <dl className="landing-also">
-              {ALSO.map((a) => (
-                <div key={a.title}>
+              {ALSO.map((a, i) => (
+                <div key={a.title} data-reveal style={{ ['--i' as string]: i % 2 }}>
                   <dt>{a.title}</dt>
                   <dd>{a.detail}</dd>
                 </div>
@@ -386,7 +467,7 @@ export function Landing() {
 
         {/* ------------------------------------------------------------ ask */}
         <section className="below-fold shell py-24" aria-labelledby="ask-title">
-          <div className="max-w-xl">
+          <div className="max-w-xl" data-reveal>
             <h2 id="ask-title" className="landing-h2">
               Start with one landmark
             </h2>

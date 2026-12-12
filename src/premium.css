@@ -24,8 +24,8 @@ p {
 }
 /* ---------------------------------------------------------------- landing
 
-   See DESIGN.md and the header of screens/Landing.tsx. A split hero (words on
-   the leather, the painting beside them), sections that open with a
+   See DESIGN.md and the header of screens/Landing.tsx. The opening scene has
+   its own file, landing-scene.css; below it, sections that open with a
    left-aligned heading and one sentence, and the road line as the one
    recurring detail. */
 
@@ -44,14 +44,6 @@ p {
   color: oklch(var(--c-parchment));
 }
 
-.landing-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  padding-top: clamp(2.5rem, 7vh, 5rem);
-  padding-bottom: clamp(3rem, 9vh, 6rem);
-}
 .landing-h1 {
   font-family: var(--font-heading), Georgia, serif;
   font-weight: 500;
@@ -73,18 +65,6 @@ p {
   gap: 0.75rem;
   margin-top: 2rem;
 }
-.landing-hero-art {
-  overflow: hidden;
-  aspect-ratio: 1024 / 559;
-  border: 1px solid oklch(var(--c-leather-700));
-  border-radius: 1rem;
-  background: oklch(var(--c-leather-900));
-}
-.landing-hero-art picture {
-  display: block;
-  height: 100%;
-}
-
 .landing-h2 {
   font-family: var(--font-heading), Georgia, serif;
   font-weight: 500;
@@ -143,11 +123,6 @@ p {
   color: oklch(var(--c-parchment-dim));
 }
 
-@media (max-width: 900px) {
-  .landing-hero {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 767px) {
   .landing-facts,
   .landing-also {

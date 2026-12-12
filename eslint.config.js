@@ -101,7 +101,7 @@ export default tseslint.config(
   {
     /* Node on the outside, a browser on the inside: the functions this script
        hands to `page.evaluate` run in the page Chromium is showing. */
-    files: ['scripts/check-contrast.mjs'],
+    files: ['scripts/check-contrast.mjs', 'scripts/shoot-landing.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
