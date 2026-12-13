@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, useRoute } from '@/lib/router';
+import { PAYMENTS_ON } from '@/lib/membership';
 import { useStore } from '@/lib/store';
 import { onUpdateReady } from '@/lib/pwa';
 import { startAnalytics, trackScreen } from '@/lib/analytics';
@@ -490,7 +491,8 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
     case 'feedback':
       return <FeedbackScreen />;
     case 'upgrade':
-      return <UpgradeScreen />;
+      /* While ACT Command is free there is nothing to upgrade to. */
+      return PAYMENTS_ON ? <UpgradeScreen /> : <Home />;
     default:
       return <Home />;
   }

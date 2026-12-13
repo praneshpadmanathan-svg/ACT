@@ -5,7 +5,7 @@
    deadline rather than a decrementing counter, so a backgrounded tab does
    not hand out free minutes. */
 
-import { useMembership } from '@/lib/membership';
+import { PAYMENTS_ON, useMembership } from '@/lib/membership';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getQuestion,
@@ -124,7 +124,7 @@ function TestsBoard() {
         >
           <Vista scene="peaks" className="tt-full-vista" />
           <span className="hm-label">
-            All four sections <span className="plus-tag">Plus</span>
+            All four sections {PAYMENTS_ON && <span className="plus-tag">Plus</span>}
           </span>
           <span className="tt-full-title">Four-section practice</span>
           <span className="tt-full-detail">
@@ -609,7 +609,9 @@ function TestSession({ config }: { config: string }) {
               </p>
             )}
 
-            {!membership.plus && (sectionIds.length > 1 || membership.left < totalQuestions) ? (
+            {PAYMENTS_ON &&
+            !membership.plus &&
+            (sectionIds.length > 1 || membership.left < totalQuestions) ? (
               <div className="tt-gate mt-7" role="note">
                 <p>
                   {sectionIds.length > 1

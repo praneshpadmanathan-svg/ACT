@@ -101,7 +101,6 @@ async function run(label, viewport) {
     'stats',
     'codex',
     'settings',
-    'upgrade',
     'terms',
     'auth/signup',
   ]) {
@@ -110,7 +109,7 @@ async function run(label, viewport) {
     await shot(page, `${label}-${route.replace('/', '-')}`);
   }
 
-  /* Use up the free day and check that practice seals. */
+  /* ACT Command is free: after 25 answers in a day, practice must stay open. */
   await page.evaluate(() => {
     const key = 'act-command:progress:v2:guest';
     const p = JSON.parse(window.localStorage.getItem(key) ?? '{}');
@@ -126,8 +125,10 @@ async function run(label, viewport) {
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(800);
     const sealed = await page.getByText("today's 25 questions").count();
-    console.log(`${label} sealed-check ${route}: seal text x${sealed}`);
-    await shot(page, `${label}-sealed-${route.replace('/', '-')}`);
+    const plus = await page.getByText('See Plus').count();
+    console.log(`${label} free-check ${route}: seal x${sealed}, plus prompt x${plus}`);
+    if (sealed || plus) errors.push(`${label} ${route}: a limit or Plus prompt is showing`);
+    await shot(page, `${label}-after25-${route.replace('/', '-')}`);
   }
   await context.close();
 }

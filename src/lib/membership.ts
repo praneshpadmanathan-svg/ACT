@@ -20,6 +20,12 @@ import { StoreContext } from '@/lib/store';
 import { fetchPlan, rowGrantsPlus, supabase, type PlanRow } from '@/lib/supabase';
 import type { Progress } from '@/types';
 
+/* The switch for the whole paid plan. Off: ACT Command is completely free,
+   with no daily limit, no Plus and no upgrade prompts anywhere, and the
+   Stripe functions are never called. The code for Plus stays so it can be
+   turned back on by setting this to true. Off since 13 December 2026. */
+export const PAYMENTS_ON = false;
+
 export const FREE_DAILY_LIMIT = 25;
 
 export function answeredToday(p: Progress): number {
@@ -34,8 +40,9 @@ export interface Membership {
   sealed: boolean;
 }
 
-export function membershipFor(p: Progress, plus = false): Membership {
+export function membershipFor(p: Progress, plus = false, paymentsOn = PAYMENTS_ON): Membership {
   const used = answeredToday(p);
+  if (!paymentsOn) return { plus: false, limit: Infinity, used, left: Infinity, sealed: false };
   const left = plus ? Infinity : Math.max(0, FREE_DAILY_LIMIT - used);
   return { plus, limit: FREE_DAILY_LIMIT, used, left, sealed: !plus && left === 0 };
 }
@@ -72,7 +79,7 @@ function set(next: PlanRow | null) {
 /** Read the plan from the server again. Called on sign-in, on focus and
  *  after returning from Stripe. */
 export function refreshPlan(): Promise<void> {
-  if (!supabase) return Promise.resolve();
+  if (!PAYMENTS_ON || !supabase) return Promise.resolve();
   inflight ??= fetchPlan()
     .then(set)
     .finally(() => {
@@ -82,7 +89,7 @@ export function refreshPlan(): Promise<void> {
 }
 
 function start() {
-  if (started || !supabase) return;
+  if (started || !PAYMENTS_ON || !supabase) return;
   started = true;
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') set(null);
@@ -110,7 +117,8 @@ export function useMembership(): Membership {
   const plan = usePlanRow();
   const plus = !store?.isGuest && rowGrantsPlus(plan);
   /* Outside the store (a component rendered alone) nothing has been counted. */
-  if (!store) {
+  if (!store || !PAYMENTS_ON) {
+    if (store) return membershipFor(store.progress);
     return { plus, limit: FREE_DAILY_LIMIT, used: 0, left: FREE_DAILY_LIMIT, sealed: false };
   }
   return membershipFor(store.progress, plus);

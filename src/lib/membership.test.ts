@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FREE_DAILY_LIMIT, membershipFor } from './membership';
+import { FREE_DAILY_LIMIT, PAYMENTS_ON, membershipFor } from './membership';
 import { dayKey, emptyProgress } from './progress';
 
 function withToday(n: number) {
@@ -8,26 +8,38 @@ function withToday(n: number) {
   return p;
 }
 
-describe('free daily limit', () => {
+describe('while ACT Command is free', () => {
+  it('is off', () => {
+    expect(PAYMENTS_ON).toBe(false);
+  });
+  it('never limits or seals, however many answers', () => {
+    const m = membershipFor(withToday(500));
+    expect(m.sealed).toBe(false);
+    expect(m.left).toBe(Infinity);
+    expect(m.plus).toBe(false);
+  });
+});
+
+describe('free daily limit, if payments are switched back on', () => {
   it('starts the day open', () => {
-    const m = membershipFor(emptyProgress());
+    const m = membershipFor(emptyProgress(), false, true);
     expect(m.left).toBe(FREE_DAILY_LIMIT);
     expect(m.sealed).toBe(false);
   });
   it('counts down with answers', () => {
-    expect(membershipFor(withToday(24)).left).toBe(1);
-    expect(membershipFor(withToday(24)).sealed).toBe(false);
+    expect(membershipFor(withToday(24), false, true).left).toBe(1);
+    expect(membershipFor(withToday(24), false, true).sealed).toBe(false);
   });
   it('seals at the limit and never goes negative', () => {
-    expect(membershipFor(withToday(25)).sealed).toBe(true);
-    expect(membershipFor(withToday(40)).left).toBe(0);
+    expect(membershipFor(withToday(25), false, true).sealed).toBe(true);
+    expect(membershipFor(withToday(40), false, true).left).toBe(0);
   });
   it('only counts today', () => {
     const p = emptyProgress();
     p.tally.daily['2000-01-01'] = 99;
-    expect(membershipFor(p).sealed).toBe(false);
+    expect(membershipFor(p, false, true).sealed).toBe(false);
   });
   it('never seals Plus', () => {
-    expect(membershipFor(withToday(500), true).sealed).toBe(false);
+    expect(membershipFor(withToday(500), true, true).sealed).toBe(false);
   });
 });

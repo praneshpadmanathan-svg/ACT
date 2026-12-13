@@ -3,7 +3,7 @@
    Set inside the campaign tent from the artwork. Answers three questions
    immediately: where am I, what do I do next, and how far from the target. */
 
-import { useMembership } from '@/lib/membership';
+import { PAYMENTS_ON, useMembership } from '@/lib/membership';
 import { useState, type CSSProperties } from 'react';
 
 import { PATH_BY_ID } from '@/content/zones';
@@ -504,7 +504,7 @@ function DailyCard() {
 /* How much of the free day is left. Hidden for Plus. */
 function AllowanceCard() {
   const m = useMembership();
-  if (m.plus) return null;
+  if (!PAYMENTS_ON || m.plus) return null;
   return (
     <a href={hrefFor({ name: 'upgrade' })} className="hm-card hm-allow">
       <span className="hm-label">Free questions today</span>

@@ -8,7 +8,7 @@
    have answered — and this is the machinery, plus the one thing that looks
    like progress and is not: the traveller you pick. */
 
-import { FREE_DAILY_LIMIT, useMembership, usePlanRow } from '@/lib/membership';
+import { FREE_DAILY_LIMIT, PAYMENTS_ON, useMembership, usePlanRow } from '@/lib/membership';
 import { useState } from 'react';
 import { hrefFor, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
@@ -211,22 +211,24 @@ export function SettingsScreen() {
         </div>
       </div>
 
-      <a href={hrefFor({ name: 'upgrade' })} className="panel set-plan mb-6">
-        <span className="min-w-0">
-          <span className="hm-label">Your plan</span>
-          <span className="set-plan-title">{membership.plus ? 'Plus' : 'Free'}</span>
-          <span className="hm-small">
-            {failing
-              ? "Your last payment didn't go through. Update your card to keep Plus."
-              : membership.plus
-                ? 'No daily limit, and full four-section tests. Manage or cancel from here.'
-                : `${FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.`}
+      {PAYMENTS_ON && (
+        <a href={hrefFor({ name: 'upgrade' })} className="panel set-plan mb-6">
+          <span className="min-w-0">
+            <span className="hm-label">Your plan</span>
+            <span className="set-plan-title">{membership.plus ? 'Plus' : 'Free'}</span>
+            <span className="hm-small">
+              {failing
+                ? "Your last payment didn't go through. Update your card to keep Plus."
+                : membership.plus
+                  ? 'No daily limit, and full four-section tests. Manage or cancel from here.'
+                  : `${FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.`}
+            </span>
           </span>
-        </span>
-        <span className="btn btn-primary">
-          {failing ? 'Update card' : membership.plus ? 'Manage' : 'See Plus'}
-        </span>
-      </a>
+          <span className="btn btn-primary">
+            {failing ? 'Update card' : membership.plus ? 'Manage' : 'See Plus'}
+          </span>
+        </a>
+      )}
 
       {/* The explainer was reachable from the landing page and nowhere else,
           which means the moment you actually have the question — mid-way
