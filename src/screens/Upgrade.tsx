@@ -33,14 +33,14 @@ export function UpgradeScreen() {
 
       <div className="up-grid">
         <div className="hm-card up-plan">
-          <span className="hm-label">Free</span>
+          <span className="hm-label">{m.plus ? 'Included' : 'Your plan'}</span>
           <span className="up-plan-title">Free</span>
           <span className="hm-small">
             {FREE_DAILY_LIMIT} questions a day, everything else open.
           </span>
         </div>
         <div className="hm-card up-plan up-plan-plus">
-          <span className="hm-label">Plus</span>
+          <span className="hm-label">Upgrade</span>
           <span className="up-plan-title">Plus</span>
           <span className="hm-small">No daily limit, and full four-section tests.</span>
           <Button variant="primary" size="lg" className="mt-5" onClick={() => setAsked(true)}>
