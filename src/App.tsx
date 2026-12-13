@@ -63,6 +63,7 @@ const load = {
   stats: () => import('@/screens/Stats'),
   settings: () => import('@/screens/Settings'),
   feedback: () => import('@/screens/SendFeedback'),
+  upgrade: () => import('@/screens/Upgrade'),
 };
 
 const Auth = lazy(() => reloadOnChunkError(load.auth()).then((m) => ({ default: m.Auth })));
@@ -129,6 +130,9 @@ const StatsScreen = lazy(() =>
 );
 const SettingsScreen = lazy(() =>
   reloadOnChunkError(load.settings()).then((m) => ({ default: m.SettingsScreen })),
+);
+const UpgradeScreen = lazy(() =>
+  reloadOnChunkError(load.upgrade()).then((m) => ({ default: m.UpgradeScreen })),
 );
 const FeedbackScreen = lazy(() =>
   reloadOnChunkError(load.feedback()).then((m) => ({ default: m.FeedbackScreen })),
@@ -485,6 +489,8 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
       return <SettingsScreen />;
     case 'feedback':
       return <FeedbackScreen />;
+    case 'upgrade':
+      return <UpgradeScreen />;
     default:
       return <Home />;
   }

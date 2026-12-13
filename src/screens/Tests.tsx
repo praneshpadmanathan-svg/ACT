@@ -5,6 +5,7 @@
    deadline rather than a decrementing counter, so a backgrounded tab does
    not hand out free minutes. */
 
+import { useMembership } from '@/lib/membership';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getQuestion,
@@ -122,7 +123,9 @@ function TestsBoard() {
           }}
         >
           <Vista scene="peaks" className="tt-full-vista" />
-          <span className="hm-label">All four sections</span>
+          <span className="hm-label">
+            All four sections <span className="plus-tag">Plus</span>
+          </span>
           <span className="tt-full-title">Four-section practice</span>
           <span className="tt-full-detail">
             English, Math, Reading and Science back to back, with a break between each.
@@ -329,6 +332,7 @@ function TestSession({ config }: { config: string }) {
   const navigate = useNavigate();
   const { finishTest } = useStore();
   const { prefs } = usePrefs();
+  const membership = useMembership();
 
   const sectionIds = useMemo<SectionId[]>(
     () =>
@@ -605,28 +609,48 @@ function TestSession({ config }: { config: string }) {
               </p>
             )}
 
-            <Button
-              variant="danger"
-              size="lg"
-              className="mt-7 w-full"
-              onClick={() => {
-                completedRef.current = new Set();
-                commit(
-                  createSession({
-                    config,
-                    sections: sectionIds,
-                    questionIds: drawnIds,
-                    allowance,
-                    now: Date.now(),
-                  }),
-                );
-                setNotice(null);
-                sfx.warn();
-                setPhase('active');
-              }}
-            >
-              Start — the clock runs
-            </Button>
+            {!membership.plus && (sectionIds.length > 1 || membership.left < totalQuestions) ? (
+              <div className="tt-gate mt-7" role="note">
+                <p>
+                  {sectionIds.length > 1
+                    ? 'Full four-section tests are part of Plus. On the free plan you can sit one section at a time.'
+                    : membership.left === 0
+                      ? `You've used today's ${membership.limit} free questions. This section opens again tomorrow.`
+                      : `This section has ${totalQuestions} questions and you have ${membership.left} free ones left today, so it opens again tomorrow.`}
+                </p>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="mt-4 w-full"
+                  onClick={() => navigate({ name: 'upgrade' })}
+                >
+                  See Plus
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="danger"
+                size="lg"
+                className="mt-7 w-full"
+                onClick={() => {
+                  completedRef.current = new Set();
+                  commit(
+                    createSession({
+                      config,
+                      sections: sectionIds,
+                      questionIds: drawnIds,
+                      allowance,
+                      now: Date.now(),
+                    }),
+                  );
+                  setNotice(null);
+                  sfx.warn();
+                  setPhase('active');
+                }}
+              >
+                Start — the clock runs
+              </Button>
+            )}
             <Button
               variant="ghost"
               className="mt-3 w-full"

@@ -164,7 +164,9 @@ interface StoreValue {
   deleteAccount: () => Promise<{ ok: boolean; error?: string }>;
 }
 
-const StoreContext = createContext<StoreValue | null>(null);
+/** Exported for hooks that should also work outside the provider, such as
+    the membership check inside a component rendered alone in a test. */
+export const StoreContext = createContext<StoreValue | null>(null);
 
 export function useStore(): StoreValue {
   const ctx = useContext(StoreContext);

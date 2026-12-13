@@ -1,0 +1,92 @@
+/* Plus: what it adds, and the button that will take payment once a provider
+   is connected. Until then the button says so plainly rather than pretending
+   to charge anyone. */
+
+import { useState } from 'react';
+import { Page } from '@/components/Shell';
+import { Button, SectionHeading } from '@/components/ui';
+import { Glyph } from '@/components/Icon';
+import { FREE_DAILY_LIMIT, useMembership } from '@/lib/membership';
+import { hrefFor } from '@/lib/router';
+
+const ROWS: { label: string; free: string; plus: string }[] = [
+  { label: 'Questions a day', free: String(FREE_DAILY_LIMIT), plus: 'No limit' },
+  { label: 'Landmarks, guardians and the Library', free: 'Yes', plus: 'Yes' },
+  { label: 'Review queue and daily challenge', free: 'Yes', plus: 'Yes' },
+  { label: 'Single-section timed tests', free: 'Within the daily limit', plus: 'Yes' },
+  { label: 'Full four-section timed tests', free: 'No', plus: 'Yes' },
+  { label: 'Score reports after every test', free: 'Yes', plus: 'Yes' },
+];
+
+export function UpgradeScreen() {
+  const m = useMembership();
+  const [asked, setAsked] = useState(false);
+
+  return (
+    <Page className="up">
+      <SectionHeading
+        eyebrow={m.plus ? 'You have Plus' : `${m.used} of ${m.limit} free questions used today`}
+        title="ACT Command Plus"
+        detail="Keep climbing as far as you want each day, and sit full practice tests under real timing."
+        scene="summit"
+      />
+
+      <div className="up-grid">
+        <div className="hm-card up-plan">
+          <span className="hm-label">Free</span>
+          <span className="up-plan-title">Free</span>
+          <span className="hm-small">
+            {FREE_DAILY_LIMIT} questions a day, everything else open.
+          </span>
+        </div>
+        <div className="hm-card up-plan up-plan-plus">
+          <span className="hm-label">Plus</span>
+          <span className="up-plan-title">Plus</span>
+          <span className="hm-small">No daily limit, and full four-section tests.</span>
+          <Button variant="primary" size="lg" className="mt-5" onClick={() => setAsked(true)}>
+            Upgrade to Plus
+            <Glyph name="chevronRight" size={15} strokeWidth={2} />
+          </Button>
+          {asked && (
+            <p className="up-note" role="status">
+              Payments aren't switched on yet, so nothing was charged. Plus will open here as soon
+              as they are.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="hm-section-head pg-gap">
+        <h2>What each plan includes</h2>
+      </div>
+      <div className="up-table" role="table" aria-label="Free and Plus compared">
+        <div className="up-row up-row-head" role="row">
+          <span role="columnheader">Feature</span>
+          <span role="columnheader">Free</span>
+          <span role="columnheader">Plus</span>
+        </div>
+        {ROWS.map((r) => (
+          <div key={r.label} className="up-row" role="row">
+            <span role="cell">{r.label}</span>
+            <span role="cell">{r.free}</span>
+            <span role="cell" className="up-yes">
+              {r.plus}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <p className="hm-small mt-6">
+        Plans are subject to the{' '}
+        <a className="hm-link" href={hrefFor({ name: 'terms' })}>
+          Terms
+        </a>{' '}
+        and the{' '}
+        <a className="hm-link" href={hrefFor({ name: 'privacy' })}>
+          Privacy notice
+        </a>
+        .
+      </p>
+    </Page>
+  );
+}

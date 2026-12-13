@@ -3,6 +3,7 @@
    Set inside the campaign tent from the artwork. Answers three questions
    immediately: where am I, what do I do next, and how far from the target. */
 
+import { useMembership } from '@/lib/membership';
 import { useState, type CSSProperties } from 'react';
 
 import { PATH_BY_ID } from '@/content/zones';
@@ -162,6 +163,7 @@ export function Home() {
               </span>
             </a>
             <DailyCard />
+            <AllowanceCard />
           </div>
         </div>
 
@@ -496,5 +498,26 @@ function DailyCard() {
       </span>
       {!done && <Glyph name="chevronRight" size={15} className="flex-none" />}
     </button>
+  );
+}
+
+/* How much of the free day is left. Hidden for Plus. */
+function AllowanceCard() {
+  const m = useMembership();
+  if (m.plus) return null;
+  return (
+    <a href={hrefFor({ name: 'upgrade' })} className="hm-card hm-allow">
+      <span className="hm-label">Free questions today</span>
+      <span className="hm-allow-row">
+        <span className="hm-allow-num">{m.left}</span>
+        <span className="hm-small">of {m.limit} left</span>
+      </span>
+      <span className="hm-bar" aria-hidden="true">
+        <i style={{ transform: `scaleX(${m.left / m.limit})` }} />
+      </span>
+      <span className="hm-small">
+        {m.sealed ? 'Practice opens again at midnight. See Plus' : 'Plus has no daily limit'}
+      </span>
+    </a>
   );
 }

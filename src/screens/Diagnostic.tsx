@@ -119,6 +119,7 @@ export function DiagnosticScreen() {
         subtitle={`${total} questions, all four sections`}
         accent="oklch(var(--c-gold))"
         deferFeedback
+        unmetered
         onQuit={() => setStarted(false)}
         onAnswer={(record) =>
           /* Recorded as ordinary attempts. These are real answers to real

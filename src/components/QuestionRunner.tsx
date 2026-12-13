@@ -6,6 +6,8 @@
    where a question came from. The reading surface is the study register —
    warm paper, real type — while the surrounding HUD stays arcade. */
 
+import { DailySeal } from '@/components/DailySeal';
+import { useMembership } from '@/lib/membership';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Difficulty, Passage, SectionId } from '@/types';
 import { juice } from '@/lib/juice';
@@ -65,6 +67,9 @@ interface Props {
   accent?: string;
   /** Hide explanations until the very end, the way a real test does. */
   deferFeedback?: boolean;
+  /** Skip the free daily limit. Only the placement test, which a new
+      account takes once and should never be cut off halfway through. */
+  unmetered?: boolean;
 }
 
 /* ------------------------------------------------------- reward escalation
@@ -151,8 +156,10 @@ export function QuestionRunner({
   subtitle,
   accent = 'oklch(var(--c-gold))',
   deferFeedback = false,
+  unmetered = false,
 }: Props) {
   const reducedMotion = useReducedMotion();
+  const membership = useMembership();
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -164,6 +171,7 @@ export function QuestionRunner({
   const [litCorrect, setLitCorrect] = useState(false);
 
   const litTimer = useRef<number | null>(null);
+  const sealed = !unmetered && membership.sealed;
   const choiceEls = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const question = questions[index];
@@ -260,7 +268,7 @@ export function QuestionRunner({
          one of them also answered the question underneath it. */
       if (e.defaultPrevented || target?.closest('[role="application"],[role="dialog"]')) return;
 
-      if (!revealed && question) {
+      if (!revealed && question && !(sealed && chosen === null)) {
         const letterIndex = 'abcd'.indexOf(e.key.toLowerCase());
         const numberIndex = '1234'.indexOf(e.key);
         const idx = letterIndex >= 0 ? letterIndex : numberIndex;
@@ -285,12 +293,23 @@ export function QuestionRunner({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [revealed, question, commit, advance, records, deferFeedback]);
+  }, [revealed, question, commit, advance, records, deferFeedback, chosen, sealed]);
 
   const correctSoFar = useMemo(() => records.filter((r) => r.correct).length, [records]);
   const tier = streakTier(streak);
 
   if (!question) return null;
+
+  /* The day's free questions are used. A question already answered keeps its
+     verdict and explanation on screen; the next one is where the road seals. */
+  if (sealed && !revealed && chosen === null) {
+    return (
+      <DailySeal
+        onDone={() => (records.length > 0 ? onFinish(records) : onQuit?.())}
+        doneLabel={records.length > 0 ? 'See how this run went' : 'Back'}
+      />
+    );
+  }
 
   const explanationForChosen = chosen ? question.why[chosen] : undefined;
   const explanationForCorrect = question.why[question.correctKey];

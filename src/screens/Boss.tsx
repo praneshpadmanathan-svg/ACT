@@ -8,6 +8,8 @@
    re-locked. A boss that could set you back would just teach people to avoid
    it, which is the opposite of what it is for. */
 
+import { DailySeal } from '@/components/DailySeal';
+import { useMembership } from '@/lib/membership';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PATH_BY_ID, questionsFor, SECTION_BY_ID, useContent } from '@/content';
 import { useNavigate } from '@/lib/router';
@@ -38,6 +40,7 @@ export function BossScreen({ section }: { section: string }) {
 function BossDuel({ section }: { section: string }) {
   const navigate = useNavigate();
   const { progress, answerQuestion, defeatBoss } = useStore();
+  const membership = useMembership();
 
   const sectionId = section as SectionId;
   const boss = bossFor(sectionId);
@@ -266,7 +269,7 @@ function BossDuel({ section }: { section: string }) {
   /* ------------------------------------------------------------- fight */
 
   const strike = (key: string) => {
-    if (revealed || answeredRef.current || !question) return;
+    if (revealed || answeredRef.current || !question || membership.sealed) return;
     answeredRef.current = true;
 
     const correct = key === question.correctKey;
@@ -325,6 +328,18 @@ function BossDuel({ section }: { section: string }) {
     setStartedAt(Date.now());
     setIndex((i) => (i + 1) % questions.length);
   };
+
+  /* Out of free questions: the guardian waits, and keeps its wounds. */
+  if (membership.sealed && !revealed) {
+    return (
+      <Page>
+        <DailySeal
+          onDone={() => navigate({ name: 'path', section })}
+          doneLabel="Back to the road"
+        />
+      </Page>
+    );
+  }
 
   return (
     <Page wide className="pb-10">

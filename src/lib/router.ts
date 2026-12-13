@@ -40,7 +40,8 @@ export type Route =
   | { name: 'stats' }
   | { name: 'profile' }
   | { name: 'settings' }
-  | { name: 'feedback' };
+  | { name: 'feedback' }
+  | { name: 'upgrade' };
 
 const listeners = new Set<() => void>();
 
@@ -127,6 +128,8 @@ export function parseRoute(hash: string = currentHash()): Route {
       return { name: 'settings' };
     case 'feedback':
       return { name: 'feedback' };
+    case 'upgrade':
+      return { name: 'upgrade' };
     default:
       return { name: 'home' };
   }
