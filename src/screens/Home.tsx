@@ -77,7 +77,7 @@ export function Home() {
           <div className="min-w-0">
             <p className="hm-kicker">{today}</p>
             <h1 className="hm-title">
-              {greeting}, <em>{isGuest ? 'traveller' : playerName}</em>.
+              {greeting}, <em>{isGuest ? 'traveler' : playerName}</em>.
             </h1>
           </div>
           <dl className="hm-facts">

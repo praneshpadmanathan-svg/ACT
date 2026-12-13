@@ -168,7 +168,7 @@ const LAYOUTS: Record<VistaScene, Layout> = {
     sunR: 50,
     ridges: [
       { base: 250, amp: 70, rough: 0.55 },
-      { base: 300, amp: 36, rough: 0.5, peaks: [{ x: 300, h: 60, w: 150 }] },
+      { base: 300, amp: 36, rough: 0.5, peaks: [{ x: 930, h: 60, w: 150 }] },
       { base: 348, amp: 20, rough: 0.5 },
     ],
     building: 'tower',
@@ -249,7 +249,9 @@ export function Vista({
 
   const drawn = useMemo(() => {
     const r = rng(L.seed * 7 + 3);
-    const ridges = L.ridges.map((g, i) => ridge(L.seed + i * 13, g.base, g.amp, g.rough, g.peaks));
+    const ridges = L.ridges.map((g, i) =>
+      ridge(L.seed + i * 13, g.base, g.amp, Math.min(g.rough, 0.42), g.peaks),
+    );
     const stars = Array.from({ length: L.stars ?? 0 }, () => ({
       x: r() * W,
       y: r() * (L.sunY - 60),
@@ -262,10 +264,13 @@ export function Vista({
       w: 160 + r() * 340,
     }));
     const front = ridges[ridges.length - 1] ?? [];
-    const pines = Array.from({ length: L.pines ?? 0 }, () => {
-      const x = r() * W;
-      const yi = Math.min(N, Math.round((x / W) * N));
-      return { x, y: (front[yi] ?? H) + 14 + r() * 30, h: 26 + r() * 34 };
+    /* Pines grow in a few stands, not a picket fence along the ridge. */
+    const stands = [r() * W * 0.4, W * 0.35 + r() * W * 0.3, W * 0.65 + r() * W * 0.35];
+    const pines = Array.from({ length: L.pines ?? 0 }, (_, i) => {
+      const c = stands[i % stands.length] ?? W / 2;
+      const x = c + (r() + r() + r() - 1.5) * 110;
+      const yi = Math.max(0, Math.min(N, Math.round((x / W) * N)));
+      return { x, y: (front[yi] ?? H) + 8 + r() * 46, h: 16 + r() * 30 };
     }).sort((a, b) => a.y - b.y);
     const birds = Array.from({ length: 3 }, () => ({
       x: 200 + r() * 800,
@@ -412,7 +417,10 @@ export function Vista({
         ))}
 
       {L.building === 'library' && (
-        <g fill="oklch(18% 0.05 288)" transform={`translate(840 ${buildingAt(840) + 4})`}>
+        <g
+          fill="oklch(18% 0.05 288)"
+          transform={`translate(860 ${buildingAt(860) + 4}) scale(0.72)`}
+        >
           <rect x="-70" y="-58" width="140" height="58" />
           <path d="M-82,-58 L0,-100 L82,-58 Z" />
           <rect x="-12" y="-130" width="24" height="40" />
@@ -432,7 +440,10 @@ export function Vista({
         </g>
       )}
       {L.building === 'tower' && (
-        <g fill="oklch(18% 0.05 288)" transform={`translate(300 ${buildingAt(300) + 6})`}>
+        <g
+          fill="oklch(18% 0.05 288)"
+          transform={`translate(930 ${buildingAt(930) + 6}) scale(0.8)`}
+        >
           <rect x="-22" y="-150" width="44" height="150" />
           <path d="M-32,-150 L0,-196 L32,-150 Z" />
           <circle cx="0" cy="-118" r="15" fill="oklch(88% 0.13 85)" />

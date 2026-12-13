@@ -2042,3 +2042,18 @@ button.hm-card:hover {
 .empty-vignette {
   position: relative;
 }
+
+/* The four-section card stands in front of the range it climbs. */
+.tt-full {
+  isolation: isolate;
+}
+.tt-full-vista {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  width: 100%;
+  height: 62%;
+  opacity: 0.55;
+  mask-image: linear-gradient(180deg, transparent, #000 45%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%);
+}

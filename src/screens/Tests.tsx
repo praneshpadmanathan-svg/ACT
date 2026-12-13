@@ -18,6 +18,7 @@ import { hrefFor, useConfirmExit, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { usePrefs } from '@/lib/prefs';
 import { Glyph } from '@/components/Icon';
+import { Vista } from '@/components/Vista';
 import { TEST_PLAN, withAllowance } from '@/lib/testPlan';
 import {
   addTime,
@@ -120,6 +121,7 @@ function TestsBoard() {
             navigate({ name: 'test', config: 'full' });
           }}
         >
+          <Vista scene="peaks" className="tt-full-vista" />
           <span className="hm-label">All four sections</span>
           <span className="tt-full-title">Four-section practice</span>
           <span className="tt-full-detail">
