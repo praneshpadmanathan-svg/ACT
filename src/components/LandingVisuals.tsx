@@ -87,7 +87,7 @@ export function ActGlance() {
       <div className="lv-facts">
         {(
           [
-            ['spark', 'Free', 'Nothing to pay'],
+            ['spark', 'Free to start', '25 questions a day'],
             ['flag', 'No account needed', 'Start as a guest'],
             ['compass', 'Ages 13 and up', 'Built for test takers'],
           ] as const

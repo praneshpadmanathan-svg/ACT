@@ -559,7 +559,7 @@ export function Landing() {
             <ActGlance />
           </Scrub>
           <p className="mt-10 font-read text-[15px] text-parchment-dim">
-            Does it actually work, and why is it free?{' '}
+            Does it actually work, and what's free?{' '}
             <a
               href={hrefFor({ name: 'faq' })}
               onClick={() => sfx.select()}

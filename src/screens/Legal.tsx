@@ -10,6 +10,7 @@
    build delivers is worse than no policy, because it is a false statement
    rather than a missing one. */
 
+import { FREE_DAILY_LIMIT } from '@/lib/membership';
 import type { ReactNode } from 'react';
 
 import { hrefFor, useNavigate } from '@/lib/router';
@@ -23,7 +24,13 @@ import { Glyph } from '@/components/Icon';
 import { Art } from '@/components/Art';
 import { LIBRARY_STATS } from '@/content/stats';
 
-const UPDATED = '1 October 2026';
+const UPDATED = '13 December 2026';
+
+/* DRAFT. These pages were rewritten for the free plan and Plus and have not
+   been reviewed by a lawyer. Every page shows a draft notice while this is
+   true. Before launch: have them reviewed, fill in the bracketed choices in
+   the Terms, then set this to false. */
+const LEGAL_DRAFT = true;
 
 type LegalPage = 'privacy' | 'terms' | 'cookies';
 
@@ -63,6 +70,12 @@ export function LegalScreen({ page }: { page: LegalPage }) {
         </button>
 
         <div className="sheet p-6 sm:p-10">
+          {LEGAL_DRAFT && (
+            <p className="legal-draft" role="note">
+              <b>Draft for review.</b> This page has not been checked by a lawyer yet and may change
+              before ACT Command launches.
+            </p>
+          )}
           {page === 'privacy' ? <Privacy /> : page === 'terms' ? <Terms /> : <Cookies />}
 
           <div className="mt-10 flex flex-wrap gap-3 border-t border-paper-edge pt-6">
@@ -103,9 +116,9 @@ function Privacy() {
 
       <H>Playing without an account</H>
       <P>
-        You can use every part of ACT Command without telling us anything. All{' '}
+        You can use ACT Command without telling us anything. All{' '}
         {LIBRARY_STATS.totalQuestions.toLocaleString()} questions, every lesson, every landmark, the
-        duels and timed practice work with no account at all.
+        duels and timed practice work with no account at all, within the free plan's daily limit.
       </P>
       <P>
         In that mode your progress is stored by your own browser, on your own device, using
@@ -178,6 +191,15 @@ function Privacy() {
             </LI>
           </UL>
           <P>Neither is given your information for their own purposes.</P>
+
+          <H>If you buy Plus</H>
+          <P>
+            Plus is not on sale yet. When it is, payment will be handled by a payment company [name
+            to be confirmed, for example Stripe]. You type your card details into their page, not
+            ours, so we never see or store your card number. They tell us that you paid, and we keep
+            your plan, when it renews, and the reference number they give your purchase, so your
+            account knows it has Plus. Their own privacy policy covers what they keep.
+          </P>
 
           <H>Getting your data out, or getting rid of it</H>
           <P>Both live in Settings, and neither requires emailing anyone or waiting:</P>
@@ -314,8 +336,9 @@ function Terms() {
       <Updated />
 
       <Lead>
-        ACT Command is a free study aid. Use it to prepare, do not try to break it, and please
-        understand that the scores it shows you are practice estimates rather than predictions.
+        ACT Command is a study aid with a free plan and a paid one. Use it to prepare, do not try to
+        break it, and please understand that the scores it shows you are practice estimates rather
+        than predictions.
       </Lead>
 
       <H>Who runs this</H>
@@ -372,20 +395,42 @@ function Terms() {
         </>
       )}
 
-      <H>Price, payments and refunds</H>
+      <H>Plans, payments and refunds</H>
       <P>
-        ACT Command is <B>free</B>. There is no paid tier, no subscription, no in-app purchase and
-        no hidden fee, and we never ask for card details. Because we take no payments, there is
-        nothing to refund. If that ever changes, the price will be shown in full before you pay, and
-        these terms will set out a refund policy before anything is sold.
+        <B>The free plan</B> gives you {FREE_DAILY_LIMIT} questions a day. The count starts again at
+        midnight on your device. Lessons, your progress and everything you have already answered
+        stay open after you reach it.
       </P>
+      <P>
+        <B>Plus</B> removes the daily limit and adds full four-section timed tests. Plus is not on
+        sale yet. When it is:
+      </P>
+      <UL>
+        <LI>The price, and how often you are charged, will be shown in full before you pay.</LI>
+        <LI>
+          Payment is taken by a payment company [name to be confirmed]. We never see your card
+          number.
+        </LI>
+        <LI>
+          Plus renews [monthly or yearly, to be decided] until you cancel. You can cancel at any
+          time in Settings, and you keep Plus until the end of the period you paid for.
+        </LI>
+        <LI>
+          Refunds: [refund policy to be decided before anything is sold]. Nothing here takes away a
+          refund right the law where you live gives you.
+        </LI>
+        <LI>
+          If you are under 18, a parent or guardian must agree to the purchase and should be the one
+          who pays.
+        </LI>
+      </UL>
 
       <H>No warranty</H>
       <P>
-        This is provided as it is, for free, with no guarantee that it will always be available or
-        always be correct. We try hard to make the explanations right, but if you find a question
-        with a bad answer, tell us at <A href={`mailto:${CONTACT.support}`}>{CONTACT.support}</A>{' '}
-        and it will be fixed.
+        This is provided as it is, with no guarantee that it will always be available or always be
+        correct. We try hard to make the explanations right, but if you find a question with a bad
+        answer, tell us at <A href={`mailto:${CONTACT.support}`}>{CONTACT.support}</A> and it will
+        be fixed.
       </P>
       <P>
         To the extent the law allows, we are not liable for losses arising from using the site —

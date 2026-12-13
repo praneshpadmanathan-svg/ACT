@@ -30,6 +30,10 @@ import { readJSON, writeJSON } from './storage';
 export const PREFS_KEY = 'act-command:prefs:v1';
 
 export type ThemeChoice = 'dark' | 'light' | 'system';
+/** The colours of the dark sky. See the palettes at the top of the sunrise
+ *  block in app-dawn.css. */
+export type Palette = 'sunrise' | 'dusk' | 'ember' | 'ocean' | 'forest';
+export const PALETTES: readonly Palette[] = ['sunrise', 'dusk', 'ember', 'ocean', 'forest'];
 /** Multiplier applied to every font size. See scripts/postcss-text-scale.mjs. */
 export type TextScale = 0.9 | 1 | 1.15 | 1.3;
 /** Multiplier applied to every timed-section clock. */
@@ -37,6 +41,7 @@ export type TimeAllowance = 1 | 1.5 | 2;
 
 export interface Prefs {
   theme: ThemeChoice;
+  palette: Palette;
   textScale: TextScale;
   /** Swap Newsreader/Inter for Atkinson Hyperlegible everywhere. */
   legibleFont: boolean;
@@ -50,6 +55,7 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = {
   theme: 'dark',
+  palette: 'sunrise',
   textScale: 1,
   legibleFont: false,
   readAloud: false,
@@ -72,6 +78,7 @@ export function normalisePrefs(raw: unknown): Prefs {
 
   return {
     theme: oneOf(p.theme, ['dark', 'light', 'system'] as const, DEFAULT_PREFS.theme),
+    palette: oneOf(p.palette, PALETTES, DEFAULT_PREFS.palette),
     textScale: oneOf(p.textScale, TEXT_SCALES, DEFAULT_PREFS.textScale),
     legibleFont: p.legibleFont === true,
     readAloud: p.readAloud === true,
@@ -113,6 +120,7 @@ export function applyPrefs(prefs: Prefs): void {
   const root = document.documentElement;
 
   root.dataset.theme = resolveTheme(prefs.theme);
+  root.dataset.palette = prefs.palette;
   root.style.setProperty('--text-scale', String(prefs.textScale));
   root.dataset.font = prefs.legibleFont ? 'legible' : 'default';
   root.dataset.data = prefs.reducedData ? 'reduced' : 'full';

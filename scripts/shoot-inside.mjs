@@ -100,10 +100,34 @@ async function run(label, viewport) {
     'tests',
     'stats',
     'codex',
+    'settings',
+    'upgrade',
+    'terms',
+    'auth/signup',
   ]) {
     await page.goto(`${base}/#/${route}`);
     await page.waitForLoadState('networkidle');
     await shot(page, `${label}-${route.replace('/', '-')}`);
+  }
+
+  /* Use up the free day and check that practice seals. */
+  await page.evaluate(() => {
+    const key = 'act-command:progress:v2:guest';
+    const p = JSON.parse(window.localStorage.getItem(key) ?? '{}');
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    p.tally = p.tally ?? { daily: {} };
+    p.tally.daily = { ...(p.tally.daily ?? {}), [day]: 25 };
+    window.localStorage.setItem(key, JSON.stringify(p));
+  });
+  for (const route of ['home', 'drill/english', 'test/english', 'test/full']) {
+    await page.goto(`${base}/#/${route}`);
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(800);
+    const sealed = await page.getByText("today's 25 questions").count();
+    console.log(`${label} sealed-check ${route}: seal text x${sealed}`);
+    await shot(page, `${label}-sealed-${route.replace('/', '-')}`);
   }
   await context.close();
 }

@@ -20,6 +20,7 @@
  *      drift away from the app the way hardcoded marketing copy does.
  */
 
+import { FREE_DAILY_LIMIT } from '@/lib/membership';
 import type { ReactNode } from 'react';
 
 import { LIBRARY_STATS } from '@/content/stats';
@@ -170,39 +171,33 @@ const ENTRIES: Entry[] = [
   },
   {
     id: 'free',
-    q: 'Why is it free? What is the catch?',
+    q: 'Is it free? What does Plus add?',
     a: (
       <>
         <P>
-          There is no catch, and the honest reason is unglamorous: it is small, and small is cheap.
-          It is a static website with a database attached. Hosting sits inside free tiers, the
-          running cost is a few dollars a month, and the questions and lessons were written rather
-          than licensed.
+          The free plan gives you {FREE_DAILY_LIMIT} questions a day, and everything else is open:
+          every landmark, guardian and Library page, the review queue, the daily challenge and
+          single-section timed tests. Most students practicing a little every day never need more.
         </P>
-        <P>Which means, specifically:</P>
+        <P>
+          Plus removes the daily limit and adds full four-section timed tests. See{' '}
+          <A href={hrefFor({ name: 'upgrade' })}>what Plus includes</A>.
+        </P>
+        <P>Either way:</P>
         <UL>
           <LI>
-            <B>No ads.</B> None, anywhere, and no ad network is loaded — so nothing is watching you
+            <B>No ads.</B> None, anywhere, and no ad network is loaded, so nothing is watching you
             on behalf of one.
           </LI>
           <LI>
             <B>Nothing is sold.</B> Not your email, not your scores, not aggregate anything. See the{' '}
-            <A href={hrefFor({ name: 'privacy' })}>privacy policy</A>, which describes what the code
-            does rather than what a lawyer thought sounded safe.
-          </LI>
-          <LI>
-            <B>No free tier with a paywall behind it.</B> There is no paid version. Every question,
-            lesson and timed practice set is in front of you now.
+            <A href={hrefFor({ name: 'privacy' })}>privacy policy</A>.
           </LI>
           <LI>
             <B>You can leave with everything.</B> Export-my-data and delete-my-account are both real
             buttons in Settings, and delete means the row is gone.
           </LI>
         </UL>
-        <P>
-          If that ever has to change, it will be said plainly and in advance, not discovered on a
-          paywall one morning.
-        </P>
       </>
     ),
   },

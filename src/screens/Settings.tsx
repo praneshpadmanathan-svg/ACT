@@ -8,6 +8,7 @@
    have answered — and this is the machinery, plus the one thing that looks
    like progress and is not: the traveller you pick. */
 
+import { FREE_DAILY_LIMIT } from '@/lib/membership';
 import { useState } from 'react';
 import { hrefFor, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
@@ -207,6 +208,17 @@ export function SettingsScreen() {
         </div>
       </div>
 
+      <a href={hrefFor({ name: 'upgrade' })} className="panel set-plan mb-6">
+        <span className="min-w-0">
+          <span className="hm-label">Your plan</span>
+          <span className="set-plan-title">Free</span>
+          <span className="hm-small">
+            {FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.
+          </span>
+        </span>
+        <span className="btn btn-primary">See Plus</span>
+      </a>
+
       {/* The explainer was reachable from the landing page and nowhere else,
           which means the moment you actually have the question — mid-way
           through, looking at a number you do not trust — you are on a screen
@@ -219,7 +231,7 @@ export function SettingsScreen() {
           href={hrefFor({ name: 'faq' })}
           className="font-read text-[13.5px] text-parchment-dim underline underline-offset-4 transition-colors hover:text-parchment"
         >
-          What the ACT is, how accurate the score is, why it’s free
+          What the ACT is, how accurate the score is, what’s free
         </a>
         <a
           href={hrefFor({ name: 'privacy' })}

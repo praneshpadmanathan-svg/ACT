@@ -207,12 +207,26 @@ function redirectTo(flow: 'confirm' | 'reset'): string {
 
 /* ------------------------------------------------------------------- auth */
 
+/** Which version of the terms and privacy policy the sign-up box agreed to.
+ *  Change it whenever those pages change in substance. */
+export const TERMS_VERSION = '2026-12-13';
+
 export async function signUp(name: string, email: string, password: string): Promise<AuthResult> {
   if (!supabase) return { ok: false, error: 'Accounts are not configured for this deployment.' };
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { display_name: name }, emailRedirectTo: redirectTo('confirm') },
+    options: {
+      /* The agreement is kept with the account, so there is a record of when
+         and to which version someone said yes. Sign-up refuses to run until
+         the box is ticked (Auth.tsx). */
+      data: {
+        display_name: name,
+        terms_version: TERMS_VERSION,
+        terms_accepted_at: new Date().toISOString(),
+      },
+      emailRedirectTo: redirectTo('confirm'),
+    },
   });
   if (error) {
     /* "That address is taken" is the same sentence as "that address has an

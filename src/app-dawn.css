@@ -1781,28 +1781,78 @@ button.hm-card:hover {
    ground, rose marks what is current or chosen, and gold is the light you
    are walking toward: the sun, the next step, the primary button. */
 
+:root {
+  /* The three hues every sunrise colour below is built from: the ground,
+     the colour of what is chosen, and the light. A palette in Settings
+     moves them together. */
+  --h1: 290;
+  --h2: 350;
+  --h3: 80;
+  --vista-shift: 0deg;
+}
+:root[data-palette='dusk'] {
+  --h1: 262;
+  --h2: 300;
+  --h3: 335;
+  --vista-shift: -45deg;
+}
+:root[data-palette='ember'] {
+  --h1: 12;
+  --h2: 35;
+  --h3: 88;
+  --vista-shift: 40deg;
+}
+:root[data-palette='ocean'] {
+  --h1: 255;
+  --h2: 225;
+  --h3: 190;
+  --vista-shift: -125deg;
+}
+:root[data-palette='forest'] {
+  --h1: 175;
+  --h2: 145;
+  --h3: 95;
+  --vista-shift: 160deg;
+}
+:root[data-palette]:not([data-palette='sunrise']) .vista {
+  filter: hue-rotate(var(--vista-shift));
+}
+
 :root:not([data-theme='light']) {
-  --sun: oklch(88% 0.14 85);
-  --sun-deep: oklch(78% 0.16 62);
-  --rose: oklch(72% 0.17 352);
-  --rose-deep: oklch(58% 0.19 348);
-  --violet: oklch(60% 0.17 300);
-  --violet-deep: oklch(38% 0.13 298);
+  --sun: oklch(88% 0.14 calc(var(--h3) + 5));
+  --sun-deep: oklch(78% 0.16 calc(var(--h3) - 18));
+  --rose: oklch(72% 0.17 calc(var(--h2) + 2));
+  --rose-deep: oklch(58% 0.19 calc(var(--h2) - 2));
+  --violet: oklch(60% 0.17 calc(var(--h1) + 10));
+  --violet-deep: oklch(38% 0.13 calc(var(--h1) + 8));
   --sunrise: linear-gradient(100deg, var(--violet) 0%, var(--rose) 50%, var(--sun) 100%);
-  --dawn-card: oklch(23% 0.06 296 / 0.72);
-  --dawn-card-hover: oklch(27% 0.07 300 / 0.85);
-  --dawn-line: oklch(80% 0.08 330 / 0.12);
-  --dawn-line-strong: oklch(82% 0.1 340 / 0.22);
-  --dawn-soft: oklch(78% 0.08 320 / 0.07);
+  --dawn-card: oklch(23% 0.06 calc(var(--h1) + 6) / 0.72);
+  --dawn-card-hover: oklch(27% 0.07 calc(var(--h1) + 10) / 0.85);
+  --dawn-line: oklch(80% 0.08 calc(var(--h2) - 20) / 0.12);
+  --dawn-line-strong: oklch(82% 0.1 calc(var(--h2) - 10) / 0.22);
+  --dawn-soft: oklch(78% 0.08 calc(var(--h1) + 30) / 0.07);
 }
 
 :root:not([data-theme='light']) body {
-  background-color: oklch(16% 0.05 290);
+  background-color: oklch(16% 0.05 var(--h1));
   background-image:
-    radial-gradient(70% 50% at 100% 110%, oklch(72% 0.15 50 / 0.3), transparent 70%),
-    radial-gradient(60% 45% at 40% 115%, oklch(62% 0.18 350 / 0.28), transparent 70%),
-    radial-gradient(70% 60% at 0% -10%, oklch(45% 0.16 300 / 0.55), transparent 65%),
-    linear-gradient(180deg, oklch(16% 0.05 288), oklch(19% 0.07 300) 60%, oklch(23% 0.09 330));
+    radial-gradient(
+      70% 50% at 100% 110%,
+      oklch(72% 0.15 calc(var(--h3) - 30) / 0.3),
+      transparent 70%
+    ),
+    radial-gradient(60% 45% at 40% 115%, oklch(62% 0.18 var(--h2) / 0.28), transparent 70%),
+    radial-gradient(
+      70% 60% at 0% -10%,
+      oklch(45% 0.16 calc(var(--h1) + 10) / 0.55),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      oklch(16% 0.05 calc(var(--h1) - 2)),
+      oklch(19% 0.07 calc(var(--h1) + 10)) 60%,
+      oklch(23% 0.09 calc(var(--h2) - 20))
+    );
   background-attachment: fixed;
 }
 
@@ -1810,16 +1860,16 @@ button.hm-card:hover {
 :root:not([data-theme='light']) .rail-surface {
   background: linear-gradient(
     180deg,
-    oklch(17% 0.055 290 / 0.92),
-    oklch(21% 0.08 320 / 0.92)
+    oklch(17% 0.055 var(--h1) / 0.92),
+    oklch(21% 0.08 calc(var(--h1) + 30) / 0.92)
   ) !important;
 }
 :root:not([data-theme='light']) .rail-item-active,
 :root:not([data-theme='light']) .rail-item[aria-current='page'] {
   background: linear-gradient(
     90deg,
-    oklch(62% 0.17 350 / 0.28),
-    oklch(60% 0.17 300 / 0.12)
+    oklch(62% 0.17 var(--h2) / 0.28),
+    oklch(60% 0.17 calc(var(--h1) + 10) / 0.12)
   ) !important;
   color: oklch(var(--c-parchment-light)) !important;
   box-shadow: inset 2px 0 0 var(--rose);
@@ -1847,14 +1897,24 @@ button.hm-card:hover {
 /* The one action on a screen is the sun. */
 :root:not([data-theme='light']) .btn-primary {
   border-color: transparent;
-  background: linear-gradient(100deg, var(--sun) 0%, oklch(82% 0.15 55) 55%, var(--rose) 130%);
-  color: oklch(22% 0.07 300);
+  background: linear-gradient(
+    100deg,
+    var(--sun) 0%,
+    oklch(82% 0.15 calc(var(--h3) - 25)) 55%,
+    var(--rose) 130%
+  );
+  color: oklch(22% 0.07 calc(var(--h1) + 10));
   box-shadow:
     0 1px 0 oklch(100% 0 0 / 0.4) inset,
-    0 10px 30px -10px oklch(72% 0.17 352 / 0.7);
+    0 10px 30px -10px oklch(72% 0.17 calc(var(--h2) + 2) / 0.7);
 }
 :root:not([data-theme='light']) .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(100deg, oklch(92% 0.13 90) 0%, var(--sun-deep) 55%, var(--rose) 120%);
+  background: linear-gradient(
+    100deg,
+    oklch(92% 0.13 calc(var(--h3) + 10)) 0%,
+    var(--sun-deep) 55%,
+    var(--rose) 120%
+  );
 }
 
 /* Cards: violet glass, with a rose edge that lights on hover. */
@@ -1863,8 +1923,8 @@ button.hm-card:hover {
 :root:not([data-theme='light']) .tt-full,
 :root:not([data-theme='light']) .hm-fact {
   box-shadow:
-    0 1px 0 oklch(90% 0.08 340 / 0.08) inset,
-    0 20px 50px -30px oklch(8% 0.05 290 / 0.9);
+    0 1px 0 oklch(90% 0.08 calc(var(--h2) - 10) / 0.08) inset,
+    0 20px 50px -30px oklch(8% 0.05 var(--h1) / 0.9);
 }
 :root:not([data-theme='light']) a.hm-card:hover,
 :root:not([data-theme='light']) button.hm-card:hover,
@@ -1872,7 +1932,7 @@ button.hm-card:hover {
 :root:not([data-theme='light']) .pr-topic:hover,
 :root:not([data-theme='light']) .lb-page:hover,
 :root:not([data-theme='light']) .tt-full:hover {
-  border-color: oklch(72% 0.17 352 / 0.5);
+  border-color: oklch(72% 0.17 calc(var(--h2) + 2) / 0.5);
 }
 
 /* Bars fill with the whole sunrise. */
@@ -1884,11 +1944,11 @@ button.hm-card:hover {
 
 /* The chosen tab is rose-lit, not a white pill. */
 :root:not([data-theme='light']) .seg-item[aria-current='page'] {
-  background: linear-gradient(100deg, var(--rose), oklch(80% 0.15 40));
-  color: oklch(20% 0.07 300);
+  background: linear-gradient(100deg, var(--rose), oklch(80% 0.15 calc(var(--h3) - 40)));
+  color: oklch(20% 0.07 calc(var(--h1) + 10));
 }
 :root:not([data-theme='light']) .seg-item[aria-current='page'] > i {
-  background: oklch(20% 0.07 300);
+  background: oklch(20% 0.07 calc(var(--h1) + 10));
 }
 
 /* Big numbers get a little of the sky. */
@@ -1896,7 +1956,12 @@ button.hm-card:hover {
 :root:not([data-theme='light']) .rv-count-n,
 :root:not([data-theme='light']) .pg-score-n,
 :root:not([data-theme='light']) .tt-full-facts b {
-  background: linear-gradient(180deg, oklch(97% 0.03 85), var(--sun) 60%, var(--rose));
+  background: linear-gradient(
+    180deg,
+    oklch(97% 0.03 calc(var(--h3) + 5)),
+    var(--sun) 60%,
+    var(--rose)
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1916,7 +1981,7 @@ button.hm-card:hover {
   border: 1px solid var(--dawn-line-strong);
   border-radius: 1.6rem;
   align-items: flex-end;
-  box-shadow: 0 30px 70px -40px oklch(60% 0.18 350 / 0.55);
+  box-shadow: 0 30px 70px -40px oklch(60% 0.18 var(--h2) / 0.55);
 }
 .page-head-vista {
   position: absolute;
@@ -1932,9 +1997,9 @@ button.hm-card:hover {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    oklch(15% 0.05 290 / 0.92) 0%,
-    oklch(15% 0.05 290 / 0.7) 38%,
-    oklch(15% 0.05 290 / 0.05) 75%
+    oklch(15% 0.05 var(--h1) / 0.92) 0%,
+    oklch(15% 0.05 var(--h1) / 0.7) 38%,
+    oklch(15% 0.05 var(--h1) / 0.05) 75%
   );
 }
 .page-head-art .page-head-text,
@@ -1942,7 +2007,7 @@ button.hm-card:hover {
   position: relative;
 }
 .page-head-art .page-head-detail {
-  color: oklch(90% 0.03 320);
+  color: oklch(90% 0.03 calc(var(--h1) + 30));
 }
 .vista-clouds {
   animation: vista-drift 60s ease-in-out infinite alternate;
@@ -1978,9 +2043,9 @@ button.hm-card:hover {
   .page-head-art::before {
     background: linear-gradient(
       0deg,
-      oklch(15% 0.05 290 / 0.95) 0%,
-      oklch(15% 0.05 290 / 0.6) 55%,
-      oklch(15% 0.05 290 / 0.1) 100%
+      oklch(15% 0.05 var(--h1) / 0.95) 0%,
+      oklch(15% 0.05 var(--h1) / 0.6) 55%,
+      oklch(15% 0.05 var(--h1) / 0.1) 100%
     );
   }
 }
@@ -2012,7 +2077,11 @@ button.hm-card:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, oklch(15% 0.05 290 / 0.85), oklch(15% 0.05 290 / 0.15) 70%);
+  background: linear-gradient(
+    90deg,
+    oklch(15% 0.05 var(--h1) / 0.85),
+    oklch(15% 0.05 var(--h1) / 0.15) 70%
+  );
 }
 .lb-unit-head .lb-unit-title {
   margin: 0;
@@ -2021,7 +2090,7 @@ button.hm-card:hover {
   flex: none;
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
-  background: oklch(15% 0.05 290 / 0.6);
+  background: oklch(15% 0.05 var(--h1) / 0.6);
   font-size: 12.5px;
   color: oklch(var(--c-parchment-light));
 }
@@ -2065,8 +2134,8 @@ button.hm-card:hover {
   padding: 0.1em 0.55em;
   border-radius: 999px;
   background: var(--sunrise);
-  color: oklch(0.22 0.05 330);
-  -webkit-text-fill-color: oklch(0.22 0.05 330);
+  color: oklch(0.22 0.05 calc(var(--h2) - 20));
+  -webkit-text-fill-color: oklch(0.22 0.05 calc(var(--h2) - 20));
   font-size: 0.78em;
   letter-spacing: 0.06em;
   vertical-align: 0.08em;
@@ -2097,9 +2166,9 @@ button.hm-card:hover {
   max-width: 40rem;
   margin: 2rem auto;
   border-radius: 1.5rem;
-  border: 1px solid oklch(0.75 0.12 330 / 0.35);
-  background: oklch(0.2 0.05 300 / 0.72);
-  box-shadow: 0 30px 80px -30px oklch(0.25 0.12 320 / 0.7);
+  border: 1px solid oklch(0.75 0.12 calc(var(--h2) - 20) / 0.35);
+  background: oklch(0.2 0.05 calc(var(--h1) + 10) / 0.72);
+  box-shadow: 0 30px 80px -30px oklch(0.25 0.12 calc(var(--h1) + 30) / 0.7);
   text-align: center;
 }
 .seal-vista {
@@ -2120,13 +2189,13 @@ button.hm-card:hover {
   gap: 0.65rem;
 }
 .seal-sigil {
-  color: oklch(0.86 0.13 75);
-  filter: drop-shadow(0 0 18px oklch(0.8 0.15 60 / 0.55));
+  color: oklch(0.86 0.13 calc(var(--h3) - 5));
+  filter: drop-shadow(0 0 18px oklch(0.8 0.15 calc(var(--h3) - 20) / 0.55));
   animation: seal-glow 3.2s ease-in-out infinite;
 }
 @keyframes seal-glow {
   50% {
-    filter: drop-shadow(0 0 28px oklch(0.75 0.18 350 / 0.7));
+    filter: drop-shadow(0 0 28px oklch(0.75 0.18 var(--h2) / 0.7));
   }
 }
 .seal-title {
@@ -2137,7 +2206,7 @@ button.hm-card:hover {
 }
 .seal-detail {
   max-width: 30rem;
-  color: oklch(0.88 0.03 320);
+  color: oklch(0.88 0.03 calc(var(--h1) + 30));
   line-height: 1.55;
 }
 .seal-actions {
@@ -2150,7 +2219,7 @@ button.hm-card:hover {
 .tt-gate p {
   font-size: 14px;
   line-height: 1.55;
-  color: oklch(0.9 0.04 80);
+  color: oklch(0.9 0.04 var(--h3));
 }
 
 .up-grid {
@@ -2170,21 +2239,21 @@ button.hm-card:hover {
   line-height: 1.1;
 }
 .up-plan-plus {
-  border-color: oklch(0.78 0.14 350 / 0.6);
+  border-color: oklch(0.78 0.14 var(--h2) / 0.6);
   background:
-    radial-gradient(120% 90% at 100% 0%, oklch(0.7 0.16 350 / 0.22), transparent 60%),
-    radial-gradient(90% 80% at 0% 100%, oklch(0.8 0.14 75 / 0.18), transparent 60%);
+    radial-gradient(120% 90% at 100% 0%, oklch(0.7 0.16 var(--h2) / 0.22), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, oklch(0.8 0.14 calc(var(--h3) - 5) / 0.18), transparent 60%);
 }
 .up-note {
   margin-top: 0.75rem;
   font-size: 13px;
   line-height: 1.5;
-  color: oklch(0.88 0.08 75);
+  color: oklch(0.88 0.08 calc(var(--h3) - 5));
 }
 .up-table {
   border-radius: 1rem;
   overflow: hidden;
-  border: 1px solid oklch(0.7 0.08 320 / 0.3);
+  border: 1px solid oklch(0.7 0.08 calc(var(--h1) + 30) / 0.3);
 }
 .up-row {
   display: grid;
@@ -2192,7 +2261,7 @@ button.hm-card:hover {
   gap: 0.75rem;
   padding: 0.8rem 1.1rem;
   font-size: 14px;
-  border-top: 1px solid oklch(0.7 0.08 320 / 0.18);
+  border-top: 1px solid oklch(0.7 0.08 calc(var(--h1) + 30) / 0.18);
 }
 .up-row-head {
   border-top: 0;
@@ -2202,7 +2271,7 @@ button.hm-card:hover {
   opacity: 0.75;
 }
 .up-yes {
-  color: oklch(0.88 0.12 75);
+  color: oklch(0.88 0.12 calc(var(--h3) - 5));
 }
 @media (max-width: 560px) {
   .up-row {
@@ -2215,4 +2284,81 @@ button.hm-card:hover {
   .seal-sigil {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------- palettes */
+.pal-grid {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+.pal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.5rem 0.5rem 0.65rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--dawn-line, oklch(80% 0.05 300 / 0.15));
+  background: var(--dawn-soft, transparent);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.pal:hover {
+  transform: translateY(-2px);
+}
+.pal[aria-pressed='true'] {
+  border-color: var(--rose, oklch(72% 0.17 350));
+  box-shadow: 0 0 0 1px var(--rose, oklch(72% 0.17 350));
+}
+.pal-swatch {
+  display: block;
+  width: 100%;
+  height: 3.2rem;
+  border-radius: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+.pal-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+.pal-detail {
+  font-size: 11.5px;
+  opacity: 0.7;
+  line-height: 1.3;
+}
+.set-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+.set-plan > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.set-plan-title {
+  font-family: var(--font-heading), 'Instrument Serif', Georgia, serif;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+@media (max-width: 560px) {
+  .set-plan {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.legal-draft {
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px dashed oklch(70% 0.15 60);
+  background: oklch(85% 0.1 80 / 0.25);
+  font-size: 13.5px;
+  line-height: 1.5;
 }
