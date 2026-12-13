@@ -34,7 +34,8 @@
     "supabase:config-diff": "npx --yes supabase@2 config diff",
     "supabase:config-push": "npx --yes supabase@2 config push",
     "supabase:link": "npx --yes supabase@2 link --project-ref wjdvwqcoxemzbemqjbys",
-    "supabase:deploy-fn": "npx --yes supabase@2 functions deploy delete-account"
+    "supabase:deploy-fn": "npx --yes supabase@2 functions deploy delete-account",
+    "supabase:deploy-billing": "npx --yes supabase@2 functions deploy create-checkout && npx --yes supabase@2 functions deploy billing-portal && npx --yes supabase@2 functions deploy stripe-webhook --no-verify-jwt"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

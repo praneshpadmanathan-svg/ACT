@@ -8,7 +8,7 @@
    have answered — and this is the machinery, plus the one thing that looks
    like progress and is not: the traveller you pick. */
 
-import { FREE_DAILY_LIMIT } from '@/lib/membership';
+import { FREE_DAILY_LIMIT, useMembership } from '@/lib/membership';
 import { useState } from 'react';
 import { hrefFor, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
@@ -24,6 +24,7 @@ import { HeroChooser } from '@/game/HeroChooser';
 
 export function SettingsScreen() {
   const thisYear = new Date().getFullYear();
+  const membership = useMembership();
   const navigate = useNavigate();
   const {
     progress,
@@ -211,12 +212,14 @@ export function SettingsScreen() {
       <a href={hrefFor({ name: 'upgrade' })} className="panel set-plan mb-6">
         <span className="min-w-0">
           <span className="hm-label">Your plan</span>
-          <span className="set-plan-title">Free</span>
+          <span className="set-plan-title">{membership.plus ? 'Plus' : 'Free'}</span>
           <span className="hm-small">
-            {FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.
+            {membership.plus
+              ? 'No daily limit, and full four-section tests. Manage or cancel from here.'
+              : `${FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.`}
           </span>
         </span>
-        <span className="btn btn-primary">See Plus</span>
+        <span className="btn btn-primary">{membership.plus ? 'Manage' : 'See Plus'}</span>
       </a>
 
       {/* The explainer was reachable from the landing page and nowhere else,

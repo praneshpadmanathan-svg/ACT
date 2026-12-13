@@ -772,3 +772,74 @@ export async function sendClientError(report: RemoteError): Promise<void> {
    already imports: the reporter stays free of any Supabase dependency, and a
    build with no project configured never registers a sink at all. */
 if (supabase) setRemoteSink(sendClientError);
+
+/* -------------------------------------------------------------------- plus */
+
+export interface PlanRow {
+  plan: string;
+  status: string;
+  current_period_end: string | null;
+}
+
+/** True while a Plus row grants Plus: paid up, in a trial, or in Stripe's
+ *  retry window after a failed renewal. A cancelled subscription keeps Plus
+ *  until the end of the period that was paid for. */
+export function rowGrantsPlus(row: PlanRow | null, now = Date.now()): boolean {
+  if (!row || row.plan !== 'plus') return false;
+  const paidThrough = row.current_period_end ? Date.parse(row.current_period_end) : null;
+  if (['active', 'trialing', 'past_due'].includes(row.status)) {
+    return paidThrough === null || paidThrough > now;
+  }
+  return row.status === 'canceled' && paidThrough !== null && paidThrough > now;
+}
+
+/** The signed-in account's own entitlement row, or null. Readable only by
+ *  its owner (RLS, migration 0008); written only by the Stripe webhook. */
+export async function fetchPlan(): Promise<PlanRow | null> {
+  if (!supabase) return null;
+  const { data: s } = await supabase.auth.getSession();
+  const uid = s.session?.user.id;
+  if (!uid) return null;
+  const { data, error } = await supabase
+    .from('entitlements')
+    .select('plan, status, current_period_end')
+    .eq('user_id', uid)
+    .maybeSingle();
+  if (error) return null;
+  return (data as PlanRow | null) ?? null;
+}
+
+export type BillingResult =
+  | { ok: true; url: string }
+  | { ok: false; reason: 'not_configured' | 'not_signed_in' | 'already_plus' | 'failed' };
+
+async function billingCall(name: 'create-checkout' | 'billing-portal'): Promise<BillingResult> {
+  if (!supabase) return { ok: false, reason: 'not_configured' };
+  const { data: s } = await supabase.auth.getSession();
+  if (!s.session) return { ok: false, reason: 'not_signed_in' };
+  const { data, error } = await supabase.functions.invoke<{ url?: string; error?: string }>(name, {
+    method: 'POST',
+  });
+  if (data?.url) return { ok: true, url: data.url };
+  /* A function that is not deployed yet answers 404; one without its Stripe
+     secrets answers billing_not_configured. Both mean the same to a student. */
+  let code = data?.error;
+  const ctx = (error as { context?: Response } | null)?.context;
+  if (!code && ctx && typeof ctx.json === 'function') {
+    try {
+      code = ((await ctx.clone().json()) as { error?: string }).error;
+    } catch {
+      /* not JSON */
+    }
+    if (!code && ctx.status === 404) code = 'billing_not_configured';
+  }
+  if (code === 'billing_not_configured') return { ok: false, reason: 'not_configured' };
+  if (code === 'not_signed_in') return { ok: false, reason: 'not_signed_in' };
+  if (code === 'already_plus') return { ok: false, reason: 'already_plus' };
+  return { ok: false, reason: 'failed' };
+}
+
+/** Ask the server for a Stripe Checkout page for Plus. */
+export const startCheckout = () => billingCall('create-checkout');
+/** Ask the server for the Stripe page where a subscriber can cancel. */
+export const openBillingPortal = () => billingCall('billing-portal');
