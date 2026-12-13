@@ -62,6 +62,7 @@ export function CodexScreen() {
       <SectionHeading
         eyebrow={`${found.size} of ${total} recorded · ${open - found.size} waiting`}
         title="The Codex"
+        scene="valley"
         detail="The realm, in the pieces you have earned. Clear anything in a region and its entries unseal — the summit keeps its own until all four subjects are cleared."
       />
 

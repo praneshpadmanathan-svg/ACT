@@ -58,6 +58,7 @@ export function DiagnosticScreen() {
         <SectionHeading
           eyebrow="Before you set out"
           title="Where do you stand?"
+          scene="dunes"
           detail="A short spread of questions across all four sections, so the app can point you at the right things from day one instead of guessing for a fortnight."
         />
 

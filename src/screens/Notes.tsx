@@ -25,7 +25,18 @@ import {
   SectionTabs,
 } from '@/components/ui';
 import { Glyph } from '@/components/Icon';
+import { Vista, type VistaScene } from '@/components/Vista';
 import { RichText } from '@/components/RichText';
+
+const UNIT_SCENES: VistaScene[] = [
+  'lake',
+  'forest',
+  'peaks',
+  'dunes',
+  'valley',
+  'library',
+  'tower',
+];
 
 /* ------------------------------------------------------------- library */
 
@@ -67,6 +78,7 @@ export function NotesScreen({ section }: { section?: string }) {
       <SectionHeading
         eyebrow={`${progress.notesRead.length} of ${allNotePages().length} pages read overall`}
         title="Library"
+        scene="library"
         detail="Short pages that teach exactly what the ACT asks. Each one ends with a check question."
       />
 
@@ -103,9 +115,19 @@ export function NotesScreen({ section }: { section?: string }) {
         </aside>
 
         <div className="lb-body">
-          {units.map((unit) => (
+          {units.map((unit, u) => (
             <section key={unit.id} id={`unit-${unit.id}`} className="lb-unit">
-              <h2 className="lb-unit-title">{unit.label}</h2>
+              <div className="lb-unit-head">
+                <Vista
+                  scene={UNIT_SCENES[u % UNIT_SCENES.length] ?? 'valley'}
+                  className="lb-unit-vista"
+                />
+                <h2 className="lb-unit-title">{unit.label}</h2>
+                <span className="lb-unit-count">
+                  {unit.pages.filter((p) => progress.notesRead.includes(p.id)).length} of{' '}
+                  {unit.pages.length} read
+                </span>
+              </div>
               <div className="lb-pages">
                 {unit.pages.map((page) => {
                   const read = progress.notesRead.includes(page.id);

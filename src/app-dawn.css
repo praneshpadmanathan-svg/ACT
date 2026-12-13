@@ -1771,3 +1771,274 @@ button.hm-card:hover {
     align-items: start;
   }
 }
+
+/* ================================================================ sunrise
+
+   The first pass took the landing page's type and kept its night: navy
+   panels on a navy ground, with gold as the only warm thing on screen. The
+   landing's own sky is violet at the top, rose through the middle and gold
+   at the horizon, and that is what the inside wears now. Violet is the
+   ground, rose marks what is current or chosen, and gold is the light you
+   are walking toward: the sun, the next step, the primary button. */
+
+:root:not([data-theme='light']) {
+  --sun: oklch(88% 0.14 85);
+  --sun-deep: oklch(78% 0.16 62);
+  --rose: oklch(72% 0.17 352);
+  --rose-deep: oklch(58% 0.19 348);
+  --violet: oklch(60% 0.17 300);
+  --violet-deep: oklch(38% 0.13 298);
+  --sunrise: linear-gradient(100deg, var(--violet) 0%, var(--rose) 50%, var(--sun) 100%);
+  --dawn-card: oklch(23% 0.06 296 / 0.72);
+  --dawn-card-hover: oklch(27% 0.07 300 / 0.85);
+  --dawn-line: oklch(80% 0.08 330 / 0.12);
+  --dawn-line-strong: oklch(82% 0.1 340 / 0.22);
+  --dawn-soft: oklch(78% 0.08 320 / 0.07);
+}
+
+:root:not([data-theme='light']) body {
+  background-color: oklch(16% 0.05 290);
+  background-image:
+    radial-gradient(70% 50% at 100% 110%, oklch(72% 0.15 50 / 0.3), transparent 70%),
+    radial-gradient(60% 45% at 40% 115%, oklch(62% 0.18 350 / 0.28), transparent 70%),
+    radial-gradient(70% 60% at 0% -10%, oklch(45% 0.16 300 / 0.55), transparent 65%),
+    linear-gradient(180deg, oklch(16% 0.05 288), oklch(19% 0.07 300) 60%, oklch(23% 0.09 330));
+  background-attachment: fixed;
+}
+
+/* The rail, lit faintly from below like the rest of the sky. */
+:root:not([data-theme='light']) .rail-surface {
+  background: linear-gradient(
+    180deg,
+    oklch(17% 0.055 290 / 0.92),
+    oklch(21% 0.08 320 / 0.92)
+  ) !important;
+}
+:root:not([data-theme='light']) .rail-item-active,
+:root:not([data-theme='light']) .rail-item[aria-current='page'] {
+  background: linear-gradient(
+    90deg,
+    oklch(62% 0.17 350 / 0.28),
+    oklch(60% 0.17 300 / 0.12)
+  ) !important;
+  color: oklch(var(--c-parchment-light)) !important;
+  box-shadow: inset 2px 0 0 var(--rose);
+}
+
+/* Small mono labels warm from rose to gold. */
+:root:not([data-theme='light']) .page-head-kicker,
+:root:not([data-theme='light']) .hm-kicker,
+:root:not([data-theme='light']) .hm-label {
+  width: fit-content;
+  background: linear-gradient(90deg, var(--rose), var(--sun));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root:not([data-theme='light']) .page-head-title em,
+:root:not([data-theme='light']) .hm-head h1 em {
+  background: linear-gradient(90deg, var(--sun), var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0;
+}
+
+/* The one action on a screen is the sun. */
+:root:not([data-theme='light']) .btn-primary {
+  border-color: transparent;
+  background: linear-gradient(100deg, var(--sun) 0%, oklch(82% 0.15 55) 55%, var(--rose) 130%);
+  color: oklch(22% 0.07 300);
+  box-shadow:
+    0 1px 0 oklch(100% 0 0 / 0.4) inset,
+    0 10px 30px -10px oklch(72% 0.17 352 / 0.7);
+}
+:root:not([data-theme='light']) .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(100deg, oklch(92% 0.13 90) 0%, var(--sun-deep) 55%, var(--rose) 120%);
+}
+
+/* Cards: violet glass, with a rose edge that lights on hover. */
+:root:not([data-theme='light']) .hm-card,
+:root:not([data-theme='light']) .tt-singles,
+:root:not([data-theme='light']) .tt-full,
+:root:not([data-theme='light']) .hm-fact {
+  box-shadow:
+    0 1px 0 oklch(90% 0.08 340 / 0.08) inset,
+    0 20px 50px -30px oklch(8% 0.05 290 / 0.9);
+}
+:root:not([data-theme='light']) a.hm-card:hover,
+:root:not([data-theme='light']) button.hm-card:hover,
+:root:not([data-theme='light']) .hm-road:hover,
+:root:not([data-theme='light']) .pr-topic:hover,
+:root:not([data-theme='light']) .lb-page:hover,
+:root:not([data-theme='light']) .tt-full:hover {
+  border-color: oklch(72% 0.17 352 / 0.5);
+}
+
+/* Bars fill with the whole sunrise. */
+:root:not([data-theme='light']) .hm-bar > i,
+:root:not([data-theme='light']) .st-hero-progress > i,
+:root:not([data-theme='light']) .pg-bar:not([data-tone]) > span {
+  background: var(--sunrise) !important;
+}
+
+/* The chosen tab is rose-lit, not a white pill. */
+:root:not([data-theme='light']) .seg-item[aria-current='page'] {
+  background: linear-gradient(100deg, var(--rose), oklch(80% 0.15 40));
+  color: oklch(20% 0.07 300);
+}
+:root:not([data-theme='light']) .seg-item[aria-current='page'] > i {
+  background: oklch(20% 0.07 300);
+}
+
+/* Big numbers get a little of the sky. */
+:root:not([data-theme='light']) .hm-fact-value,
+:root:not([data-theme='light']) .rv-count-n,
+:root:not([data-theme='light']) .pg-score-n,
+:root:not([data-theme='light']) .tt-full-facts b {
+  background: linear-gradient(180deg, oklch(97% 0.03 85), var(--sun) 60%, var(--rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------- painted page heads */
+
+.vista {
+  display: block;
+}
+.page-head-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 15.5rem;
+  padding: 2.25rem 2.25rem 2rem;
+  border: 1px solid var(--dawn-line-strong);
+  border-radius: 1.6rem;
+  align-items: flex-end;
+  box-shadow: 0 30px 70px -40px oklch(60% 0.18 350 / 0.55);
+}
+.page-head-vista {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+.page-head-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    oklch(15% 0.05 290 / 0.92) 0%,
+    oklch(15% 0.05 290 / 0.7) 38%,
+    oklch(15% 0.05 290 / 0.05) 75%
+  );
+}
+.page-head-art .page-head-text,
+.page-head-art .page-head-right {
+  position: relative;
+}
+.page-head-art .page-head-detail {
+  color: oklch(90% 0.03 320);
+}
+.vista-clouds {
+  animation: vista-drift 60s ease-in-out infinite alternate;
+}
+.vista-glow {
+  animation: vista-breathe 9s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+@keyframes vista-drift {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes vista-breathe {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vista-clouds,
+  .vista-glow {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  .page-head-art {
+    min-height: 13rem;
+    padding: 1.5rem 1.25rem 1.35rem;
+  }
+  .page-head-art::before {
+    background: linear-gradient(
+      0deg,
+      oklch(15% 0.05 290 / 0.95) 0%,
+      oklch(15% 0.05 290 / 0.6) 55%,
+      oklch(15% 0.05 290 / 0.1) 100%
+    );
+  }
+}
+
+/* Library units open on a small painting of their own. */
+.lb-unit-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 7.5rem;
+  margin-bottom: 1rem;
+  padding: 1.1rem 1.35rem;
+  border: 1px solid var(--dawn-line);
+  border-radius: 1.1rem;
+}
+.lb-unit-vista {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+.lb-unit-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, oklch(15% 0.05 290 / 0.85), oklch(15% 0.05 290 / 0.15) 70%);
+}
+.lb-unit-head .lb-unit-title {
+  margin: 0;
+}
+.lb-unit-count {
+  flex: none;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: oklch(15% 0.05 290 / 0.6);
+  font-size: 12.5px;
+  color: oklch(var(--c-parchment-light));
+}
+
+/* Empty states get a strip of sky with the little picture standing in it. */
+.empty {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--dawn-line) !important;
+  border-radius: var(--dawn-radius) !important;
+  background: var(--dawn-card) !important;
+}
+.empty-vista {
+  width: calc(100% + 3rem);
+  height: 8.5rem;
+  margin: 0 -1.5rem -3.6rem;
+}
+.empty-vignette {
+  position: relative;
+}

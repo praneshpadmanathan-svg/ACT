@@ -73,6 +73,7 @@ export function DrillsScreen({ section }: { section?: string }) {
       <SectionHeading
         eyebrow={`${QUESTION_COUNTS[active].total.toLocaleString()} ${meta.name} questions`}
         title="Practice"
+        scene="peaks"
         detail="Pick a topic, or let a mixed set lean toward the ones you miss. Every answer comes with an explanation."
       />
 
@@ -348,6 +349,7 @@ function ReviewSession() {
         <SectionHeading
           eyebrow="Spaced review"
           title="Review"
+          scene="night"
           detail="Questions you have answered come back just before you would forget them. Miss one and it stays here until you get it right."
         />
 
@@ -520,6 +522,7 @@ export function BookmarksScreen() {
       <SectionHeading
         eyebrow="Set aside"
         title="Saved questions"
+        scene="forest"
         detail="Anything you bookmarked, newest first. Guest saves stay in this browser; log in to sync them across devices."
       />
 

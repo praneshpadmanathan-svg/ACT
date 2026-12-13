@@ -42,7 +42,7 @@ export function SettingsScreen() {
 
   return (
     <Page>
-      <SectionHeading eyebrow="Your account" title="Settings" />
+      <SectionHeading eyebrow="Your account" title="Settings" scene="lake" />
 
       {/* your test — the two things the whole app paces itself against, so
           they come first and nothing else on the page is about the ACT. */}

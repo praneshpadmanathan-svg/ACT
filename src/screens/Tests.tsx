@@ -105,6 +105,7 @@ function TestsBoard() {
       <SectionHeading
         eyebrow="Practice under the clock"
         title="Timed tests"
+        scene="tower"
         detail="Shorter timed sets that build test-day pace. When you finish you get an estimated score and a report on where the points went."
       />
 

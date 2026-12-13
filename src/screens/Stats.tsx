@@ -54,6 +54,7 @@ export function StatsScreen() {
       <SectionHeading
         eyebrow="Everything you have done"
         title="Progress"
+        scene="summit"
         detail="Every number here comes from questions you have actually answered."
       />
 
