@@ -377,7 +377,7 @@ function ReviewSession() {
                 className="mt-6"
                 onClick={() => navigate({ name: 'drills' })}
               >
-                Practise something new
+                Practice something new
               </Button>
             )}
             {upcoming > 0 && (

@@ -57,7 +57,7 @@ const ENTRIES: Entry[] = [
     a: (
       <>
         <P>
-          It is one of the two admissions tests American universities accept. You sit it in a room
+          It is one of the two admissions tests American universities accept. You take it in a room
           with a proctor and a clock, usually in your last two years of school, and the score goes
           on your application alongside your grades.
         </P>
@@ -92,8 +92,8 @@ const ENTRIES: Entry[] = [
     a: (
       <>
         <P>
-          Students <B>13 and over</B> who are going to sit the ACT and want to practise for it. That
-          is the whole audience. Most people using it are 15 to 17 and somewhere between three
+          Students <B>13 and over</B> who are going to take the ACT and want to practice for it.
+          That is the whole audience. Most people using it are 15 to 17 and somewhere between three
           months and a week out from test day.
         </P>
         <P>It is probably not for you if:</P>
@@ -125,7 +125,7 @@ const ENTRIES: Entry[] = [
         </P>
         <P>
           Onboarding asks when your test is and sets a weekly target of questions from that:{' '}
-          <B>150 a week</B> if you sit it within a month, <B>110</B> at one to three months,{' '}
+          <B>150 a week</B> if you take it within a month, <B>110</B> at one to three months,{' '}
           <B>75</B> beyond that. At the 75-a-week pace, working through all{' '}
           <B>{LIBRARY_STATS.zones}</B> landmarks takes something like two to three months.
         </P>
@@ -316,7 +316,7 @@ const ENTRIES: Entry[] = [
         <UL>
           <LI>
             <B>{LIBRARY_STATS.drillQuestions}</B> questions in the drill banks, which you can
-            practise as many times as you like.
+            practice as many times as you like.
           </LI>
           <LI>
             <B>{LIBRARY_STATS.zoneQuestions}</B> more in the landmark quizzes — the gates you clear
@@ -352,7 +352,7 @@ const ENTRIES: Entry[] = [
           can be broken and picked back up, and missing a day costs you nothing real.
         </P>
         <P>
-          If you are practising to the point of dreading it, stop for the evening. The research on
+          If you are practicing to the point of dreading it, stop for the evening. The research on
           spacing is on your side.
         </P>
       </>

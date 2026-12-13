@@ -128,7 +128,7 @@ export function SettingsScreen() {
           belongs next to theme and reading width, which are the other things
           you pick about how the app looks. */}
       <div className="panel mb-6 p-6 sm:p-7">
-        <h2 className="heading mb-1.5 text-[1.125rem] text-parchment">Your traveller</h2>
+        <h2 className="heading mb-1.5 text-[1.125rem] text-parchment">Your traveler</h2>
         <p className="mb-5 text-[13px] leading-relaxed text-ink-faint">
           Nothing here is locked and nothing has to be earned. Pick whoever you want to be on the
           road; you can change it whenever you like.

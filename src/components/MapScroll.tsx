@@ -54,7 +54,7 @@ interface Stop {
 const STOPS: Stop[] = [
   {
     eyebrow: 'The map of the realm',
-    title: 'The Grey has covered the realm.',
+    title: 'The Gray has covered the realm.',
     body: 'Four regions and one road to the Summit. Keep scrolling to take them back, one at a time.',
   },
   {

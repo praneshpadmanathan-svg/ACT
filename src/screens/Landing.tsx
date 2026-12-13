@@ -379,7 +379,7 @@ export function Landing() {
               {returning ? (
                 <>
                   <Hl>{cleared}</Hl> of <Hl tone="cream">{totalLandmarks}</Hl> landmarks taken, and{' '}
-                  <Hl tone="cream">the Grey has not moved since you left</Hl>. Pick up where you
+                  <Hl tone="cream">the Gray has not moved since you left</Hl>. Pick up where you
                   stopped.
                 </>
               ) : (

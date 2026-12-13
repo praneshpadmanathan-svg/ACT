@@ -113,8 +113,8 @@ export function StudyScreen({ section }: { section?: string }) {
             active={sectionId}
             hrefFor={(id) => hrefFor({ name: 'path', section: id })}
           />
-          <a href={hrefFor({ name: 'drills', section: meta.id })} className="hm-link st-practise">
-            Practise {meta.name} freely
+          <a href={hrefFor({ name: 'drills', section: meta.id })} className="hm-link st-practice">
+            Practice {meta.name} freely
           </a>
         </div>
 

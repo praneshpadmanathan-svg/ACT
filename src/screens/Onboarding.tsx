@@ -272,7 +272,7 @@ export function Onboarding() {
         {phase === 'date' && (
           <>
             <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
-              What day do you sit it?
+              When is your ACT?
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">
               We will count down and size your week to fit. You can change or clear it later.

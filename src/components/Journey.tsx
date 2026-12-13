@@ -377,7 +377,7 @@ const CHAPTERS: Chapter[] = [
     ),
     body: (
       <>
-        Practise any topic, clear the questions you missed before, look up any rule, or sit a timed
+        Practice any topic, clear the questions you missed before, look up any rule, or take a timed
         set and get an estimated score with the topics costing you points.
       </>
     ),

@@ -37,7 +37,7 @@ export const DISCOVERIES: Discovery[] = [
     id: 'the-watchtower',
     name: 'The Old Watchtower',
     region: 'english',
-    lore: 'Built to watch the eastern road, back when the eastern road went somewhere. The stair inside stops halfway up — whoever finished the outside never finished the inside. From the top you can see the whole valley and, on a bad day, the grey line where it stops.',
+    lore: 'Built to watch the eastern road, back when the eastern road went somewhere. The stair inside stops halfway up — whoever finished the outside never finished the inside. From the top you can see the whole valley and, on a bad day, the gray line where it stops.',
     xp: 40,
   },
   {
@@ -113,14 +113,14 @@ export const DISCOVERIES: Discovery[] = [
     id: 'the-observatory',
     name: 'The Great Lens',
     region: 'science',
-    lore: 'Ground from a single piece of the crystal that grows in the woods. It shows the sky, and — if you sit with it long enough on a still night — the faint grey edge out past the water where the maps stop agreeing with each other.',
+    lore: 'Ground from a single piece of the crystal that grows in the woods. It shows the sky, and — if you sit with it long enough on a still night — the faint gray edge out past the water where the maps stop agreeing with each other.',
     xp: 60,
   },
   {
     id: 'the-crystals',
     name: 'The Rainbow Cave',
     region: 'science',
-    lore: 'Every colour, and all of them wrong: hold a stone up and the colour it shows is not the colour it is. The scholars have stopped trying to explain it and started trying to use it. Two of them have gone quite odd.',
+    lore: 'Every color, and all of them wrong: hold a stone up and the color it shows is not the color it is. The scholars have stopped trying to explain it and started trying to use it. Two of them have gone quite odd.',
     xp: 50,
   },
 

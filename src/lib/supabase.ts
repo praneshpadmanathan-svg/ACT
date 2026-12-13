@@ -393,9 +393,9 @@ export async function dropLocalSession(): Promise<void> {
 }
 
 export function displayNameOf(user: User | null): string {
-  if (!user) return 'Traveller';
+  if (!user) return 'Traveler';
   const meta = user.user_metadata as { display_name?: string } | undefined;
-  return meta?.display_name || user.email?.split('@')[0] || 'Traveller';
+  return meta?.display_name || user.email?.split('@')[0] || 'Traveler';
 }
 
 /* --------------------------------------------------------- the return trip */

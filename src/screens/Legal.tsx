@@ -327,7 +327,7 @@ function Terms() {
       <H>Not affiliated with ACT, Inc.</H>
       <P>
         This is an independent study tool. It is{' '}
-        <B>not affiliated with, endorsed by, or connected to ACT, Inc.</B>, the organisation that
+        <B>not affiliated with, endorsed by, or connected to ACT, Inc.</B>, the organization that
         writes and administers the ACT test. “ACT” is their registered trademark and is used here
         only to describe what the material covers.
       </P>

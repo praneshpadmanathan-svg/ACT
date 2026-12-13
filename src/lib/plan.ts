@@ -197,7 +197,7 @@ export function todaysPlan(
     steps.push({
       kind: 'test',
       title: 'Four-section practice',
-      detail: 'Every landmark is cleared. Time to practise under the clock.',
+      detail: 'Every landmark is cleared. Time to practice under the clock.',
       minutes: fullSetMinutes(allowance),
       to: { name: 'tests' },
     });

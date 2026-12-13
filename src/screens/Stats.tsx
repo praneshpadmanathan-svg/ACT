@@ -61,7 +61,7 @@ export function StatsScreen() {
         <div className="hm-card pg-id">
           <HeroSprite hero={progress.hero} height={84} />
           <div className="min-w-0">
-            <span className="hm-label">Traveller</span>
+            <span className="hm-label">Traveler</span>
             <h2 className="pg-name">{playerName}</h2>
             <span className="hm-small">
               {progress.xp.toLocaleString()} XP from {answered.toLocaleString()} question
@@ -80,7 +80,7 @@ export function StatsScreen() {
           title="Your progress starts with one question"
           action={
             <Button variant="primary" onClick={() => navigate({ name: 'drills' })}>
-              Start practising
+              Start practicing
             </Button>
           }
           detail="Answer some questions and this fills in with an estimated score, accuracy by section and topic, and your activity."

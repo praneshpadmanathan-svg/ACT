@@ -103,7 +103,7 @@ function TestsBoard() {
   return (
     <Page className="tt">
       <SectionHeading
-        eyebrow="Practise under the clock"
+        eyebrow="Practice under the clock"
         title="Timed tests"
         detail="Shorter timed sets that build test-day pace. When you finish you get an estimated score and a report on where the points went."
       />

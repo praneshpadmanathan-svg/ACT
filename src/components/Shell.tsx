@@ -102,7 +102,7 @@ const GROUPS: NavGroup[] = [
         glyph: 'crown',
         route: { name: 'tests' },
         match: ['tests', 'test', 'report', 'diagnostic'],
-        hint: 'Practise test-day pace',
+        hint: 'Practice test-day pace',
       },
       {
         label: 'Progress',
@@ -233,7 +233,7 @@ function PlayerBlock({ compact }: { compact?: boolean }) {
       </span>
       <span className="min-w-0 flex-1 text-left leading-tight">
         <span className="block truncate font-display text-[12.5px] font-semibold text-parchment">
-          {isGuest ? 'Traveller' : playerName}
+          {isGuest ? 'Traveler' : playerName}
         </span>
         {!compact && <span className="label-sm block leading-tight">{rank.name}</span>}
         <span className="mt-1 flex items-center gap-1.5">

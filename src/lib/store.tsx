@@ -194,7 +194,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const [authReady, setAuthReady] = useState(!cloudEnabled);
   const [userId, setUserId] = useState<string | null>(null);
-  const [playerName, setPlayerName] = useState('Traveller');
+  const [playerName, setPlayerName] = useState('Traveler');
   const [syncing, setSyncing] = useState(false);
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
   const [authRedirect, setAuthRedirect] = useState<AuthRedirect | null>(null);
@@ -622,7 +622,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     syncedUidRef.current = null;
     claimMergedRef.current = false;
     setUserId(null);
-    setPlayerName('Traveller');
+    setPlayerName('Traveler');
     setIdentity({ kind: 'guest' });
     setProgress(guest);
     progressRef.current = guest;
@@ -860,7 +860,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (userId) return;
     writeRaw(STORAGE_KEYS.guest, '1');
     setHasStarted(true);
-    setPlayerName('Traveller');
+    setPlayerName('Traveler');
     switchIdentity({ kind: 'guest' });
   }, [userId, switchIdentity]);
 
@@ -912,7 +912,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     await cloudSignOut();
     setUserId(null);
-    setPlayerName('Traveller');
+    setPlayerName('Traveler');
     switchIdentity({ kind: 'guest' });
   }, [playerName, pushSynced, switchIdentity]);
 

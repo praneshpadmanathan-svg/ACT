@@ -141,7 +141,7 @@ export const QUESTS: Quest[] = [
         },
         {
           lines: [
-            'The <b>Grey</b> is putting it out. It does not burn or break anything. It <b>settles</b>, and afterwards nobody remembers what was underneath.',
+            'The <b>Gray</b> is putting it out. It does not burn or break anything. It <b>settles</b>, and afterward nobody remembers what was underneath.',
             'It spreads wherever nobody walks.',
           ],
           shake: 'soft',
@@ -149,7 +149,7 @@ export const QUESTS: Quest[] = [
         },
         {
           lines: [
-            'Four regions still stand, each held shut by a <b>Seal</b> with a guardian at it. <b>Break all four and the Grey lifts.</b>',
+            'Four regions still stand, each held shut by a <b>Seal</b> with a guardian at it. <b>Break all four and the Gray lifts.</b>',
           ],
           shake: 'hard',
           mood: 'seal',
@@ -196,7 +196,7 @@ export const QUESTS: Quest[] = [
       beats: [
         {
           lines: [
-            'One landmark, and the Grey pulled back the width of a field.',
+            'One landmark, and the Gray pulled back the width of a field.',
             'It never feels like much. The climb is not one heroic afternoon — it is a great many small ones.',
           ],
           shake: 'soft',
@@ -226,7 +226,7 @@ export const QUESTS: Quest[] = [
     },
     done: {
       eyebrow: 'Chapter Four',
-      title: 'The Grey Recoils',
+      title: 'The Gray Recoils',
       beats: [
         {
           lines: [
@@ -286,7 +286,7 @@ export const QUESTS: Quest[] = [
       beats: [
         {
           lines: [
-            'Now the unglamorous stretch. This is where travellers turn back — not from difficulty, from boredom.',
+            'Now the unglamorous stretch. This is where travelers turn back — not from difficulty, from boredom.',
             'Your score does not come from what you found easy. Open <b>Progress</b>: your weakest topics are listed there, and that is where the points are.',
           ],
           mood: 'grey',
@@ -455,7 +455,7 @@ export const QUESTS: Quest[] = [
         {
           lines: [
             'Four sections, the clock running, nobody telling you how you are doing until it is finished.',
-            'Sleep first if it is late. The trial measures a rested traveller and a tired one very differently.',
+            'Sleep first if it is late. The trial measures a rested traveler and a tired one very differently.',
           ],
         },
       ],
@@ -486,7 +486,7 @@ export const QUESTS: Quest[] = [
 const DISPATCH_LINES: [number, string][] = [
   [
     3,
-    'A rider came through the camp while you were out. Two more villages on the eastern road have gone <b>Grey</b> — but the stretch you cleared is holding. Holding, and lit.',
+    'A rider came through the camp while you were out. Two more villages on the eastern road have gone <b>Gray</b> — but the stretch you cleared is holding. Holding, and lit.',
   ],
   [
     7,
@@ -498,11 +498,11 @@ const DISPATCH_LINES: [number, string][] = [
   ],
   [
     15,
-    'The Grey has changed how it moves. It used to spread. Now it <i>waits</i> — out past the edges, where nobody has been for a while. Waiting is worse.',
+    'The Gray has changed how it moves. It used to spread. Now it <i>waits</i> — out past the edges, where nobody has been for a while. Waiting is worse.',
   ],
   [
     19,
-    'Travellers are following your road south. Actual travellers, behind you, on ground you made safe. I thought you should know that.',
+    'Travelers are following your road south. Actual travelers, behind you, on ground you made safe. I thought you should know that.',
   ],
   [
     23,
@@ -514,11 +514,11 @@ const DISPATCH_LINES: [number, string][] = [
   ],
   [
     31,
-    'The Grey has stopped taking ground anywhere on this continent. It is only holding what it already has. You did that by walking.',
+    'The Gray has stopped taking ground anywhere on this continent. It is only holding what it already has. You did that by walking.',
   ],
   [
     35,
-    'Sit down a moment, traveller. I have watched this road for forty years and I have never once seen it look like this.',
+    'Sit down a moment, traveler. I have watched this road for forty years and I have never once seen it look like this.',
   ],
 ];
 

@@ -38,7 +38,7 @@ export const BOSSES: Record<SectionId, Boss> = {
     taunt:
       'You have learned the rules. Now let us see whether you can apply them with a blade at your throat.',
     defeated: 'The rules were never mine. They were always yours. Take the village — it is yours.',
-    victory: 'Rules half-remembered are rules half-useless. Go back to the road, traveller.',
+    victory: 'Rules half-remembered are rules half-useless. Go back to the road, traveler.',
     color: 'oklch(var(--c-region-english))',
     health: 10,
     playerHealth: 3,

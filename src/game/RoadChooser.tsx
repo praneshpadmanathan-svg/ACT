@@ -31,7 +31,7 @@ const ROAD_NOTE: Record<SectionId, string> = {
     'Every answer is already written in the text. The woods only ask you to find the line that proves it.',
   math: 'Long and dry, but every dune has a shortcut if you know where to step. The most ground to cover, and the most to gain.',
   science:
-    'Read what is genuinely in front of you. Most travellers fail on the cliffs by bringing answers from home.',
+    'Read what is genuinely in front of you. Most travelers fail on the cliffs by bringing answers from home.',
 };
 
 export function RoadChooser() {
@@ -68,7 +68,7 @@ export function RoadChooser() {
             className="mx-auto mt-3 max-w-lg animate-storyTitle font-read text-[15px] leading-relaxed text-parchment-dim"
             style={{ animationDelay: '170ms' }}
           >
-            All four roads are open from the first step — this only decides where your traveller
+            All four roads are open from the first step — this only decides where your traveler
             starts. You can walk any of them whenever you like.
           </p>
         </div>
