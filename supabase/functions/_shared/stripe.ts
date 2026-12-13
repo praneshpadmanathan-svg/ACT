@@ -8,7 +8,9 @@
  *   STRIPE_WEBHOOK_SECRET  whsec_... from the webhook endpoint in Stripe
  *   SITE_URL               optional, comma-separated extra origins
  * SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are injected
- * by the platform. */
+ * by the platform. None of these is ever logged or sent to the browser. */
+
+import { STRIPE_VERSION } from './billing.ts';
 
 const DEFAULT_ORIGINS = ['https://act-red.vercel.app', 'http://localhost:5173'];
 /* This project's own Vercel previews, so Plus can be tested before launch. */
@@ -60,6 +62,7 @@ export async function stripe<T = Record<string, unknown>>(
   path: string,
   params?: Record<string, unknown>,
   method: 'GET' | 'POST' = 'POST',
+  idempotencyKey?: string,
 ): Promise<T> {
   const key = Deno.env.get('STRIPE_SECRET_KEY');
   if (!key) throw new Error('billing_not_configured');
@@ -71,11 +74,15 @@ export async function stripe<T = Record<string, unknown>>(
       headers: {
         Authorization: `Bearer ${key}`,
         'Content-Type': 'application/x-www-form-urlencoded',
+        'Stripe-Version': STRIPE_VERSION,
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       },
       body: method === 'POST' ? body : undefined,
     },
   );
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message ?? `stripe_${res.status}`);
+  /* Only Stripe's error type and code are surfaced, never the request. */
+  if (!res.ok)
+    throw new Error(`stripe_${res.status}_${data?.error?.code ?? data?.error?.type ?? 'error'}`);
   return data as T;
 }

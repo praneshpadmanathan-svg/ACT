@@ -8,11 +8,11 @@
    have answered — and this is the machinery, plus the one thing that looks
    like progress and is not: the traveller you pick. */
 
-import { FREE_DAILY_LIMIT, useMembership } from '@/lib/membership';
+import { FREE_DAILY_LIMIT, useMembership, usePlanRow } from '@/lib/membership';
 import { useState } from 'react';
 import { hrefFor, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
-import { cloudEnabled } from '@/lib/supabase';
+import { cloudEnabled, paymentFailing } from '@/lib/supabase';
 import { downloadProgress } from '@/lib/exportData';
 import { cx } from '@/lib/utils';
 import { Page } from '@/components/Shell';
@@ -25,6 +25,8 @@ import { HeroChooser } from '@/game/HeroChooser';
 export function SettingsScreen() {
   const thisYear = new Date().getFullYear();
   const membership = useMembership();
+  const planRow = usePlanRow();
+  const failing = membership.plus && paymentFailing(planRow);
   const navigate = useNavigate();
   const {
     progress,
@@ -214,12 +216,16 @@ export function SettingsScreen() {
           <span className="hm-label">Your plan</span>
           <span className="set-plan-title">{membership.plus ? 'Plus' : 'Free'}</span>
           <span className="hm-small">
-            {membership.plus
-              ? 'No daily limit, and full four-section tests. Manage or cancel from here.'
-              : `${FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.`}
+            {failing
+              ? "Your last payment didn't go through. Update your card to keep Plus."
+              : membership.plus
+                ? 'No daily limit, and full four-section tests. Manage or cancel from here.'
+                : `${FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.`}
           </span>
         </span>
-        <span className="btn btn-primary">{membership.plus ? 'Manage' : 'See Plus'}</span>
+        <span className="btn btn-primary">
+          {failing ? 'Update card' : membership.plus ? 'Manage' : 'See Plus'}
+        </span>
       </a>
 
       {/* The explainer was reachable from the landing page and nowhere else,

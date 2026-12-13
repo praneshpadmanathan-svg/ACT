@@ -24,6 +24,11 @@ export default defineConfig({
        under scripts/, where the perfect36 importer's two content transforms
        live. Build tooling is normally left untested here because it fails
        loudly, but those two produce plausible-looking wrong content instead. */
-    include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.mjs'],
+    include: [
+      'src/**/*.test.ts',
+      'src/**/*.test.tsx',
+      'scripts/**/*.test.mjs',
+      'supabase/functions/**/*.test.ts',
+    ],
   },
 });

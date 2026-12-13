@@ -2250,6 +2250,10 @@ button.hm-card:hover {
   line-height: 1.5;
   color: oklch(0.88 0.08 calc(var(--h3) - 5));
 }
+.up-warn {
+  color: oklch(0.86 0.12 40);
+  font-weight: 600;
+}
 .up-table {
   border-radius: 1rem;
   overflow: hidden;

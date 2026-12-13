@@ -779,19 +779,27 @@ export interface PlanRow {
   plan: string;
   status: string;
   current_period_end: string | null;
+  cancel_at_period_end?: boolean;
 }
 
-/** True while a Plus row grants Plus: paid up, in a trial, or in Stripe's
- *  retry window after a failed renewal. A cancelled subscription keeps Plus
- *  until the end of the period that was paid for. */
+/** How long Plus outlasts a period end the server has not caught up with, so
+ *  a late webhook never locks out someone who has paid. */
+const GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** Whether a row grants Plus. Mirrors supabase/functions/_shared/billing.ts:
+ *  active, trialing and past_due (while Stripe retries the card) are Plus;
+ *  canceled, unpaid, incomplete and the rest are free. Someone who cancels
+ *  stays `active` until the period they paid for ends. */
 export function rowGrantsPlus(row: PlanRow | null, now = Date.now()): boolean {
   if (!row || row.plan !== 'plus') return false;
-  const paidThrough = row.current_period_end ? Date.parse(row.current_period_end) : null;
-  if (['active', 'trialing', 'past_due'].includes(row.status)) {
-    return paidThrough === null || paidThrough > now;
-  }
-  return row.status === 'canceled' && paidThrough !== null && paidThrough > now;
+  if (!['active', 'trialing', 'past_due'].includes(row.status)) return false;
+  const end = row.current_period_end ? Date.parse(row.current_period_end) : null;
+  return end === null || end + GRACE_MS > now;
 }
+
+/** The card was declined and Stripe is retrying it. */
+export const paymentFailing = (row: PlanRow | null) =>
+  row?.plan === 'plus' && row.status === 'past_due';
 
 /** The signed-in account's own entitlement row, or null. Readable only by
  *  its owner (RLS, migration 0008); written only by the Stripe webhook. */
@@ -802,7 +810,7 @@ export async function fetchPlan(): Promise<PlanRow | null> {
   if (!uid) return null;
   const { data, error } = await supabase
     .from('entitlements')
-    .select('plan, status, current_period_end')
+    .select('plan, status, current_period_end, cancel_at_period_end')
     .eq('user_id', uid)
     .maybeSingle();
   if (error) return null;
@@ -817,9 +825,15 @@ async function billingCall(name: 'create-checkout' | 'billing-portal'): Promise<
   if (!supabase) return { ok: false, reason: 'not_configured' };
   const { data: s } = await supabase.auth.getSession();
   if (!s.session) return { ok: false, reason: 'not_signed_in' };
-  const { data, error } = await supabase.functions.invoke<{ url?: string; error?: string }>(name, {
-    method: 'POST',
-  });
+  /* One id per click, reused on the retry below, so the server hands Stripe
+     the same idempotency key and gets the same session back, never two. */
+  const body = { request_id: crypto.randomUUID() };
+  const call = () =>
+    supabase!.functions.invoke<{ url?: string; error?: string }>(name, { method: 'POST', body });
+  let { data, error } = await call();
+  if (error && (error as { name?: string }).name === 'FunctionsFetchError') {
+    ({ data, error } = await call());
+  }
   if (data?.url) return { ok: true, url: data.url };
   /* A function that is not deployed yet answers 404; one without its Stripe
      secrets answers billing_not_configured. Both mean the same to a student. */

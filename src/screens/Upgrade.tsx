@@ -7,10 +7,15 @@ import { useEffect, useState } from 'react';
 import { Page } from '@/components/Shell';
 import { Button, SectionHeading } from '@/components/ui';
 import { Glyph } from '@/components/Icon';
-import { FREE_DAILY_LIMIT, refreshPlan, useMembership } from '@/lib/membership';
+import { FREE_DAILY_LIMIT, refreshPlan, useMembership, usePlanRow } from '@/lib/membership';
 import { hrefFor, navigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
-import { openBillingPortal, startCheckout, type BillingResult } from '@/lib/supabase';
+import {
+  openBillingPortal,
+  paymentFailing,
+  startCheckout,
+  type BillingResult,
+} from '@/lib/supabase';
 
 type Note = '' | 'working' | 'not_configured' | 'failed' | 'success' | 'cancelled' | 'pending';
 
@@ -40,7 +45,16 @@ const ROWS: { label: string; free: string; plus: string }[] = [
 
 export function UpgradeScreen() {
   const m = useMembership();
+  const row = usePlanRow();
   const { isGuest } = useStore();
+  const failing = m.plus && paymentFailing(row);
+  const endsOn =
+    m.plus && row?.cancel_at_period_end && row.current_period_end
+      ? new Date(row.current_period_end).toLocaleDateString(undefined, {
+          month: 'long',
+          day: 'numeric',
+        })
+      : null;
   const [note, setNote] = useState<Note>(() => {
     const c = checkoutParam();
     return c === 'success' ? 'pending' : c === 'cancelled' ? 'cancelled' : '';
@@ -99,15 +113,26 @@ export function UpgradeScreen() {
           <span className="hm-label">{m.plus ? 'Your plan' : 'Upgrade'}</span>
           <span className="up-plan-title">Plus</span>
           <span className="hm-small">No daily limit, and full four-section tests.</span>
+          {failing && (
+            <p className="up-note up-warn" role="alert">
+              Your last payment didn't go through. Update your card to keep Plus; Stripe will try
+              again in the meantime.
+            </p>
+          )}
+          {endsOn && !failing && (
+            <p className="up-note" role="status">
+              Plus is set to end on {endsOn}. You can turn it back on from Manage subscription.
+            </p>
+          )}
           {m.plus ? (
             <Button
-              variant="ghost"
+              variant={failing ? 'primary' : 'ghost'}
               size="lg"
               className="mt-5"
               disabled={note === 'working'}
               onClick={() => void go(openBillingPortal)}
             >
-              Manage subscription
+              {failing ? 'Update card' : 'Manage subscription'}
             </Button>
           ) : (
             <Button

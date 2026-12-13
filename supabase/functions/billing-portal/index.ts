@@ -1,13 +1,14 @@
-/* Open Stripe's customer portal for the signed-in caller, where they can
- * cancel, change card or see receipts. The terms promise cancelling from
- * Settings; this is what that button opens.
+/* Open Stripe's customer portal for the signed-in caller, where they change
+ * card, see invoices or cancel (at the end of the paid period). The customer
+ * is looked up from the caller's own account, never taken from the request.
  *
- * Deploy: npm run supabase:deploy-fn -- billing-portal
- * Needs STRIPE_SECRET_KEY, and the portal switched on once in Stripe
+ * Deploy: npm run supabase:deploy-billing
+ * Needs STRIPE_SECRET_KEY, and the portal set up once in Stripe
  * (Settings -> Billing -> Customer portal). */
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { allowedOrigin, cors, json, stripe } from '../_shared/stripe.ts';
+import { idempotencyKey, requestIdFrom } from '../_shared/billing.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
@@ -38,14 +39,19 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (!ent?.provider_customer_id) return json(req, 404, { error: 'no_subscription' });
 
+  const body = await req.json().catch(() => null);
+  const requestId = requestIdFrom(body) ?? crypto.randomUUID();
+
   try {
-    const portal = await stripe<{ url: string }>('billing_portal/sessions', {
-      customer: ent.provider_customer_id,
-      return_url: `${origin}/#/settings`,
-    });
+    const portal = await stripe<{ url: string }>(
+      'billing_portal/sessions',
+      { customer: ent.provider_customer_id, return_url: `${origin}/#/settings` },
+      'POST',
+      idempotencyKey.portal(who.user.id, requestId),
+    );
     return json(req, 200, { url: portal.url });
   } catch (e) {
-    console.error('portal failed', e);
+    console.error('portal failed', e instanceof Error ? e.message : 'unknown');
     return json(req, 502, { error: 'portal_failed' });
   }
 });
