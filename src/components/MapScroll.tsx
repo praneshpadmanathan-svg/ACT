@@ -19,7 +19,8 @@
    Reduced motion: no pinning and no camera. The map is shown in full colour
    with every caption listed beside it. */
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useScrub } from '@/lib/scrub';
 import { Art } from './Art';
 import { Button } from './ui';
 import { PATH_BY_ID } from '@/content/zones';
@@ -99,6 +100,8 @@ const STOPS: Stop[] = [
 ];
 
 const LAST = STOPS.length - 1;
+/* How far past a stop's edge, in stops, the scroll must go to change it. */
+const HOLD = 0.08;
 
 /* Where the camera looks at each step, and how close. The translate is
    clamped so the map's edge never comes into the frame. */
@@ -128,7 +131,7 @@ function cameraAt(p: number) {
 }
 
 const transformOf = (c: { x: number; y: number; z: number }) =>
-  `scale(${c.z.toFixed(4)}) translate(${c.x.toFixed(3)}%, ${c.y.toFixed(3)}%)`;
+  `scale(${c.z.toFixed(4)}) translate3d(${c.x.toFixed(3)}%, ${c.y.toFixed(3)}%, 0)`;
 
 function pieceState(index: number, step: number) {
   const at = index + 1;
@@ -138,7 +141,6 @@ function pieceState(index: number, step: number) {
 }
 
 export function MapScroll({ onBegin }: { onBegin: () => void }) {
-  const ref = useRef<HTMLElement | null>(null);
   const cameraRef = useRef<HTMLDivElement | null>(null);
   /* Read once at mount. This screen only ever renders in the browser. */
   const [still] = useState(
@@ -148,48 +150,28 @@ export function MapScroll({ onBegin }: { onBegin: () => void }) {
   );
   const [step, setStep] = useState(still ? LAST : 0);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || still) return;
-
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const rect = el.getBoundingClientRect();
-      const span = rect.height - window.innerHeight;
-      const p = span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0;
-      el.style.setProperty('--map-p', p.toFixed(4));
-      if (cameraRef.current) cameraRef.current.style.transform = transformOf(cameraAt(p));
-      setStep(Math.min(LAST, Math.floor(p * STOPS.length)));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-
-    let listening = false;
-    const io = new IntersectionObserver(([entry]) => {
-      const near = Boolean(entry?.isIntersecting);
-      if (near && !listening) {
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        listening = true;
-        onScroll();
-      } else if (!near && listening) {
-        window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('resize', onScroll);
-        listening = false;
-      }
-    });
-    io.observe(el);
-    measure();
-
-    return () => {
-      io.disconnect();
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [still]);
+  /* The map rides the same eased scroll as the rest of the page. It used to
+     read the raw scroll position, so each wheel notch jumped the camera while
+     everything around it glided, and the backdrop blur was redrawn on every
+     frame. Now the camera, the colour and the backdrop all follow one smooth
+     value. */
+  const stepRef = useRef(step);
+  const ref = useScrub<HTMLElement>('pin', (p, el) => {
+    if (still) return;
+    el.style.setProperty('--map-p', p.toFixed(4));
+    if (cameraRef.current) cameraRef.current.style.transform = transformOf(cameraAt(p));
+    /* A stop changes only once the scroll is clearly past its edge, so
+       resting near a boundary cannot flip a piece up and down. */
+    const pos = p * STOPS.length;
+    const cur = stepRef.current;
+    let next = cur;
+    if (pos >= cur + 1 + HOLD) next = Math.min(LAST, Math.floor(pos - HOLD));
+    else if (pos < cur - HOLD) next = Math.max(0, Math.floor(pos + HOLD));
+    if (next !== cur) {
+      stepRef.current = next;
+      setStep(next);
+    }
+  });
 
   /* The region list doubles as a way to jump to a stop. */
   const goTo = (target: number) => {

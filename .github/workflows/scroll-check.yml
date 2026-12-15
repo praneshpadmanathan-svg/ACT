@@ -52,6 +52,10 @@ jobs:
       - name: Walk the landing page
         run: node scripts/check-scroll.mjs
 
+      - name: Scroll smoothness
+        if: always()
+        run: node scripts/scroll-perf.mjs
+
       - name: Screenshots of the inside
         if: always()
         run: node scripts/shoot-inside.mjs
