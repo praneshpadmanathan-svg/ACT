@@ -70,7 +70,7 @@ export function Wizzy() {
       list.push(`<b>${progress.dayStreak}-day streak.</b> One question today keeps it burning.`);
     }
     list.push(
-      'Timed practice is where the climb is measured: the clock, the sections, and an estimated score at the end.',
+      'The Timed tests page is where the climb is measured: the clock, the sections, and an estimated score at the end.',
     );
     return list;
   }, [

@@ -230,7 +230,7 @@ function ToolsVisual() {
     },
     {
       glyph: 'crown',
-      name: 'Timed practice',
+      name: 'Timed tests',
       line: 'A clock and a score report',
       figure: 'Scored 1 to 36',
     },

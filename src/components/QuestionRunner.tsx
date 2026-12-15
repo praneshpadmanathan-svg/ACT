@@ -318,7 +318,12 @@ export function QuestionRunner({
   return (
     <div>
       {/* ------------------------------------------------------------- HUD */}
-      <div className="panel relative mb-5 p-4 sm:p-5">
+      {/* `z-20`: `.panel` blurs its backdrop, which makes it its own stacking
+          context, so the scratch paper and calculator that drop down from it
+          could never rise above the question below — they opened underneath
+          it. Lifting the whole header (still under the app bar's z-40) fixes
+          both tools at once. */}
+      <div className="panel relative z-20 mb-5 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="min-w-0">
             <h1 className="heading truncate text-[15px]" style={{ color: accent }}>

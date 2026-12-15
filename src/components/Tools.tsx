@@ -241,23 +241,48 @@ function Calculator() {
 
 /* -------------------------------------------------------------- scratchpad */
 
-function Scratchpad() {
+export function Scratchpad({
+  fill = false,
+}: {
+  /** Grow the paper to the height it is given (the phone sheet) instead of a
+      fixed eleven rows, so Clear is never pushed below the sheet's edge. */
+  fill?: boolean;
+}) {
   const [text, setText] = useState(() => readRaw(SCRATCH_KEY) ?? '');
+  const latest = useRef(text);
+  const saved = useRef(text);
 
   /* Written on a debounce rather than on every keystroke. A student working
      out a long division writes fast, and `storage.ts` has to serialise and
      re-enter localStorage on each one. */
   useEffect(() => {
-    const id = window.setTimeout(() => writeRaw(SCRATCH_KEY, text), 400);
+    latest.current = text;
+    const id = window.setTimeout(() => {
+      writeRaw(SCRATCH_KEY, text);
+      saved.current = text;
+    }, 400);
     return () => window.clearTimeout(id);
   }, [text]);
 
+  /* …but the debounce used to be the only write. Closing the paper, switching
+     to the calculator, moving to the next section or finishing the drill
+     within 400ms of the last keystroke unmounted this component, cancelled
+     the pending write, and the last few characters — or a Clear — were gone
+     the next time the paper opened. Whatever has not been saved is saved on
+     the way out. */
+  useEffect(
+    () => () => {
+      if (latest.current !== saved.current) writeRaw(SCRATCH_KEY, latest.current);
+    },
+    [],
+  );
+
   return (
-    <div>
-      <label
-        htmlFor="scratch-paper"
-        className="mb-2 block font-script text-[10.5px] uppercase tracking-[0.14em] text-ink-faint"
-      >
+    <div className={cx(fill && 'flex h-full min-h-0 flex-col')}>
+      {/* The panel's own header already says "Scratch paper"; a second,
+          visible label right under it read as a stutter. Kept for screen
+          readers, which announce the textarea by it. */}
+      <label htmlFor="scratch-paper" className="sr-only">
         Scratch paper
       </label>
       <textarea
@@ -265,20 +290,27 @@ function Scratchpad() {
         value={text}
         onChange={(e) => setText(e.target.value)}
         spellCheck={false}
-        rows={11}
+        rows={fill ? 4 : 11}
         placeholder={'Work it out here.\n\n2x + 6 = 18\n2x = 12\nx = 6'}
-        className="w-full resize-none rounded-lg border-2 border-paper-edge bg-paper px-3.5 py-3
-                   font-mono text-base leading-relaxed text-ink sm:text-[13.5px]
-                   placeholder:text-ink-soft focus:border-gold-deep"
+        className={cx(
+          `w-full resize-none rounded-lg border-2 border-paper-edge bg-paper px-3.5 py-3
+           font-mono text-base leading-relaxed text-ink sm:text-[13.5px]
+           placeholder:text-ink-soft focus:border-gold-deep`,
+          fill && 'min-h-[6rem] flex-1',
+        )}
       />
-      <div className="mt-2 flex items-center justify-between">
+      <div className="mt-2 flex flex-none items-center justify-between gap-3">
         <p className="font-read text-[11.5px] text-ink-faint">
           Kept until you clear it, across every question.
         </p>
         <button
           type="button"
-          onClick={() => setText('')}
-          className="font-script text-[11px] uppercase tracking-[0.14em] text-ink-faint transition-colors hover:text-gold"
+          onClick={() => {
+            setText('');
+            writeRaw(SCRATCH_KEY, '');
+            saved.current = '';
+          }}
+          className="flex-none font-script text-[11px] uppercase tracking-[0.14em] text-ink-faint transition-colors hover:text-gold"
         >
           Clear
         </button>
@@ -312,6 +344,30 @@ function useSheetLayout() {
   return narrow;
 }
 
+/* How far the on-screen keyboard has pushed into the bottom of the screen,
+   and how much visible height is left above it, while `active`. `null` when
+   no keyboard is up (or the browser has no visualViewport to ask). */
+function useKeyboardInset(active: boolean) {
+  const [inset, setInset] = useState<{ bottom: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = typeof window === 'undefined' ? undefined : window.visualViewport;
+    if (!active || !vv) return;
+    const sync = () => {
+      const bottom = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+      /* Under ~80px is browser chrome sliding about, not a keyboard. */
+      setInset(bottom > 80 ? { bottom: Math.round(bottom), height: vv.height } : null);
+    };
+    sync();
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    return () => {
+      vv.removeEventListener('resize', sync);
+      vv.removeEventListener('scroll', sync);
+    };
+  }, [active]);
+  return active ? inset : null;
+}
+
 /**
  * The tools the real exam permits, as two labelled controls.
  *
@@ -341,6 +397,7 @@ export function ToolDock({
   const openerRef = useRef<HTMLElement | null>(null);
   const inline = placement === 'inline';
   const sheet = useSheetLayout() && inline;
+  const keyboard = useKeyboardInset(!!open && sheet);
 
   /* Deliberately **not** `useDialogFocus`.
    *
@@ -361,9 +418,18 @@ export function ToolDock({
     /* The calculator's key handler sits on its own element, and key events
        bubble up, never down — focusing the panel left "your keyboard works
        too" untrue until a button had been clicked. */
+    /* Scratch paper takes the caret straight away on a desktop, so you can
+       open it and write; before, focus landed on the panel and the first
+       keystrokes went nowhere until you clicked into the paper. Not on the
+       phone sheet, where focusing the textarea would throw the on-screen
+       keyboard over the question the moment the sheet opened. */
     const focusIn = () =>
       (
-        panelRef.current?.querySelector<HTMLElement>('[role="application"]') ?? panelRef.current
+        panelRef.current?.querySelector<HTMLElement>(
+          inline && window.matchMedia?.(SHEET_QUERY).matches
+            ? '[role="application"]'
+            : '[role="application"], textarea',
+        ) ?? panelRef.current
       )?.focus({ preventScroll: true });
     const raf = window.requestAnimationFrame(focusIn);
     const fallback = window.setTimeout(focusIn, 120);
@@ -378,7 +444,7 @@ export function ToolDock({
       window.removeEventListener('keydown', onKey);
       openerRef.current?.focus?.({ preventScroll: true });
     };
-  }, [open]);
+  }, [open, inline]);
 
   /* A sheet over the bottom of the screen has to leave the page able to
      scroll the last choice up above it, or the sheet just moves the problem
@@ -402,7 +468,7 @@ export function ToolDock({
     };
   }, [open, sheet]);
 
-  const content = open === 'calculator' ? <Calculator /> : <Scratchpad />;
+  const content = open === 'calculator' ? <Calculator /> : <Scratchpad fill={sheet} />;
 
   const panel = open && (
     <div
@@ -417,13 +483,37 @@ export function ToolDock({
            clear the content beneath it; cornered, it stacks above the buttons
            in the dock's own flex column. */
         !sheet && 'w-[min(20rem,calc(100vw-2rem))]',
-        inline && !sheet && 'absolute right-0 top-[calc(100%+0.6rem)] z-50',
+        /* Opaque here: the header it hangs from blurs what is behind it, and
+           that blur is the edge of what this panel can blur, so at 90% the
+           question text showed through the paper. */
+        inline && !sheet && 'absolute right-0 top-[calc(100%+0.6rem)] z-50 bg-leather-850',
         /* The phone sheet: full width, at most 45% of the screen, with the
            header pinned and only the tool scrolling beneath it so Close never
            scrolls out of reach. */
         sheet && 'fixed inset-x-0 bottom-0 z-[90] flex max-h-[45vh] flex-col rounded-b-none',
+        /* Scratch paper gets the sheet's full height, so the paper is a
+           useful size and its Clear button sits inside the sheet rather than
+           below a fixed eleven-row box that ran past the 45% limit. */
+        sheet && open === 'scratch' && 'h-[45vh]',
       )}
-      style={sheet ? { paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' } : undefined}
+      style={
+        sheet
+          ? {
+              paddingBottom: keyboard ? '0.75rem' : 'max(1rem, env(safe-area-inset-bottom))',
+              /* Lift the sheet above the on-screen keyboard. Phones overlay
+                 the keyboard on the page rather than shrinking it, so a sheet
+                 pinned to the bottom sat behind the keyboard while you typed
+                 on it — you could not see what you were writing. */
+              ...(keyboard
+                ? {
+                    bottom: `${keyboard.bottom}px`,
+                    height: `${Math.round(keyboard.height * 0.6)}px`,
+                    maxHeight: `${Math.round(keyboard.height * 0.6)}px`,
+                  }
+                : {}),
+            }
+          : undefined
+      }
     >
       <div className="mb-3 flex flex-none items-center justify-between">
         <span className="font-script text-[11px] uppercase tracking-[0.16em] text-gold">

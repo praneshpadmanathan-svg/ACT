@@ -355,7 +355,7 @@ export const QUESTS: Quest[] = [
         {
           lines: [
             'Halfway. The second half rewards <b>pace</b> as much as knowledge — knowing an answer slowly is worth nothing on the day.',
-            'Sit a <i>single</i> timed section in Timed practice. Not all four. It will tell you more than a week of practice with no clock on it.',
+            'Sit a <i>single</i> timed section in Timed tests. Not all four. It will tell you more than a week of practice with no clock on it.',
           ],
         },
       ],

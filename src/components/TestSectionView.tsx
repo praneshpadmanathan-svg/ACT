@@ -75,6 +75,17 @@ export function TestSectionView({
       const cur = all[qid] ?? [];
       return { ...all, [qid]: cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key] };
     });
+  /* Marking a choice always brings it back if it was crossed out, whichever
+     way it was marked. The keyboard path used to skip this, so a choice
+     picked with its letter key stayed in the crossed-out list and reappeared
+     struck through the moment you changed your answer. */
+  const pick = (qid: string, key: string) => {
+    sfx.select();
+    setStruck((all) =>
+      all[qid]?.includes(key) ? { ...all, [qid]: all[qid].filter((k) => k !== key) } : all,
+    );
+    onSelect(qid, key);
+  };
   const choiceEls = useRef<Record<string, HTMLButtonElement | null>>({});
   /* The HUD, which is where a question begins. */
   const topRef = useRef<HTMLDivElement>(null);
@@ -127,8 +138,7 @@ export function TestSectionView({
       const idx = letter >= 0 ? letter : digit;
       if (idx >= 0 && idx < question.choices.length) {
         e.preventDefault();
-        sfx.select();
-        onSelect(question.id, question.choices[idx]!.key);
+        pick(question.id, question.choices[idx]!.key);
       }
     };
     window.addEventListener('keydown', handler);
@@ -159,7 +169,12 @@ export function TestSectionView({
       )}
 
       {/* ------------------------------------------------------------- HUD */}
-      <div ref={topRef} className="panel relative mb-5 scroll-mt-32 p-4 sm:p-5">
+      {/* `z-20`: `.panel` blurs its backdrop, which makes it its own stacking
+          context, so the scratch paper and calculator that drop down from it
+          could never rise above the question below — they opened underneath
+          it. Lifting the whole header (still under the app bar's z-40) fixes
+          both tools at once. */}
+      <div ref={topRef} className="panel relative z-20 mb-5 scroll-mt-32 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div className="min-w-0">
             <h1 className="heading truncate text-[15px]" style={{ color: accent }}>
@@ -247,11 +262,7 @@ export function TestSectionView({
                         isChosen && 'choice-selected',
                         isStruck && 'choice-struck',
                       )}
-                      onClick={() => {
-                        sfx.select();
-                        if (isStruck) toggleStrike(question.id, choice.key);
-                        onSelect(question.id, choice.key);
-                      }}
+                      onClick={() => pick(question.id, choice.key)}
                       onKeyDown={(e) => {
                         const step =
                           e.key === 'ArrowDown' || e.key === 'ArrowRight'
@@ -385,7 +396,7 @@ export function TestSectionView({
       {confirm === 'exit' && (
         <ConfirmDialog
           title="Exit the test?"
-          body="Your progress in this test will be saved for 24 hours, and you can resume from Timed practice. The section clock keeps running while you are away, as it would on the real ACT."
+          body="Your progress in this test will be saved for 24 hours, and you can resume from Timed tests. The section clock keeps running while you are away, as it would on the real ACT."
           confirmLabel="Exit and save"
           cancelLabel="Stay"
           onConfirm={() => {

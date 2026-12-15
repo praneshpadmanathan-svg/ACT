@@ -503,7 +503,7 @@ function TestSession({ config }: { config: string }) {
           detail="Pick a test from the list."
           action={
             <Button variant="primary" onClick={() => navigate({ name: 'tests' })}>
-              Back to Timed practice
+              Back to Timed tests
             </Button>
           }
         />
@@ -1058,7 +1058,7 @@ export function ReportScreen({ id }: { id: string }) {
           detail="That test result is not saved on this device."
           action={
             <Button variant="primary" onClick={() => navigate({ name: 'tests' })}>
-              Back to Timed practice
+              Back to Timed tests
             </Button>
           }
         />
