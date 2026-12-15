@@ -19,7 +19,7 @@
 import type { SectionId } from '@/types';
 import type { AnswerRecord, RunnableQuestion } from '@/components/QuestionRunner';
 import { readRaw, removeRaw, writeRaw } from './storage';
-import { TEST_PLAN, withAllowance } from './testPlan';
+import { planFor, withAllowance } from './testPlan';
 
 export const TEST_SESSION_KEY = 'act-command:test-session:v1';
 
@@ -71,8 +71,8 @@ export interface TestSession {
 
 export const emptyProgress = (): SectionProgress => ({ answers: {}, flags: [], cursor: 0, ms: {} });
 
-export const sectionLimitMs = (section: SectionId, allowance: number) =>
-  withAllowance(TEST_PLAN[section].minutes, allowance) * 60_000;
+export const sectionLimitMs = (section: SectionId, allowance: number, config = 'full') =>
+  withAllowance(planFor(config)[section].minutes, allowance) * 60_000;
 
 export function createSession(args: {
   config: string;
@@ -94,7 +94,7 @@ export function createSession(args: {
     stage: {
       kind: 'section',
       index: 0,
-      deadline: now + sectionLimitMs(first, allowance),
+      deadline: now + sectionLimitMs(first, allowance, args.config),
       startedAt: now,
     },
     progress: Object.fromEntries(sections.map((id) => [id, emptyProgress()])),
@@ -207,7 +207,7 @@ export function startNextSection(s: TestSession, now: number): TestSession {
     stage: {
       kind: 'section',
       index,
-      deadline: now + sectionLimitMs(id, s.allowance),
+      deadline: now + sectionLimitMs(id, s.allowance, s.config),
       startedAt: now,
     },
   };

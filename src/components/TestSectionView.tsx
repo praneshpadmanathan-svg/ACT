@@ -66,6 +66,15 @@ export function TestSectionView({
   onExit,
 }: Props) {
   const [confirm, setConfirm] = useState<Confirm>(null);
+  /* Answer eliminator, as on the digital ACT: cross out a choice you have
+     ruled out. It is a note to yourself, so it is kept for this section only
+     and never scored. Marking a crossed-out choice brings it back. */
+  const [struck, setStruck] = useState<Record<string, string[]>>({});
+  const toggleStrike = (qid: string, key: string) =>
+    setStruck((all) => {
+      const cur = all[qid] ?? [];
+      return { ...all, [qid]: cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key] };
+    });
   const choiceEls = useRef<Record<string, HTMLButtonElement | null>>({});
   /* The HUD, which is where a question begins. */
   const topRef = useRef<HTMLDivElement>(null);
@@ -220,43 +229,72 @@ export function TestSectionView({
             >
               {question.choices.map((choice, i) => {
                 const isChosen = choice.key === chosen;
+                const isStruck = !isChosen && (struck[question.id] ?? []).includes(choice.key);
+                const letter = 'ABCD'[i] ?? choice.key;
                 return (
-                  <button
-                    key={choice.key}
-                    ref={(el) => {
-                      choiceEls.current[choice.key] = el;
-                    }}
-                    type="button"
-                    role="radio"
-                    aria-checked={isChosen}
-                    tabIndex={(chosen ? isChosen : i === 0) ? 0 : -1}
-                    className={cx('choice', isChosen && 'choice-selected')}
-                    onClick={() => {
-                      sfx.select();
-                      onSelect(question.id, choice.key);
-                    }}
-                    onKeyDown={(e) => {
-                      const step =
-                        e.key === 'ArrowDown' || e.key === 'ArrowRight'
-                          ? 1
-                          : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
-                            ? -1
-                            : 0;
-                      if (!step) return;
-                      /* Inside the group the arrows move between options, as in
+                  <div key={choice.key} className="choice-row">
+                    <button
+                      key={choice.key}
+                      ref={(el) => {
+                        choiceEls.current[choice.key] = el;
+                      }}
+                      type="button"
+                      role="radio"
+                      aria-checked={isChosen}
+                      tabIndex={(chosen ? isChosen : i === 0) ? 0 : -1}
+                      className={cx(
+                        'choice',
+                        isChosen && 'choice-selected',
+                        isStruck && 'choice-struck',
+                      )}
+                      onClick={() => {
+                        sfx.select();
+                        if (isStruck) toggleStrike(question.id, choice.key);
+                        onSelect(question.id, choice.key);
+                      }}
+                      onKeyDown={(e) => {
+                        const step =
+                          e.key === 'ArrowDown' || e.key === 'ArrowRight'
+                            ? 1
+                            : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+                              ? -1
+                              : 0;
+                        if (!step) return;
+                        /* Inside the group the arrows move between options, as in
                          every radio group; preventDefault keeps the page-level
                          ←/→ from also changing the question. */
-                      e.preventDefault();
-                      const n = question.choices.length;
-                      const next = question.choices[(i + step + n) % n]!;
-                      choiceEls.current[next.key]?.focus();
-                    }}
-                  >
-                    <span className="choice-key">{'ABCD'[i] ?? choice.key}</span>
-                    <RichText as="span" format={choice.format} className="min-w-0 flex-1">
-                      {choice.text}
-                    </RichText>
-                  </button>
+                        e.preventDefault();
+                        const n = question.choices.length;
+                        const next = question.choices[(i + step + n) % n]!;
+                        choiceEls.current[next.key]?.focus();
+                      }}
+                    >
+                      <span className="choice-key">{letter}</span>
+                      <RichText as="span" format={choice.format} className="min-w-0 flex-1">
+                        {choice.text}
+                      </RichText>
+                    </button>
+                    <button
+                      type="button"
+                      className={cx('choice-strike', isStruck && 'is-on')}
+                      aria-pressed={isStruck}
+                      aria-label={
+                        isStruck ? `Bring back choice ${letter}` : `Cross out choice ${letter}`
+                      }
+                      title={isStruck ? 'Bring back' : 'Cross out'}
+                      disabled={isChosen}
+                      onClick={() => toggleStrike(question.id, choice.key)}
+                    >
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                        <path
+                          d="M6 6l12 12M18 6L6 18"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
                 );
               })}
             </div>

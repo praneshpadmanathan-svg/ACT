@@ -3,12 +3,30 @@ import type { SectionId } from '@/types';
 /* Section lengths, scaled to what the bank can actually supply. The real ACT
    is longer; these keep the pacing pressure honest without inventing
    questions that do not exist. */
-export const TEST_PLAN: Record<SectionId, { questions: number; minutes: number }> = {
+export type TestPlan = Record<SectionId, { questions: number; minutes: number }>;
+
+export const TEST_PLAN: TestPlan = {
   english: { questions: 25, minutes: 18 },
   math: { questions: 22, minutes: 25 },
   reading: { questions: 18, minutes: 20 },
   science: { questions: 20, minutes: 20 },
 };
+
+/* The Enhanced ACT itself: the same counts and minutes as test day, so a
+   student can sit a complete rehearsal. 171 questions, 165 minutes. */
+export const FULL_LENGTH: TestPlan = {
+  english: { questions: 50, minutes: 35 },
+  math: { questions: 45, minutes: 50 },
+  reading: { questions: 36, minutes: 40 },
+  science: { questions: 40, minutes: 40 },
+};
+
+/** The route config for the full-length test. 'full' stays the shorter set. */
+export const REAL_CONFIG = 'real';
+
+/** Which plan a test route runs on. */
+export const planFor = (config: string): TestPlan =>
+  config === REAL_CONFIG ? FULL_LENGTH : TEST_PLAN;
 
 /* Extended time.
  *

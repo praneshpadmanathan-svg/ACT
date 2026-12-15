@@ -1462,6 +1462,29 @@
       var(--e-lifted),
       inset 0 0 0 1px rgba(212, 160, 23, 0.45);
   }
+  /* The answer eliminator beside each choice in a timed section. */
+  .choice-row {
+    @apply flex items-stretch gap-2;
+  }
+  .choice-strike {
+    @apply flex w-10 flex-none items-center justify-center rounded-lg border border-paper-edge
+           bg-paper-light text-ink-faint transition-colors;
+  }
+  .choice-strike:hover:not(:disabled) {
+    @apply border-paper-deep text-ink;
+  }
+  .choice-strike.is-on {
+    @apply border-blood-text text-blood-text;
+  }
+  .choice-strike:disabled {
+    @apply opacity-40;
+  }
+  .choice-struck {
+    @apply opacity-55;
+  }
+  .choice-struck > span:last-child {
+    @apply line-through decoration-2;
+  }
   .choice-selected .choice-key {
     @apply border-gold-deep text-[#2a2008];
     background: radial-gradient(circle at 34% 28%, #f4d37a, #c79a1e);
