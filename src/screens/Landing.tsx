@@ -161,8 +161,8 @@ const FEATURES: { id: string; glyph: GlyphName; title: ReactNode; detail: ReactN
     title: 'Timed practice measures you',
     detail: (
       <>
-        A shorter, <Hl tone="cream">timed</Hl> practice test and a scored report that{' '}
-        <Hl>names the topics</Hl> costing you points.
+        A <Hl tone="cream">full-length</Hl> test at real ACT timing, or a shorter set, then a scored
+        report that <Hl>names the topics</Hl> costing you points.
       </>
     ),
   },

@@ -20,7 +20,8 @@ import { useStore } from '@/lib/store';
 import { usePrefs } from '@/lib/prefs';
 import { Glyph } from '@/components/Icon';
 import { Vista } from '@/components/Vista';
-import { TEST_PLAN, withAllowance } from '@/lib/testPlan';
+import { drawTestQuestions } from '@/lib/testDraw';
+import { FULL_LENGTH, REAL_CONFIG, TEST_PLAN, planFor, withAllowance } from '@/lib/testPlan';
 import {
   addTime,
   clearSession,
@@ -57,7 +58,7 @@ import {
   type Pacing,
 } from '@/lib/progress';
 import { sfx } from '@/lib/sfx';
-import { formatClock, formatRelative, shuffle, titleCase } from '@/lib/utils';
+import { formatClock, formatRelative, titleCase } from '@/lib/utils';
 import type { SectionId, TestResult } from '@/types';
 import { Page } from '@/components/Shell';
 import { Button, EmptyState, ProgressBar, SectionHeading } from '@/components/ui';
@@ -101,6 +102,11 @@ function TestsBoard() {
     (n, p) => n + withAllowance(p.minutes, allowance),
     0,
   );
+  const realQuestions = Object.values(FULL_LENGTH).reduce((n, p) => n + p.questions, 0);
+  const realMinutes = Object.values(FULL_LENGTH).reduce(
+    (n, p) => n + withAllowance(p.minutes, allowance),
+    0,
+  );
 
   return (
     <Page className="tt">
@@ -108,7 +114,7 @@ function TestsBoard() {
         eyebrow="Practice under the clock"
         title="Timed tests"
         scene="tower"
-        detail="Shorter timed sets that build test-day pace. When you finish you get an estimated score and a report on where the points went."
+        detail="Shorter timed sets to build pace, or a full-length test at test-day timing. When you finish you get an estimated score and a report on where the points went."
       />
 
       <ResumeCard />
@@ -169,6 +175,24 @@ function TestsBoard() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="hm-banner mb-4">
+        <span className="min-w-0 flex-[1_1_16rem]">
+          <span className="hm-banner-title">Full-length practice test</span>
+          <span className="hm-small">
+            The real Enhanced ACT, start to finish: {realQuestions} questions in {realMinutes}{' '}
+            minutes, with the same section lengths and timing as test day.
+          </span>
+        </span>
+        <Button
+          onClick={() => {
+            sfx.select();
+            navigate({ name: 'test', config: REAL_CONFIG });
+          }}
+        >
+          Take it
+        </Button>
       </div>
 
       <div className="hm-banner mb-10">
@@ -271,7 +295,7 @@ function ResumeCard() {
   return (
     <div className="hm-banner tt-resume mb-6">
       <div className="min-w-0 flex-[1_1_16rem]">
-        <span className="hm-banner-title">Resume {testName(saved.sections)}</span>
+        <span className="hm-banner-title">Resume {testName(saved.sections, saved.config)}</span>
         <span className="hm-small">{status}</span>
       </div>
       <div className="flex w-full gap-2.5 sm:w-auto">
@@ -324,7 +348,8 @@ export function TestRunner({ config }: { config: string }) {
 /** True for an id the library still has. Needs nothing loaded. */
 const questionExists = (qid: string) => !!locateQuestion(qid);
 
-function testName(sections: SectionId[]): string {
+function testName(sections: SectionId[], config = 'full'): string {
+  if (config === REAL_CONFIG) return 'Full-length practice test';
   return sections.length === 4 ? 'Four-section practice' : `${soleSectionName(sections)} section`;
 }
 
@@ -336,7 +361,7 @@ function TestSession({ config }: { config: string }) {
 
   const sectionIds = useMemo<SectionId[]>(
     () =>
-      config === 'full'
+      config === 'full' || config === REAL_CONFIG
         ? (SECTIONS.map((s) => s.id) as SectionId[])
         : SECTIONS.some((s) => s.id === config)
           ? [config as SectionId]
@@ -345,6 +370,7 @@ function TestSession({ config }: { config: string }) {
   );
   /* Before any state or clock below, so suspending discards nothing. */
   useContent({ sections: sectionIds });
+  const plan = planFor(config);
 
   /* A saved attempt at this same test is picked straight back up: this is
      the path a reload, a discarded background tab and the Resume button all
@@ -408,12 +434,13 @@ function TestSession({ config }: { config: string }) {
   const drawnIds = useMemo(() => {
     const out: Partial<Record<SectionId, string[]>> = {};
     for (const id of sectionIds) {
-      out[id] = shuffle(questionsFor(id).filter((q) => !q.practiceOnly))
-        .slice(0, TEST_PLAN[id].questions)
-        .map((q) => q.id);
+      out[id] = drawTestQuestions(
+        questionsFor(id).filter((q) => !q.practiceOnly),
+        plan[id].questions,
+      ).map((q) => q.id);
     }
     return out;
-  }, [sectionIds]);
+  }, [sectionIds, plan]);
   const questionIds = session?.questionIds ?? drawnIds;
   const questionsBySection = useMemo(() => {
     const out: Partial<Record<SectionId, RunnableQuestion[]>> = {};
@@ -555,9 +582,9 @@ function TestSession({ config }: { config: string }) {
   /* ------------------------------------------------------------- brief */
 
   if (phase === 'brief') {
-    const totalQuestions = sectionIds.reduce((n, id) => n + TEST_PLAN[id].questions, 0);
+    const totalQuestions = sectionIds.reduce((n, id) => n + plan[id].questions, 0);
     const totalMinutes = sectionIds.reduce(
-      (n, id) => n + withAllowance(TEST_PLAN[id].minutes, allowance),
+      (n, id) => n + withAllowance(plan[id].minutes, allowance),
       0,
     );
     const replacing = saved && saved.config !== config ? saved : null;
@@ -566,7 +593,7 @@ function TestSession({ config }: { config: string }) {
       <Page>
         <div className="mx-auto max-w-lg">
           <div className="panel p-7 text-center sm:p-9">
-            <h1 className="heading text-[15px] text-blood-text">{testName(sectionIds)}</h1>
+            <h1 className="heading text-[15px] text-blood-text">{testName(sectionIds, config)}</h1>
 
             <dl className="mt-7 space-y-2.5 text-left">
               {sectionIds.map((id) => (
@@ -581,8 +608,7 @@ function TestSession({ config }: { config: string }) {
                     {SECTION_BY_ID[id].name}
                   </dt>
                   <dd className="num text-[17px] text-parchment">
-                    {TEST_PLAN[id].questions} q · {withAllowance(TEST_PLAN[id].minutes, allowance)}{' '}
-                    min
+                    {plan[id].questions} q · {withAllowance(plan[id].minutes, allowance)} min
                   </dd>
                 </div>
               ))}
@@ -604,8 +630,8 @@ function TestSession({ config }: { config: string }) {
 
             {replacing && (
               <p className="mt-3 text-[13px] leading-relaxed text-gold">
-                You have a {testName(replacing.sections).toLowerCase()} test in progress. Starting
-                this one replaces it.
+                You have a {testName(replacing.sections, replacing.config).toLowerCase()} test in
+                progress. Starting this one replaces it.
               </p>
             )}
 
@@ -693,8 +719,8 @@ function TestSession({ config }: { config: string }) {
             <p className="mt-5 text-[15px] leading-relaxed text-parchment-dim">
               Next up:{' '}
               <b style={{ color: SECTION_BY_ID[nextId].color }}>{SECTION_BY_ID[nextId].name}</b> —{' '}
-              {TEST_PLAN[nextId].questions} questions in{' '}
-              {withAllowance(TEST_PLAN[nextId].minutes, allowance)} minutes.
+              {plan[nextId].questions} questions in {withAllowance(plan[nextId].minutes, allowance)}{' '}
+              minutes.
             </p>
             <p className="mt-3 text-[14px] text-ink-faint">The clock starts when you continue.</p>
             <Button
@@ -743,7 +769,7 @@ function TestSession({ config }: { config: string }) {
         subtitle={`Section ${stageIndex + 1} of ${sectionIds.length}`}
         accent={SECTION_BY_ID[sectionId].color}
         deadline={deadline}
-        limitSec={sectionLimitMs(sectionId, session.allowance) / 1000}
+        limitSec={sectionLimitMs(sectionId, session.allowance, session.config) / 1000}
         notice={notice?.on === 'section' ? notice.text : null}
         onSelect={(qid, key) => edit((s) => selectAnswer(s, qid, key))}
         onFlag={(qid) => edit((s) => toggleFlag(s, qid))}

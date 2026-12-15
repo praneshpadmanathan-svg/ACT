@@ -30,16 +30,11 @@ import { sfx } from '@/lib/sfx';
 import { LinkButton } from '@/components/ui';
 import { Glyph } from '@/components/Icon';
 import { Art } from '@/components/Art';
-import { TEST_PLAN } from '@/lib/testPlan';
+import { FULL_LENGTH, TEST_PLAN } from '@/lib/testPlan';
 
 /* Real ACT section lengths, for the honest comparison against ours. Public
    information, from ACT's own test description. */
-const REAL_TEST: Record<string, { questions: number; minutes: number }> = {
-  english: { questions: 50, minutes: 35 },
-  math: { questions: 45, minutes: 50 },
-  reading: { questions: 36, minutes: 40 },
-  science: { questions: 40, minutes: 40 },
-};
+const REAL_TEST: Record<string, { questions: number; minutes: number }> = FULL_LENGTH;
 
 /** Ours — the same object the timed practice screen runs, so the two cannot disagree. */
 const OUR_TEST: Record<string, { questions: number; minutes: number }> = TEST_PLAN;
@@ -250,17 +245,17 @@ const ENTRIES: Entry[] = [
           score even there.
         </P>
         <P>
-          Two more reasons to hold it loosely. The mock sections here are shorter than the real
-          ones, and a shorter test measures less precisely — one unlucky question moves a short
-          section's score more than it would move a long one:
+          The shorter timed sets measure less precisely than the real sections, because one unlucky
+          question moves a short section's score more than a long one. The full-length practice test
+          matches test day exactly, so its estimate is the one to trust most:
         </P>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse font-read text-[0.98rem] text-ink">
             <thead>
               <tr className="border-b border-paper-edge text-left">
                 <Th>Section</Th>
-                <Th>Here</Th>
-                <Th>Real ACT</Th>
+                <Th>Shorter set</Th>
+                <Th>Full-length test (same as the real ACT)</Th>
               </tr>
             </thead>
             <tbody>
@@ -283,9 +278,9 @@ const ENTRIES: Entry[] = [
           </table>
         </div>
         <P>
-          The per-question pace is deliberately the same, so pacing practice transfers. Stamina does
-          not — sitting a real ACT is closer to three hours, and there is no substitute for having
-          done that once before you do it for real.
+          The per-question pace is the same in both, so pacing practice transfers. Stamina does not:
+          the real ACT takes close to three hours, so sit the full-length test here at least once
+          before you take the real one.
         </P>
         <P>
           The percentile the score report shows is from published ACT tables and is always
