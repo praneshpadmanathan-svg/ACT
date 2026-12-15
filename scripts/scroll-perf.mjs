@@ -13,7 +13,7 @@
 
      npx vite build && node scripts/scroll-perf.mjs  */
 
-/* global window, document, performance, requestAnimationFrame, getComputedStyle, MutationObserver, PerformanceObserver */
+/* global window, document, requestAnimationFrame, getComputedStyle, MutationObserver */
 
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';

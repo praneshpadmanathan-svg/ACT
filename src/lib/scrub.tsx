@@ -50,8 +50,27 @@ let listening = false;
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
+/* An 'enter' element usually moves itself with its own `--p` (it rises into
+   place), and the rect includes that movement. Measured as is, the element's
+   own rise fed back into its progress, so a reveal crept and overshot instead
+   of following the page. Its own translate is taken back out here. */
+function ownShift(el: HTMLElement) {
+  const t = getComputedStyle(el).transform;
+  if (!t || t === 'none') return 0;
+  const m = /^matrix(?:3d)?\((.+)\)$/.exec(t);
+  if (!m) return 0;
+  const v = m[1]!.split(',').map(Number);
+  const y = v.length === 16 ? v[13] : v[5];
+  return Number.isFinite(y) ? (y as number) : 0;
+}
+
 function measure(e: Entry, vh: number) {
   const r = e.el.getBoundingClientRect();
+  if (e.mode === 'enter') {
+    /* Far off screen nothing moves, so skip the style read. */
+    if (r.top > vh * 1.5 || r.bottom < -vh * 0.5) return (vh - r.top) / (vh * 0.55);
+    return (vh - (r.top - ownShift(e.el))) / (vh * 0.55);
+  }
   if (e.mode === 'pin') {
     const span = r.height - vh;
     return span > 0 ? -r.top / span : r.top <= 0 ? 1 : 0;
@@ -63,7 +82,7 @@ function measure(e: Entry, vh: number) {
 /* How much of the remaining distance `--p` covers each 60 Hz frame. A wheel
    notch or a trackpad flick moves the page in steps; easing toward the target
    turns those steps into one glide, the way a camera on a dolly settles. */
-const EASE = 0.16;
+const EASE = 0.12;
 let lastTime = 0;
 let snap = true;
 
