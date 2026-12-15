@@ -12,9 +12,10 @@ import { Button, ProgressBar } from '@/components/ui';
 import { Glyph } from '@/components/Icon';
 import { burstConfetti } from '@/components/Feedback';
 import { DateField } from '@/components/fields';
-import { Art } from '@/components/Art';
 import { HeroSprite } from '@/game/HeroSprite';
 import { HeroChooser } from '@/game/HeroChooser';
+import { Journey } from '@/components/Journey';
+import { PixelSky } from '@/components/PixelSky';
 
 interface Step {
   key: keyof Omit<OnboardingProfile, 'savedAt'>;
@@ -66,7 +67,7 @@ const STEPS: Step[] = [
   },
 ];
 
-type Phase = 'questions' | 'date' | 'hero' | 'plan';
+type Phase = 'journey' | 'questions' | 'date' | 'hero' | 'plan';
 
 interface Draft {
   step: number;
@@ -96,7 +97,7 @@ function readDraft(): Draft | null {
       d.step >= STEPS.length ||
       !d.answers ||
       typeof d.answers !== 'object' ||
-      !['questions', 'date', 'hero'].includes(String(d.phase))
+      !['journey', 'questions', 'date', 'hero'].includes(String(d.phase))
     ) {
       return null;
     }
@@ -129,7 +130,7 @@ export function Onboarding() {
   const [step, setStep] = useState(draft?.step ?? 0);
   const [answers, setAnswers] = useState<Record<string, string | number>>(draft?.answers ?? {});
   const [testDate, setTestDate] = useState(draft?.testDate ?? '');
-  const [phase, setPhase] = useState<Phase>(draft?.phase ?? 'questions');
+  const [phase, setPhase] = useState<Phase>(draft?.phase ?? 'journey');
 
   useEffect(() => {
     if (phase !== 'plan') writeDraft({ step, answers, testDate, phase });
@@ -191,15 +192,26 @@ export function Onboarding() {
   const fear = (answers.fear as SectionId) ?? 'english';
   const recommended = SECTION_BY_ID[fear];
 
+  /* The tour comes first, before a single question: what the test is and how
+     the road works, so the questions that follow make sense. */
+  if (phase === 'journey') {
+    return (
+      <Journey
+        doneLabel="Build my plan"
+        skipLabel="Skip to my plan"
+        onDone={() => {
+          sfx.select();
+          setPhase('questions');
+        }}
+      />
+    );
+  }
+
   return (
     /* <main>: onboarding renders no Shell to supply the landmark. */
     <main className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-14">
-      <Art
-        name="camp-bg"
-        priority
-        className="absolute inset-0 h-full w-full select-none object-cover"
-      />
-      <div className="absolute inset-0 bg-leather-950/85" />
+      <PixelSky className="absolute -inset-[4%] !h-[108%] !w-[108%] opacity-60 blur-[5px]" />
+      <div className="absolute inset-0 bg-leather-950/70" />
 
       <div className="panel-lit relative z-10 w-full max-w-lg p-7 sm:p-9">
         <button
@@ -226,7 +238,7 @@ export function Onboarding() {
 
         {phase === 'questions' && (
           <>
-            <h1 className="heading mb-2.5 text-[22px] leading-snug text-parchment">
+            <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
               {current.question}
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">{current.detail}</p>
@@ -237,30 +249,30 @@ export function Onboarding() {
                   key={String(opt.value)}
                   type="button"
                   onClick={() => choose(opt.value)}
-                  className="rounded-lg border-2 border-leather-700 bg-leather-800 px-4 py-3.5 text-left text-[15px] text-parchment transition-colors hover:border-gold hover:bg-leather-750 hover:text-parchment"
+                  className="rounded-2xl border border-parchment/10 bg-parchment/[0.04] px-5 py-4 text-left text-[15.5px] font-medium text-parchment transition-colors hover:border-gold-light/60 hover:bg-parchment/[0.08] hover:text-parchment-light"
                 >
                   {opt.label}
                 </button>
               ))}
             </div>
 
-            {step > 0 && (
+            {
               <button
                 type="button"
-                onClick={() => setStep(step - 1)}
+                onClick={() => (step > 0 ? setStep(step - 1) : setPhase('journey'))}
                 className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-script text-[11px] uppercase tracking-wide text-ink-faint transition-colors hover:text-parchment"
               >
                 <Glyph name="arrowLeft" size={13} strokeWidth={2} />
                 Back
               </button>
-            )}
+            }
           </>
         )}
 
         {phase === 'date' && (
           <>
-            <h1 className="heading mb-2.5 text-[22px] leading-snug text-parchment">
-              What day do you sit it?
+            <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
+              When is your ACT?
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">
               We will count down and size your week to fit. You can change or clear it later.
@@ -313,7 +325,7 @@ export function Onboarding() {
             what they look like before they can start. */}
         {phase === 'hero' && (
           <>
-            <h1 className="heading mb-2.5 text-[22px] leading-snug text-parchment">
+            <h1 className="heading mb-2.5 text-[30px] leading-tight text-parchment-light">
               Who is walking the roads?
             </h1>
             <p className="mb-7 text-[14px] leading-relaxed text-ink-faint">

@@ -5,7 +5,8 @@
    deadline rather than a decrementing counter, so a backgrounded tab does
    not hand out free minutes. */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { PAYMENTS_ON, useMembership } from '@/lib/membership';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getQuestion,
   locateQuestion,
@@ -17,6 +18,8 @@ import {
 import { hrefFor, useConfirmExit, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { usePrefs } from '@/lib/prefs';
+import { Glyph } from '@/components/Icon';
+import { Vista } from '@/components/Vista';
 import { TEST_PLAN, withAllowance } from '@/lib/testPlan';
 import {
   addTime,
@@ -93,121 +96,137 @@ function TestsBoard() {
   const allowance = prefs.timeAllowance;
   const history = [...progress.testHistory].reverse();
 
+  const fullQuestions = Object.values(TEST_PLAN).reduce((n, p) => n + p.questions, 0);
+  const fullMinutes = Object.values(TEST_PLAN).reduce(
+    (n, p) => n + withAllowance(p.minutes, allowance),
+    0,
+  );
+
   return (
-    <Page>
+    <Page className="tt">
       <SectionHeading
-        eyebrow="Challenges"
-        title="Timed practice"
-        detail="Shortened practice sets, not full-length ACT simulations. Explanations and an estimated score appear when you finish."
+        eyebrow="Practice under the clock"
+        title="Timed tests"
+        scene="tower"
+        detail="Shorter timed sets that build test-day pace. When you finish you get an estimated score and a report on where the points went."
       />
 
       <ResumeCard />
 
-      <div className="mb-6 grid gap-3 lg:grid-cols-2">
-        <div className="panel border-blood p-6 sm:p-7" style={{ borderTopWidth: 4 }}>
-          <h2 className="heading text-[1.125rem] text-blood-text">Four-section practice</h2>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-parchment-dim">
-            All four sections back to back, with a break between each.
-          </p>
-          <p className="mt-4 font-script text-[10px] uppercase tracking-wide text-ink-faint">
-            {Object.values(TEST_PLAN).reduce((n, p) => n + p.questions, 0)} questions ·{' '}
-            {Object.values(TEST_PLAN).reduce((n, p) => n + withAllowance(p.minutes, allowance), 0)}{' '}
-            minutes
-          </p>
-          <Button
-            variant="danger"
-            size="lg"
-            trailing
-            className="mt-5 w-full"
-            onClick={() => navigate({ name: 'test', config: 'full' })}
-          >
-            Begin timed practice
-          </Button>
-        </div>
+      <div className="tt-grid">
+        <button
+          type="button"
+          className="tt-full"
+          onClick={() => {
+            sfx.select();
+            navigate({ name: 'test', config: 'full' });
+          }}
+        >
+          <Vista scene="peaks" className="tt-full-vista" />
+          <span className="hm-label">
+            All four sections {PAYMENTS_ON && <span className="plus-tag">Plus</span>}
+          </span>
+          <span className="tt-full-title">Four-section practice</span>
+          <span className="tt-full-detail">
+            English, Math, Reading and Science back to back, with a break between each.
+          </span>
+          <span className="tt-full-facts">
+            <span>
+              <b>{fullQuestions}</b> questions
+            </span>
+            <span>
+              <b>{fullMinutes}</b> minutes
+            </span>
+          </span>
+          <span className="btn btn-primary btn-lg tt-full-cta">
+            Begin
+            <Glyph name="chevronRight" size={15} strokeWidth={2} />
+          </span>
+        </button>
 
-        <div className="panel p-6 sm:p-7">
-          <h2 className="heading text-[1.125rem] text-parchment">Single section</h2>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-parchment-dim">
-            One section, properly timed. Good for building pace.
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-2.5">
-            {SECTIONS.map((s) => (
-              <Button
-                key={s.id}
-                variant="ghost"
-                onClick={() => navigate({ name: 'test', config: s.id })}
-              >
-                <span style={{ color: s.color }}>{s.name}</span>
-                <span className="text-ink-faint">
-                  {withAllowance(TEST_PLAN[s.id].minutes, allowance)}m
-                </span>
-              </Button>
-            ))}
-          </div>
+        <div className="tt-singles">
+          <p className="hm-label">One section</p>
+          {SECTIONS.map((sec) => (
+            <button
+              key={sec.id}
+              type="button"
+              className="tt-single"
+              style={{ '--tt-accent': sec.fill } as CSSProperties}
+              onClick={() => {
+                sfx.select();
+                navigate({ name: 'test', config: sec.id });
+              }}
+            >
+              <i aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="tt-single-name">{sec.name}</span>
+                <span className="hm-small">{TEST_PLAN[sec.id].questions} questions</span>
+              </span>
+              <span className="tt-single-min">
+                {withAllowance(TEST_PLAN[sec.id].minutes, allowance)} min
+              </span>
+              <Glyph name="chevronRight" size={14} />
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* The placement test's permanent home. The dashboard offers it once and
-          then gets out of the way, so without this it would be reachable only
-          by typing the URL — which is not a feature, it is a bug with a
-          keyboard shortcut. */}
-      <div className="panel-quiet mb-6 flex flex-wrap items-center gap-4 p-6 sm:p-7">
+      <div className="hm-banner mb-10">
         <span className="min-w-0 flex-[1_1_16rem]">
-          <h2 className="heading text-[1.125rem] text-parchment">Placement test</h2>
-          <span className="mt-2 block text-[14px] leading-relaxed text-parchment-dim">
+          <span className="hm-banner-title">Placement test</span>
+          <span className="hm-small">
             {progress.diagnostic
-              ? `Taken ${formatRelative(progress.diagnostic.at)} — ${progress.diagnostic.asked} questions. Not a score; it just tells the plan where to point you.`
-              : 'Untimed, all four sections, a rough placement per section rather than a score — it tells the plan where to point you.'}
+              ? `Taken ${formatRelative(progress.diagnostic.at)}, ${progress.diagnostic.asked} questions. It tells your plan where to start, not a score.`
+              : 'Untimed, across all four sections. It tells your plan where to start, not a score.'}
           </span>
         </span>
-        <Button variant="ghost" onClick={() => navigate({ name: 'diagnostic' })}>
+        <Button onClick={() => navigate({ name: 'diagnostic' })}>
           {progress.diagnostic ? 'Take it again' : 'Take it'}
         </Button>
       </div>
 
-      <h2 className="heading mb-4 text-[1.125rem] text-parchment">Your results</h2>
+      <div className="hm-section-head">
+        <h2>Your results</h2>
+        {history.length > 0 && (
+          <span className="hm-small">
+            {history.length} test{history.length === 1 ? '' : 's'}
+          </span>
+        )}
+      </div>
       {history.length === 0 ? (
-        <EmptyState
-          art="chest"
-          title="No tests yet"
-          detail="Try a timed set when you are ready. Your report will show which topics need more practice."
-        />
+        <p className="tt-empty">
+          No tests yet. Your first report will show your estimated score and which topics cost you
+          points.
+        </p>
       ) : (
-        <div className="space-y-2.5">
+        <div className="hm-list">
           {history.map((result) => (
             <a
               key={result.id}
               href={hrefFor({ name: 'report', id: result.id })}
               onClick={() => sfx.select()}
-              className="panel-quiet flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 transition-colors hover:border-gold-deep"
+              className="tt-result"
             >
-              <div className="min-w-0">
-                <div className="font-script text-[12px] uppercase tracking-wide text-parchment">
+              <span className="min-w-0 flex-1">
+                <span className="tt-single-name">
                   {result.sections.length === 4
                     ? 'Four-section practice'
                     : soleSectionName(result.sections)}
-                </div>
-                <div className="mt-0.5 text-[13px] text-ink-faint">{formatRelative(result.at)}</div>
-              </div>
-
-              <div className="ml-auto flex items-center gap-5">
+                </span>
+                <span className="hm-small">{formatRelative(result.at)}</span>
+              </span>
+              <span className="tt-scores">
                 {result.sections.map((id) => (
-                  <div key={id} className="text-center">
-                    <div className="font-script text-[9px] uppercase tracking-wide text-ink-faint">
-                      {SECTION_ABBR[id]}
-                    </div>
-                    <div className="num text-[19px]" style={{ color: SECTION_BY_ID[id]?.color }}>
-                      {result.scores[id]}
-                    </div>
-                  </div>
+                  <span key={id}>
+                    <span className="hm-small">{SECTION_ABBR[id]}</span>
+                    <b>{result.scores[id]}</b>
+                  </span>
                 ))}
-                <div className="border-l-2 border-leather-700 pl-5 text-center">
-                  <div className="font-script text-[9px] uppercase tracking-wide text-ink-faint">
-                    Comp
-                  </div>
-                  <div className="num text-[26px] text-gold">{result.composite}</div>
-                </div>
-              </div>
+                <span className="tt-comp">
+                  <span className="hm-small">Composite</span>
+                  <b>{result.composite}</b>
+                </span>
+              </span>
             </a>
           ))}
         </div>
@@ -250,10 +269,10 @@ function ResumeCard() {
   }
 
   return (
-    <div className="panel mb-6 flex flex-wrap items-center gap-4 border-gold p-5 sm:p-6">
+    <div className="hm-banner tt-resume mb-6">
       <div className="min-w-0 flex-[1_1_16rem]">
-        <h2 className="heading text-[1.05rem] text-gold">Resume: {testName(saved.sections)}</h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-parchment-dim">{status}</p>
+        <span className="hm-banner-title">Resume {testName(saved.sections)}</span>
+        <span className="hm-small">{status}</span>
       </div>
       <div className="flex w-full gap-2.5 sm:w-auto">
         <Button
@@ -313,6 +332,7 @@ function TestSession({ config }: { config: string }) {
   const navigate = useNavigate();
   const { finishTest } = useStore();
   const { prefs } = usePrefs();
+  const membership = useMembership();
 
   const sectionIds = useMemo<SectionId[]>(
     () =>
@@ -589,28 +609,50 @@ function TestSession({ config }: { config: string }) {
               </p>
             )}
 
-            <Button
-              variant="danger"
-              size="lg"
-              className="mt-7 w-full"
-              onClick={() => {
-                completedRef.current = new Set();
-                commit(
-                  createSession({
-                    config,
-                    sections: sectionIds,
-                    questionIds: drawnIds,
-                    allowance,
-                    now: Date.now(),
-                  }),
-                );
-                setNotice(null);
-                sfx.warn();
-                setPhase('active');
-              }}
-            >
-              Start — the clock runs
-            </Button>
+            {PAYMENTS_ON &&
+            !membership.plus &&
+            (sectionIds.length > 1 || membership.left < totalQuestions) ? (
+              <div className="tt-gate mt-7" role="note">
+                <p>
+                  {sectionIds.length > 1
+                    ? 'Full four-section tests are part of Plus. On the free plan you can sit one section at a time.'
+                    : membership.left === 0
+                      ? `You've used today's ${membership.limit} free questions. This section opens again tomorrow.`
+                      : `This section has ${totalQuestions} questions and you have ${membership.left} free ones left today, so it opens again tomorrow.`}
+                </p>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="mt-4 w-full"
+                  onClick={() => navigate({ name: 'upgrade' })}
+                >
+                  See Plus
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="danger"
+                size="lg"
+                className="mt-7 w-full"
+                onClick={() => {
+                  completedRef.current = new Set();
+                  commit(
+                    createSession({
+                      config,
+                      sections: sectionIds,
+                      questionIds: drawnIds,
+                      allowance,
+                      now: Date.now(),
+                    }),
+                  );
+                  setNotice(null);
+                  sfx.warn();
+                  setPhase('active');
+                }}
+              >
+                Start — the clock runs
+              </Button>
+            )}
             <Button
               variant="ghost"
               className="mt-3 w-full"

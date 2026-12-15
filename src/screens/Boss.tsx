@@ -8,6 +8,8 @@
    re-locked. A boss that could set you back would just teach people to avoid
    it, which is the opposite of what it is for. */
 
+import { DailySeal } from '@/components/DailySeal';
+import { useMembership } from '@/lib/membership';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PATH_BY_ID, questionsFor, SECTION_BY_ID, useContent } from '@/content';
 import { useNavigate } from '@/lib/router';
@@ -38,6 +40,7 @@ export function BossScreen({ section }: { section: string }) {
 function BossDuel({ section }: { section: string }) {
   const navigate = useNavigate();
   const { progress, answerQuestion, defeatBoss } = useStore();
+  const membership = useMembership();
 
   const sectionId = section as SectionId;
   const boss = bossFor(sectionId);
@@ -106,7 +109,7 @@ function BossDuel({ section }: { section: string }) {
           title="No boss here"
           detail="That region does not have a guardian. Head back and pick one of the four."
           action={
-            <Button variant="primary" onClick={() => navigate({ name: 'duels' })}>
+            <Button variant="primary" onClick={() => navigate({ name: 'path', section })}>
               The four guardians
             </Button>
           }
@@ -126,7 +129,7 @@ function BossDuel({ section }: { section: string }) {
   if (!unlocked) {
     return (
       <Page>
-        <BackLink to={{ name: 'duels' }} label="The four guardians" />
+        <BackLink to={{ name: 'path', section }} label="Back to the road" />
         <div className="mx-auto max-w-xl text-center">
           <div className="mx-auto w-44 opacity-40 grayscale">
             <BossArt section={sectionId} state="idle" />
@@ -164,7 +167,7 @@ function BossDuel({ section }: { section: string }) {
   if (phase === 'intro') {
     return (
       <Page>
-        <BackLink to={{ name: 'duels' }} label="The four guardians" />
+        <BackLink to={{ name: 'path', section }} label="Back to the road" />
         <div className="mx-auto max-w-2xl text-center">
           <div className="mx-auto w-56 animate-bossEnter">
             <BossArt section={sectionId} state="idle" />
@@ -254,7 +257,7 @@ function BossDuel({ section }: { section: string }) {
             >
               Fight again
             </Button>
-            <Button variant="primary" trailing onClick={() => navigate({ name: 'duels' })}>
+            <Button variant="primary" trailing onClick={() => navigate({ name: 'path', section })}>
               The other guardians
             </Button>
           </div>
@@ -266,7 +269,7 @@ function BossDuel({ section }: { section: string }) {
   /* ------------------------------------------------------------- fight */
 
   const strike = (key: string) => {
-    if (revealed || answeredRef.current || !question) return;
+    if (revealed || answeredRef.current || !question || membership.sealed) return;
     answeredRef.current = true;
 
     const correct = key === question.correctKey;
@@ -325,6 +328,18 @@ function BossDuel({ section }: { section: string }) {
     setStartedAt(Date.now());
     setIndex((i) => (i + 1) % questions.length);
   };
+
+  /* Out of free questions: the guardian waits, and keeps its wounds. */
+  if (membership.sealed && !revealed) {
+    return (
+      <Page>
+        <DailySeal
+          onDone={() => navigate({ name: 'path', section })}
+          doneLabel="Back to the road"
+        />
+      </Page>
+    );
+  }
 
   return (
     <Page wide className="pb-10">
@@ -406,7 +421,7 @@ function BossDuel({ section }: { section: string }) {
           </span>
           <button
             type="button"
-            onClick={() => navigate({ name: 'duels' })}
+            onClick={() => navigate({ name: 'path', section })}
             className="font-script text-[12px] uppercase tracking-[0.16em] text-ink-faint transition-colors hover:text-parchment"
           >
             Flee

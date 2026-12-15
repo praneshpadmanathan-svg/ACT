@@ -33,7 +33,6 @@ import { Glyph } from './Icon';
 import { RankBadge } from './ui';
 import { PaletteHost } from './PaletteHost';
 import { modKey, openPalette } from '@/lib/palette';
-import { LIBRARY_STATS } from '@/content/stats';
 
 interface NavItem {
   label: string;
@@ -58,8 +57,8 @@ interface NavGroup {
    screens need more. */
 const GROUPS: NavGroup[] = [
   {
-    id: 'climb',
-    label: 'Your climb',
+    id: 'main',
+    label: '',
     items: [
       {
         label: 'Home',
@@ -72,83 +71,72 @@ const GROUPS: NavGroup[] = [
         label: 'Study',
         glyph: 'map',
         route: { name: 'path' },
-        match: ['path', 'zone', 'codex'],
-        hint: 'Lesson, then quiz',
-      },
-    ],
-  },
-  {
-    id: 'practice',
-    label: 'Practice',
-    items: [
-      {
-        label: 'Library',
-        glyph: 'book',
-        route: { name: 'notes' },
-        match: ['notes', 'note'],
-        hint: 'Every rule, explained',
-        meta: LIBRARY_STATS.notePages.toLocaleString(),
+        /* The guardians stand at the end of each road, so a duel is part of
+           Study rather than a tab of its own. */
+        match: ['path', 'zone', 'duels', 'boss'],
+        hint: 'Lessons, quizzes and guardians',
       },
       {
         label: 'Practice',
         glyph: 'sword',
         route: { name: 'drills' },
         match: ['drills', 'drill', 'bookmarks'],
-        hint: 'Free practice, any topic',
+        hint: 'Any topic, any time',
       },
       {
         label: 'Review',
         glyph: 'hourglass',
         route: { name: 'review' },
         match: ['review'],
-        hint: 'Questions coming due again',
-      },
-    ],
-  },
-  {
-    id: 'prove',
-    label: 'Challenges',
-    items: [
-      {
-        label: 'Duels',
-        glyph: 'shield',
-        route: { name: 'duels' },
-        match: ['duels', 'boss'],
-        hint: 'The four guardians',
+        hint: 'Questions you missed',
       },
       {
-        label: 'Timed practice',
+        label: 'Library',
+        glyph: 'book',
+        route: { name: 'notes' },
+        match: ['notes', 'note'],
+        hint: 'Every rule, explained',
+      },
+      {
+        label: 'Timed tests',
         glyph: 'crown',
         route: { name: 'tests' },
         match: ['tests', 'test', 'report', 'diagnostic'],
-        hint: 'Shorter timed sets',
+        hint: 'Practice test-day pace',
       },
-    ],
-  },
-  {
-    id: 'you',
-    label: 'Your account',
-    items: [
       {
         label: 'Progress',
         glyph: 'chart',
         route: { name: 'stats' },
-        match: ['stats', 'profile'],
-        hint: 'Score, streak, weak spots',
+        match: ['stats', 'profile', 'codex'],
+        hint: 'Score, rank and weak spots',
+      },
+    ],
+  },
+  {
+    id: 'more',
+    label: 'More',
+    items: [
+      {
+        label: 'How it works',
+        glyph: 'star',
+        route: { name: 'guide' },
+        match: ['guide'],
+        hint: 'A two-minute tour',
       },
       {
         label: 'Settings',
         glyph: 'gear',
         route: { name: 'settings' },
         match: ['settings'],
-        hint: 'Theme, reading, account, data',
+        hint: 'Theme, reading, account',
       },
       {
         label: 'Send feedback',
         glyph: 'quill',
         route: { name: 'feedback' },
         match: ['feedback'],
-        hint: 'Report a bug or share an idea',
+        hint: 'Report a bug or an idea',
       },
     ],
   },
@@ -169,38 +157,6 @@ function MuteButton() {
     >
       <NavGlyph name={muted ? 'soundOff' : 'sound'} size={17} />
     </button>
-  );
-}
-
-/* The bank total, in the chrome rather than only on the front door.
-
-   It is set in display type at a size nothing else in the rail comes near,
-   because "there are this many questions in here" is the single fact that
-   makes the app worth opening, and it stops being persuasive the moment it is
-   sized like a caption.
-
-   It had drifted into being a second rank badge: emblem, rank name, "Your
-   rank" — the identical three facts the player block at the top of the same
-   rail was already showing, one screen-height apart, so the rail printed
-   "Inkling" twice and offered two links to the same place. One of them had to
-   go, and this is the one whose own comment describes a different job.
-
-   So it does that job again. The bank total is a fact nothing else in the
-   chrome states, it is the reason the app is worth opening, and it belongs at
-   the foot of the rail pointing at the questions rather than at the player. */
-function BankBadge() {
-  return (
-    <a
-      href={hrefFor({ name: 'drills' })}
-      onClick={() => sfx.select()}
-      className="rail-bank group"
-      title="Practise any topic, any time"
-    >
-      <strong className="bank-count rail-bank-count block text-gold">
-        {LIBRARY_STATS.totalQuestions.toLocaleString()}
-      </strong>
-      <span className="label-sm mt-1 block">questions across the app</span>
-    </a>
   );
 }
 
@@ -227,19 +183,9 @@ function RailLink({
       aria-current={active ? 'page' : undefined}
       className={cx('rail-item group', active && 'rail-item-active')}
     >
-      <span className="rail-marker" aria-hidden="true" />
       <NavGlyph name={item.glyph} size={17} className="rail-glyph" />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-1.5">
-          <span className="truncate font-display text-[14px] font-semibold tracking-wide">
-            {item.label}
-          </span>
-          {item.meta && <span className="rail-meta">{item.meta}</span>}
-        </span>
-        <span className="mt-1 block font-read text-[13px] leading-snug text-parchment-dim">
-          {item.hint}
-        </span>
-      </span>
+      <span className="rail-label min-w-0 flex-1 truncate">{item.label}</span>
+      {item.meta && <span className="rail-meta">{item.meta}</span>}
     </a>
   );
 }
@@ -249,9 +195,9 @@ function RailGroups({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       {GROUPS.map((group) => (
-        <div key={group.id} className="mb-3 last:mb-0">
-          <h2 className="rail-group">{group.label}</h2>
-          <div className="mt-1 space-y-0.5">
+        <div key={group.id} className={cx('rail-section', `rail-section-${group.id}`)}>
+          {group.label && <h2 className="rail-group">{group.label}</h2>}
+          <div className="space-y-0.5">
             {group.items.map((item) => (
               <RailLink
                 key={item.label}
@@ -287,7 +233,7 @@ function PlayerBlock({ compact }: { compact?: boolean }) {
       </span>
       <span className="min-w-0 flex-1 text-left leading-tight">
         <span className="block truncate font-display text-[12.5px] font-semibold text-parchment">
-          {isGuest ? 'Traveller' : playerName}
+          {isGuest ? 'Traveler' : playerName}
         </span>
         {!compact && <span className="label-sm block leading-tight">{rank.name}</span>}
         <span className="mt-1 flex items-center gap-1.5">
@@ -464,7 +410,6 @@ export function SideNav() {
         </nav>
 
         <div className="flex-none space-y-2 border-t border-leather-800 p-2.5">
-          <BankBadge />
           <div className="flex items-center gap-2">
             <PlayerBlock />
             <MuteButton />
@@ -506,11 +451,6 @@ export function SideNav() {
             <span className="block truncate font-display text-[14.5px] font-semibold tracking-wide text-parchment">
               {current?.label ?? 'ACT Command'}
             </span>
-            {current && (
-              <span className="block truncate font-read text-[11px] leading-tight text-ink-faint">
-                {current.hint}
-              </span>
-            )}
           </span>
 
           <span className="hidden w-[136px] flex-none sm:block">
@@ -556,7 +496,6 @@ export function SideNav() {
           >
             <RailGroups onNavigate={() => setMenuOpen(false)} />
             <div className="mt-3 space-y-2 border-t border-leather-800 pt-3">
-              <BankBadge />
               <div className="flex items-center gap-2 sm:hidden">
                 <PlayerBlock />
                 <MuteButton />

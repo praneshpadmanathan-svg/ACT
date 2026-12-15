@@ -23,7 +23,13 @@ import { Glyph } from '@/components/Icon';
 import { Art } from '@/components/Art';
 import { LIBRARY_STATS } from '@/content/stats';
 
-const UPDATED = '1 October 2026';
+const UPDATED = '13 December 2026';
+
+/* DRAFT. These pages have not been reviewed by a lawyer. Every page shows a
+   draft notice while this is true. Before launch: have them reviewed, then
+   set this to false. If a paid plan ever returns, the payment sections must
+   be written back in first (see the Plus version in git history). */
+const LEGAL_DRAFT = true;
 
 type LegalPage = 'privacy' | 'terms' | 'cookies';
 
@@ -63,6 +69,12 @@ export function LegalScreen({ page }: { page: LegalPage }) {
         </button>
 
         <div className="sheet p-6 sm:p-10">
+          {LEGAL_DRAFT && (
+            <p className="legal-draft" role="note">
+              <b>Draft for review.</b> This page has not been checked by a lawyer yet and may change
+              before ACT Command launches.
+            </p>
+          )}
           {page === 'privacy' ? <Privacy /> : page === 'terms' ? <Terms /> : <Cookies />}
 
           <div className="mt-10 flex flex-wrap gap-3 border-t border-paper-edge pt-6">
@@ -103,7 +115,7 @@ function Privacy() {
 
       <H>Playing without an account</H>
       <P>
-        You can use every part of ACT Command without telling us anything. All{' '}
+        You can use ACT Command without telling us anything. All{' '}
         {LIBRARY_STATS.totalQuestions.toLocaleString()} questions, every lesson, every landmark, the
         duels and timed practice work with no account at all.
       </P>
@@ -327,7 +339,7 @@ function Terms() {
       <H>Not affiliated with ACT, Inc.</H>
       <P>
         This is an independent study tool. It is{' '}
-        <B>not affiliated with, endorsed by, or connected to ACT, Inc.</B>, the organisation that
+        <B>not affiliated with, endorsed by, or connected to ACT, Inc.</B>, the organization that
         writes and administers the ACT test. “ACT” is their registered trademark and is used here
         only to describe what the material covers.
       </P>
@@ -374,18 +386,19 @@ function Terms() {
 
       <H>Price, payments and refunds</H>
       <P>
-        ACT Command is <B>free</B>. There is no paid tier, no subscription, no in-app purchase and
-        no hidden fee, and we never ask for card details. Because we take no payments, there is
-        nothing to refund. If that ever changes, the price will be shown in full before you pay, and
-        these terms will set out a refund policy before anything is sold.
+        ACT Command is <B>free</B>. There is no paid plan, no daily limit, no subscription, no
+        in-app purchase and no hidden fee, and we never ask for card details. Because we take no
+        payments, there is nothing to refund. If that ever changes, the price will be shown in full
+        before you pay, these terms will be updated in advance, and nothing you already have will be
+        taken away.
       </P>
 
       <H>No warranty</H>
       <P>
-        This is provided as it is, for free, with no guarantee that it will always be available or
-        always be correct. We try hard to make the explanations right, but if you find a question
-        with a bad answer, tell us at <A href={`mailto:${CONTACT.support}`}>{CONTACT.support}</A>{' '}
-        and it will be fixed.
+        This is provided as it is, with no guarantee that it will always be available or always be
+        correct. We try hard to make the explanations right, but if you find a question with a bad
+        answer, tell us at <A href={`mailto:${CONTACT.support}`}>{CONTACT.support}</A> and it will
+        be fixed.
       </P>
       <P>
         To the extent the law allows, we are not liable for losses arising from using the site —

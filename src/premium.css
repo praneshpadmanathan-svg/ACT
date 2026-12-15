@@ -348,7 +348,7 @@ p {
   margin-left: auto;
 }
 .rank-ladder-expand {
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
   font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -455,7 +455,7 @@ p {
 .rank-rung-name {
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0;
@@ -498,7 +498,7 @@ p {
 }
 .rank-detail-state {
   flex: none;
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
   font-size: 0.8125rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -705,7 +705,7 @@ p {
 }
 /* Home: an asymmetric dashboard with readable, task-first cards. */
 .home-dashboard {
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
 }
 .home-welcome {
   display: flex;
@@ -716,10 +716,12 @@ p {
   margin-bottom: 2rem;
 }
 .home-welcome h1 {
-  font-family: var(--font-heading), Cinzel, Georgia, serif;
-  font-size: clamp(1.65rem, 3vw, 2.4rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--font-heading), 'Instrument Serif', Georgia, serif;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  -webkit-text-stroke: 0.022em currentColor;
+  line-height: 1.05;
   margin-block: 0.5rem;
   overflow-wrap: anywhere;
   color: oklch(var(--c-parchment));
@@ -731,11 +733,10 @@ p {
   color: oklch(var(--c-parchment-dim));
 }
 .home-kicker {
-  font-size: 0.8rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: oklch(var(--c-gold));
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: oklch(var(--c-gold-light));
 }
 .home-overview,
 .home-activity {
@@ -770,10 +771,11 @@ p {
 }
 .home-rank-name {
   width: 100%;
-  font-family: var(--font-heading), Cinzel, Georgia, serif;
-  font-size: clamp(1.4rem, 2.5vw, 2rem);
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--font-heading), 'Instrument Serif', Georgia, serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 400;
+  -webkit-text-stroke: 0.02em currentColor;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 .home-rank-xp {
@@ -788,9 +790,10 @@ p {
 /* Only the one bare h2. The dashboard's other headings carry their size in
    the TSX; a descendant rule here used to overrule it without saying so. */
 .home-actions h2 {
-  font-family: var(--font-heading), Cinzel, Georgia, serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
   font-size: 1.2rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: oklch(var(--c-parchment));
   margin-bottom: 1rem;
 }
@@ -846,7 +849,7 @@ p {
 }
 .home-dashboard .font-read,
 .home-dashboard .font-display:not(.home-rank-name) {
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
 }
 /* Only text with no size of its own. Forcing every line to 1rem made each
    card's detail line bigger than the 15px title above it. */
@@ -856,7 +859,7 @@ p {
 }
 .home-dashboard .label-sm,
 .home-dashboard .eyebrow {
-  font-family: var(--font-sans), Inter, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, sans-serif;
   font-size: 0.8rem;
   line-height: 1.5;
   letter-spacing: 0.04em;

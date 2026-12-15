@@ -55,7 +55,7 @@ export function HeroChooser({ compact = false }: { compact?: boolean }) {
     <div
       ref={groupRef}
       role="radiogroup"
-      aria-label="Choose your traveller"
+      aria-label="Choose your traveler"
       onKeyDown={onKeyDown}
       className={cx('grid gap-2.5', compact ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4')}
     >

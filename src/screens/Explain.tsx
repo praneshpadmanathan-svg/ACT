@@ -57,7 +57,7 @@ const ENTRIES: Entry[] = [
     a: (
       <>
         <P>
-          It is one of the two admissions tests American universities accept. You sit it in a room
+          It is one of the two admissions tests American universities accept. You take it in a room
           with a proctor and a clock, usually in your last two years of school, and the score goes
           on your application alongside your grades.
         </P>
@@ -92,8 +92,8 @@ const ENTRIES: Entry[] = [
     a: (
       <>
         <P>
-          Students <B>13 and over</B> who are going to sit the ACT and want to practise for it. That
-          is the whole audience. Most people using it are 15 to 17 and somewhere between three
+          Students <B>13 and over</B> who are going to take the ACT and want to practice for it.
+          That is the whole audience. Most people using it are 15 to 17 and somewhere between three
           months and a week out from test day.
         </P>
         <P>It is probably not for you if:</P>
@@ -125,7 +125,7 @@ const ENTRIES: Entry[] = [
         </P>
         <P>
           Onboarding asks when your test is and sets a weekly target of questions from that:{' '}
-          <B>150 a week</B> if you sit it within a month, <B>110</B> at one to three months,{' '}
+          <B>150 a week</B> if you take it within a month, <B>110</B> at one to three months,{' '}
           <B>75</B> beyond that. At the 75-a-week pace, working through all{' '}
           <B>{LIBRARY_STATS.zones}</B> landmarks takes something like two to three months.
         </P>
@@ -182,17 +182,16 @@ const ENTRIES: Entry[] = [
         <P>Which means, specifically:</P>
         <UL>
           <LI>
-            <B>No ads.</B> None, anywhere, and no ad network is loaded — so nothing is watching you
+            <B>No ads.</B> None, anywhere, and no ad network is loaded, so nothing is watching you
             on behalf of one.
           </LI>
           <LI>
             <B>Nothing is sold.</B> Not your email, not your scores, not aggregate anything. See the{' '}
-            <A href={hrefFor({ name: 'privacy' })}>privacy policy</A>, which describes what the code
-            does rather than what a lawyer thought sounded safe.
+            <A href={hrefFor({ name: 'privacy' })}>privacy policy</A>.
           </LI>
           <LI>
-            <B>No free tier with a paywall behind it.</B> There is no paid version. Every question,
-            lesson and timed practice set is in front of you now.
+            <B>No daily limit, no paywall.</B> There is no paid version. Every question, lesson and
+            timed practice test is open to you now, as many as you like.
           </LI>
           <LI>
             <B>You can leave with everything.</B> Export-my-data and delete-my-account are both real
@@ -316,7 +315,7 @@ const ENTRIES: Entry[] = [
         <UL>
           <LI>
             <B>{LIBRARY_STATS.drillQuestions}</B> questions in the drill banks, which you can
-            practise as many times as you like.
+            practice as many times as you like.
           </LI>
           <LI>
             <B>{LIBRARY_STATS.zoneQuestions}</B> more in the landmark quizzes — the gates you clear
@@ -352,7 +351,7 @@ const ENTRIES: Entry[] = [
           can be broken and picked back up, and missing a day costs you nothing real.
         </P>
         <P>
-          If you are practising to the point of dreading it, stop for the evening. The research on
+          If you are practicing to the point of dreading it, stop for the evening. The research on
           spacing is on your side.
         </P>
       </>

@@ -424,7 +424,7 @@ export function StoryOverlay() {
         >
           <div className="eyebrow animate-storyTitle">{chapter.eyebrow}</div>
           <h2
-            className="heading mt-3 animate-storyTitle text-[clamp(1.9rem,5.5vw,3.2rem)] text-gold-light"
+            className="heading heading-display mt-3 animate-storyTitle text-[clamp(2.4rem,6vw,4rem)] text-gold-light"
             style={{ animationDelay: '120ms' }}
           >
             {chapter.title}

@@ -14,7 +14,13 @@
  */
 
 import { useEffect, useState } from 'react';
-import { usePrefs, type TextScale, type ThemeChoice, type TimeAllowance } from '@/lib/prefs';
+import {
+  usePrefs,
+  type Palette,
+  type TextScale,
+  type ThemeChoice,
+  type TimeAllowance,
+} from '@/lib/prefs';
 import { speechSupported } from '@/lib/speech';
 import { clearDiagnostics, diagnosticsText, onDiagnostics, type ReportEvent } from '@/lib/report';
 import { cx } from '@/lib/utils';
@@ -180,10 +186,55 @@ function SwitchRow({
 /* ----------------------------------------------------------- the settings */
 
 const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'dark', label: 'Lantern' },
-  { value: 'light', label: 'Daylight' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
   { value: 'system', label: 'Match device' },
 ];
+
+/* Each swatch is drawn from the same three hues the palette sets, so what
+   you see on the button is what the app turns into. */
+const PALETTE_OPTIONS: {
+  value: Palette;
+  label: string;
+  detail: string;
+  hues: [number, number, number];
+}[] = [
+  { value: 'sunrise', label: 'Sunrise', detail: 'Violet, rose and gold', hues: [290, 350, 80] },
+  { value: 'dusk', label: 'Dusk', detail: 'Indigo, purple and pink', hues: [262, 300, 335] },
+  { value: 'ember', label: 'Ember', detail: 'Red, orange and gold', hues: [12, 35, 88] },
+  { value: 'ocean', label: 'Ocean', detail: 'Navy, blue and aqua', hues: [255, 225, 190] },
+  { value: 'forest', label: 'Forest', detail: 'Pine, green and lime', hues: [175, 145, 95] },
+];
+
+function PalettePicker({ value, onChange }: { value: Palette; onChange: (p: Palette) => void }) {
+  return (
+    <div className="pal-grid" role="group" aria-label="Colors">
+      {PALETTE_OPTIONS.map((o) => {
+        const [a, b, c] = o.hues;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={o.value === value}
+            className="pal"
+            onClick={() => onChange(o.value)}
+            title={o.detail}
+          >
+            <span
+              className="pal-swatch"
+              aria-hidden="true"
+              style={{
+                background: `linear-gradient(160deg, oklch(30% 0.1 ${a}) 0%, oklch(60% 0.17 ${a + 10}) 30%, oklch(72% 0.17 ${b}) 62%, oklch(88% 0.14 ${c}) 100%)`,
+              }}
+            />
+            <span className="pal-name">{o.label}</span>
+            <span className="pal-detail">{o.detail}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const SIZES: { value: TextScale; label: string; detail: string }[] = [
   { value: 0.9, label: 'Small', detail: '90%' },
@@ -222,6 +273,17 @@ export function DisplaySettings() {
       </Field>
 
       <Field
+        label="Colors"
+        hint={
+          effectiveTheme === 'light'
+            ? 'Colors change the dark theme. Switch to Dark to see them.'
+            : 'Changes the sky, the buttons and the highlights everywhere in the app.'
+        }
+      >
+        <PalettePicker value={prefs.palette} onChange={(v) => setPref('palette', v)} />
+      </Field>
+
+      <Field
         label="Text size"
         hint="Scales every word in the app. The layout around it stays put, so lines do not get shorter as the type gets bigger."
       >
@@ -251,14 +313,14 @@ export function DisplaySettings() {
 
       <SwitchRow
         label="Use less data"
-        detail="Replaces the region backdrops, the home screen art and the character art with flat colour in the same key. Worth turning on if you are on a metered connection or a slow one."
+        detail="Replaces the region backdrops, the home screen art and the character art with flat color in the same key. Worth turning on if you are on a metered connection or a slow one."
         on={prefs.reducedData}
         onChange={(v) => setPref('reducedData', v)}
       />
 
       <Field
         label="Time on timed sections"
-        hint="If your school has granted you extended time on the real test, practise with the same clock. This changes Summit tests only — drills have never been timed."
+        hint="If your school has granted you extended time on the real test, practice with the same clock. This changes Summit tests only — drills have never been timed."
       >
         <Segmented
           label="Time allowance"

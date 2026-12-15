@@ -76,3 +76,8 @@ secure_password_change = true
 # break the code path — note this only sets the length; the Magic Link template
 # still has to include `{{ .Token }}` or no code is ever sent.
 otp_length = 6
+
+# Stripe calls the webhook, not a signed-in browser, so Supabase's JWT check
+# is off for it; the function verifies Stripe's signature instead.
+[functions.stripe-webhook]
+verify_jwt = false

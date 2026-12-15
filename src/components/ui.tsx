@@ -6,8 +6,10 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
+import { Vista, type VistaScene } from '@/components/Vista';
 import { Glyph, type IconName } from './Icon';
 import { cx } from '@/lib/utils';
 import { sfx } from '@/lib/sfx';
@@ -532,8 +534,9 @@ export function EmptyState({
   art?: VignetteName;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-leather-700/70 bg-leather-900/40 px-6 py-10 text-center">
-      <Vignette name={art} size={116} className="mb-1 opacity-90" />
+    <div className="empty flex flex-col items-center gap-3 rounded-xl border-2 border-leather-700/70 bg-leather-900/40 px-6 pb-10 text-center">
+      <Vista scene="valley" className="empty-vista" />
+      <Vignette name={art} size={116} className="empty-vignette mb-1 opacity-90" />
       <div className="heading text-[17px]">{title}</div>
       <p className="max-w-sm font-read text-[15px] leading-relaxed text-parchment-dim">{detail}</p>
       {action}
@@ -546,24 +549,24 @@ export function SectionHeading({
   title,
   detail,
   right,
+  scene,
 }: {
   eyebrow?: string;
   title: string;
   detail?: string;
   right?: ReactNode;
+  /** A strip of the dawn world behind the title. */
+  scene?: VistaScene;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        {eyebrow && <div className="eyebrow mb-1.5">{eyebrow}</div>}
-        <h1 className="heading text-[clamp(1.5rem,3.4vw,2.15rem)] leading-tight">{title}</h1>
-        {detail && (
-          <p className="mt-2.5 max-w-2xl font-read text-[15.5px] leading-relaxed text-parchment-dim">
-            {detail}
-          </p>
-        )}
+    <div className={cx('page-head', scene && 'page-head-art')}>
+      {scene && <Vista scene={scene} className="page-head-vista" />}
+      <div className="page-head-text min-w-0">
+        {eyebrow && <div className="page-head-kicker">{eyebrow}</div>}
+        <h1 className="page-head-title">{title}</h1>
+        {detail && <p className="page-head-detail">{detail}</p>}
       </div>
-      {right}
+      {right && <div className="page-head-right">{right}</div>}
     </div>
   );
 }
@@ -593,7 +596,7 @@ export function SectionTabs({
   return (
     /* Four pills in a 2x2 grid on a phone rather than a wrapping row, which
        left three on one line and Science alone on the next. */
-    <div className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+    <div className="seg" role="navigation" aria-label="Section">
       {SECTIONS.map((s) => {
         const locked = false;
         return (
@@ -603,14 +606,10 @@ export function SectionTabs({
             onClick={() => sfx.select()}
             aria-current={s.id === active ? 'page' : undefined}
             title={locked ? `${s.name} is part of Pro` : undefined}
-            className={cx(
-              'flex items-center justify-center gap-1.5 rounded-lg border-2 px-4 py-2 font-script [@media(pointer:coarse)]:min-h-11 text-[12px] uppercase tracking-wide transition-colors',
-              s.id === active
-                ? 'text-[#0d0620]'
-                : 'border-leather-700 bg-leather-850 text-parchment-dim hover:text-parchment',
-            )}
-            style={s.id === active ? { background: s.fill, borderColor: s.fill } : undefined}
+            className="seg-item"
+            style={{ '--seg-dot': s.fill } as CSSProperties}
           >
+            <i aria-hidden="true" />
             {s.name}
             {locked && (
               <LockSigil

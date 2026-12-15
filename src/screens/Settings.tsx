@@ -8,10 +8,11 @@
    have answered — and this is the machinery, plus the one thing that looks
    like progress and is not: the traveller you pick. */
 
+import { FREE_DAILY_LIMIT, PAYMENTS_ON, useMembership, usePlanRow } from '@/lib/membership';
 import { useState } from 'react';
 import { hrefFor, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
-import { cloudEnabled } from '@/lib/supabase';
+import { cloudEnabled, paymentFailing } from '@/lib/supabase';
 import { downloadProgress } from '@/lib/exportData';
 import { cx } from '@/lib/utils';
 import { Page } from '@/components/Shell';
@@ -23,6 +24,9 @@ import { HeroChooser } from '@/game/HeroChooser';
 
 export function SettingsScreen() {
   const thisYear = new Date().getFullYear();
+  const membership = useMembership();
+  const planRow = usePlanRow();
+  const failing = membership.plus && paymentFailing(planRow);
   const navigate = useNavigate();
   const {
     progress,
@@ -42,7 +46,7 @@ export function SettingsScreen() {
 
   return (
     <Page>
-      <SectionHeading eyebrow="Your account" title="Settings" />
+      <SectionHeading eyebrow="Your account" title="Settings" scene="lake" />
 
       {/* your test — the two things the whole app paces itself against, so
           they come first and nothing else on the page is about the ACT. */}
@@ -128,7 +132,7 @@ export function SettingsScreen() {
           belongs next to theme and reading width, which are the other things
           you pick about how the app looks. */}
       <div className="panel mb-6 p-6 sm:p-7">
-        <h2 className="heading mb-1.5 text-[1.125rem] text-parchment">Your traveller</h2>
+        <h2 className="heading mb-1.5 text-[1.125rem] text-parchment">Your traveler</h2>
         <p className="mb-5 text-[13px] leading-relaxed text-ink-faint">
           Nothing here is locked and nothing has to be earned. Pick whoever you want to be on the
           road; you can change it whenever you like.
@@ -207,6 +211,25 @@ export function SettingsScreen() {
         </div>
       </div>
 
+      {PAYMENTS_ON && (
+        <a href={hrefFor({ name: 'upgrade' })} className="panel set-plan mb-6">
+          <span className="min-w-0">
+            <span className="hm-label">Your plan</span>
+            <span className="set-plan-title">{membership.plus ? 'Plus' : 'Free'}</span>
+            <span className="hm-small">
+              {failing
+                ? "Your last payment didn't go through. Update your card to keep Plus."
+                : membership.plus
+                  ? 'No daily limit, and full four-section tests. Manage or cancel from here.'
+                  : `${FREE_DAILY_LIMIT} questions a day. Plus removes the limit and adds full timed tests.`}
+            </span>
+          </span>
+          <span className="btn btn-primary">
+            {failing ? 'Update card' : membership.plus ? 'Manage' : 'See Plus'}
+          </span>
+        </a>
+      )}
+
       {/* The explainer was reachable from the landing page and nowhere else,
           which means the moment you actually have the question — mid-way
           through, looking at a number you do not trust — you are on a screen
@@ -219,7 +242,7 @@ export function SettingsScreen() {
           href={hrefFor({ name: 'faq' })}
           className="font-read text-[13.5px] text-parchment-dim underline underline-offset-4 transition-colors hover:text-parchment"
         >
-          What the ACT is, how accurate the score is, why it’s free
+          What the ACT is, how accurate the score is, what’s free
         </a>
         <a
           href={hrefFor({ name: 'privacy' })}

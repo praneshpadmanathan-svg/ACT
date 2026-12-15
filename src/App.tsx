@@ -2,6 +2,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, useRoute } from '@/lib/router';
+import { PAYMENTS_ON } from '@/lib/membership';
 import { useStore } from '@/lib/store';
 import { onUpdateReady } from '@/lib/pwa';
 import { startAnalytics, trackScreen } from '@/lib/analytics';
@@ -50,10 +51,10 @@ const load = {
   legal: () => import('@/screens/Legal'),
   explain: () => import('@/screens/Explain'),
   onboarding: () => import('@/screens/Onboarding'),
+  guide: () => import('@/screens/Guide'),
   home: () => import('@/screens/Home'),
   study: () => import('@/screens/Study'),
   zone: () => import('@/screens/Zone'),
-  duels: () => import('@/screens/Duels'),
   boss: () => import('@/screens/Boss'),
   codex: () => import('@/screens/Codex'),
   notes: () => import('@/screens/Notes'),
@@ -63,6 +64,7 @@ const load = {
   stats: () => import('@/screens/Stats'),
   settings: () => import('@/screens/Settings'),
   feedback: () => import('@/screens/SendFeedback'),
+  upgrade: () => import('@/screens/Upgrade'),
 };
 
 const Auth = lazy(() => reloadOnChunkError(load.auth()).then((m) => ({ default: m.Auth })));
@@ -75,15 +77,15 @@ const ExplainScreen = lazy(() =>
 const Onboarding = lazy(() =>
   reloadOnChunkError(load.onboarding()).then((m) => ({ default: m.Onboarding })),
 );
+const GuideScreen = lazy(() =>
+  reloadOnChunkError(load.guide()).then((m) => ({ default: m.GuideScreen })),
+);
 const Home = lazy(() => reloadOnChunkError(load.home()).then((m) => ({ default: m.Home })));
 const StudyScreen = lazy(() =>
   reloadOnChunkError(load.study()).then((m) => ({ default: m.StudyScreen })),
 );
 const ZoneScreen = lazy(() =>
   reloadOnChunkError(load.zone()).then((m) => ({ default: m.ZoneScreen })),
-);
-const DuelsScreen = lazy(() =>
-  reloadOnChunkError(load.duels()).then((m) => ({ default: m.DuelsScreen })),
 );
 const BossScreen = lazy(() =>
   reloadOnChunkError(load.boss()).then((m) => ({ default: m.BossScreen })),
@@ -130,6 +132,9 @@ const StatsScreen = lazy(() =>
 const SettingsScreen = lazy(() =>
   reloadOnChunkError(load.settings()).then((m) => ({ default: m.SettingsScreen })),
 );
+const UpgradeScreen = lazy(() =>
+  reloadOnChunkError(load.upgrade()).then((m) => ({ default: m.UpgradeScreen })),
+);
 const FeedbackScreen = lazy(() =>
   reloadOnChunkError(load.feedback()).then((m) => ({ default: m.FeedbackScreen })),
 );
@@ -142,6 +147,7 @@ const BARE_ROUTES = new Set([
   'landing',
   'auth',
   'onboarding',
+  'guide',
   'privacy',
   'terms',
   'cookies',
@@ -435,14 +441,18 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
       return <ExplainScreen />;
     case 'onboarding':
       return <Onboarding />;
+    case 'guide':
+      return <GuideScreen />;
     case 'home':
       return <Home />;
     case 'path':
       return <StudyScreen section={route.section} />;
     case 'zone':
       return <ZoneScreen zoneId={route.zone} />;
+    /* The guardians live at the end of each road in Study now. The route stays
+       so old links land somewhere sensible. */
     case 'duels':
-      return <DuelsScreen />;
+      return <StudyScreen />;
     case 'boss':
       return <BossScreen section={route.section} />;
     case 'codex':
@@ -480,6 +490,9 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
       return <SettingsScreen />;
     case 'feedback':
       return <FeedbackScreen />;
+    case 'upgrade':
+      /* While ACT Command is free there is nothing to upgrade to. */
+      return PAYMENTS_ON ? <UpgradeScreen /> : <Home />;
     default:
       return <Home />;
   }

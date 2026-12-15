@@ -142,7 +142,7 @@ export function FeedbackScreen() {
 
   return (
     <Page>
-      <SectionHeading eyebrow="Your account" title="Send feedback" />
+      <SectionHeading eyebrow="Your account" title="Send feedback" scene="forest" />
 
       <form onSubmit={submit} className="panel max-w-2xl space-y-5 p-6 sm:p-7">
         <p className="font-read text-[14px] leading-relaxed text-ink-faint">

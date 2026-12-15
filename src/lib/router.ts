@@ -19,6 +19,7 @@ export type Route =
   | { name: 'cookies' }
   | { name: 'faq' }
   | { name: 'onboarding' }
+  | { name: 'guide' }
   | { name: 'home' }
   | { name: 'path'; section?: string }
   | { name: 'zone'; zone: string }
@@ -39,7 +40,8 @@ export type Route =
   | { name: 'stats' }
   | { name: 'profile' }
   | { name: 'settings' }
-  | { name: 'feedback' };
+  | { name: 'feedback' }
+  | { name: 'upgrade' };
 
 const listeners = new Set<() => void>();
 
@@ -77,6 +79,8 @@ export function parseRoute(hash: string = currentHash()): Route {
       return { name: 'faq' };
     case 'onboarding':
       return { name: 'onboarding' };
+    case 'guide':
+      return { name: 'guide' };
     case 'home':
       return { name: 'home' };
     /* `#/map` was the adventure map. Old bookmarks and any link that escaped
@@ -124,6 +128,8 @@ export function parseRoute(hash: string = currentHash()): Route {
       return { name: 'settings' };
     case 'feedback':
       return { name: 'feedback' };
+    case 'upgrade':
+      return { name: 'upgrade' };
     default:
       return { name: 'home' };
   }

@@ -57,7 +57,7 @@ export function RealmExplorer({ onBegin }: { onBegin: () => void }) {
             <span>
               <b className="num">{PATH_BY_ID[section.id]?.nodes.length}</b> skill landmarks
             </span>
-            <span>Learn · practise · progress</span>
+            <span>Learn · practice · progress</span>
           </div>
           <Button variant="primary" trailing onClick={onBegin}>
             Start your journey

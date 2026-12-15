@@ -119,7 +119,7 @@ export function Auth({ mode: initialMode }: { mode: AuthMode }) {
       }
     }
     if (mode === 'signup' && !name.trim()) {
-      setError('Pick a name for your traveller.');
+      setError('Pick a name for your traveler.');
       return;
     }
 

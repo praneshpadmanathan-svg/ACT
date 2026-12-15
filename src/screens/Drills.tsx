@@ -4,7 +4,7 @@
    default: topics you are weak at show up more often, so a long session
    spends its questions where they are worth the most. */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import {
   QUESTION_COUNTS,
   questionsFor,
@@ -66,73 +66,77 @@ export function DrillsScreen({ section }: { section?: string }) {
 
   const topics = TOPICS_BY_SECTION[active];
 
+  const tried = topics.filter((t) => stats.get(t)).length;
+
   return (
-    <Page>
+    <Page className="pr">
       <SectionHeading
-        eyebrow={`${QUESTION_COUNTS[active].total.toLocaleString()} questions available`}
+        eyebrow={`${QUESTION_COUNTS[active].total.toLocaleString()} ${meta.name} questions`}
         title="Practice"
-        detail="Adaptive practice from the graded question bank. Every choice gets an explanation, not just the right one."
+        scene="peaks"
+        detail="Pick a topic, or let a mixed set lean toward the ones you miss. Every answer comes with an explanation."
       />
 
       <SectionTabs active={active} hrefFor={(id) => hrefFor({ name: 'drills', section: id })} />
 
-      {/* mixed drill */}
-      <div
-        className="panel mb-6 p-6 sm:p-7"
-        style={{ borderTopColor: meta.color, borderTopWidth: 4 }}
-      >
-        <h2 className="heading text-[1.125rem]" style={{ color: meta.color }}>
-          Mixed {meta.name} drill
-        </h2>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-parchment-dim">
-          Questions weighted toward the topics you get wrong most.
-        </p>
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
+      <section className="pr-mixed" style={{ '--pr-accent': meta.fill } as CSSProperties}>
+        <div className="min-w-0">
+          <p className="hm-label">Mixed set</p>
+          <h2 className="pr-mixed-title">All of {meta.name}, weighted to your weak spots</h2>
+          <p className="hm-note">
+            Topics you get wrong come up more often, and nothing you know is ever locked out.
+          </p>
+        </div>
+        <div className="pr-lengths" role="group" aria-label="How many questions">
           {LENGTHS.map((n) => (
-            <Button
+            <button
               key={n}
-              variant={n === 10 ? 'primary' : 'ghost'}
-              className="px-2 sm:px-4"
-              onClick={() => navigate({ name: 'drill', section: active, topic: `mixed:${n}` })}
+              type="button"
+              className="pr-length"
+              data-main={n === 10 || undefined}
+              onClick={() => {
+                sfx.select();
+                navigate({ name: 'drill', section: active, topic: `mixed:${n}` });
+              }}
             >
-              {n} questions
-            </Button>
+              <span className="pr-length-n">{n}</span>
+              <span className="hm-small">about {Math.round(n * 0.75)} min</span>
+            </button>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Saved questions. Only offered once there is something in there —
-          an empty shelf advertised on every visit is a chore, not a feature. */}
       {progress.bookmarks.length > 0 && (
         <a
           href={hrefFor({ name: 'bookmarks' })}
           onClick={() => sfx.select()}
-          className="panel-quiet mb-6 flex items-center gap-4 px-5 py-4 transition-colors hover:border-gold-deep"
+          className="hm-banner mb-8"
         >
-          <Glyph name="bookmarkFilled" size={17} className="flex-none text-gold" />
+          <Glyph name="bookmarkFilled" size={17} className="flex-none text-gold-light" />
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-[14.5px] font-semibold text-parchment">
+            <span className="hm-banner-title">
               {progress.bookmarks.length} saved question
               {progress.bookmarks.length === 1 ? '' : 's'}
             </span>
-            <span className="mt-0.5 block text-[13px] text-ink-faint">
-              The ones you set aside to come back to.
-            </span>
+            <span className="hm-small">The ones you set aside to come back to.</span>
           </span>
-          <span className="flex flex-none items-center gap-1 font-display text-[13px] font-semibold text-gold">
-            Open
-            <Glyph name="chevronRight" size={13} strokeWidth={2} />
-          </span>
+          <Glyph name="chevronRight" size={15} />
         </a>
       )}
 
-      {/* by topic */}
-      <h2 className="heading mb-4 text-[1.125rem] text-parchment">By topic</h2>
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="hm-section-head">
+        <h2>By topic</h2>
+        <span className="hm-small">
+          {tried} of {topics.length} tried
+        </span>
+      </div>
+      <div className="pr-topics">
         {topics.map((topic) => {
           const stat = stats.get(topic);
           const count = QUESTION_COUNTS[active].byTopic[topic] ?? 0;
           const accuracy = stat?.accuracy ?? null;
+          const tone =
+            accuracy === null ? 'none' : accuracy < 0.5 ? 'low' : accuracy < 0.75 ? 'mid' : 'high';
 
           return (
             <button
@@ -142,34 +146,21 @@ export function DrillsScreen({ section }: { section?: string }) {
                 sfx.select();
                 navigate({ name: 'drill', section: active, topic });
               }}
-              className="panel-quiet flex items-center gap-4 px-4 py-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-gold-deep"
+              className="pr-topic"
+              data-tone={tone}
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-sans text-[14px] font-semibold text-parchment">
-                  {titleCase(topic)}
-                </span>
-                <span className="mt-0.5 block font-script text-[10px] uppercase tracking-wide text-ink-faint">
+                <span className="pr-topic-name">{titleCase(topic)}</span>
+                <span className="hm-small">
                   {count.toLocaleString()} question{count === 1 ? '' : 's'}
-                  {stat ? ` · ${stat.attempts} tried` : ''}
+                  {stat ? `, ${stat.attempts} answered` : ''}
+                </span>
+                <span className="pr-meter" aria-hidden="true">
+                  <i style={{ transform: `scaleX(${accuracy ?? 0})` }} />
                 </span>
               </span>
-              <span
-                className="num flex-none text-[19px]"
-                /* The old neon set survived here from the previous build:
-                   #5f5680 measured 2.48:1 on leather. These are the themed
-                   equivalents, all above 6:1. */
-                style={{
-                  color:
-                    accuracy === null
-                      ? 'oklch(var(--c-ink-faint))'
-                      : accuracy < 0.5
-                        ? 'oklch(var(--c-blood-text))'
-                        : accuracy < 0.75
-                          ? 'oklch(var(--c-region-summit))'
-                          : 'oklch(var(--c-woods-text))',
-                }}
-              >
-                {accuracy === null ? '—' : `${Math.round(accuracy * 100)}%`}
+              <span className="pr-topic-pct">
+                {accuracy === null ? 'New' : `${Math.round(accuracy * 100)}%`}
               </span>
             </button>
           );
@@ -356,50 +347,70 @@ function ReviewSession() {
     return (
       <Page>
         <SectionHeading
-          eyebrow="Spaced repetition"
+          eyebrow="Spaced review"
           title="Review"
-          detail="Every question you answer comes back on a schedule. A miss stays due; each right answer pushes it further out — a day, three days, a week, about two weeks, a month — until you have it cold."
+          scene="night"
+          detail="Questions you have answered come back just before you would forget them. Miss one and it stays here until you get it right."
         />
 
-        {due.length === 0 ? (
-          <EmptyState
-            art="campfire"
-            title="Nothing due right now"
-            detail={
-              upcoming > 0
-                ? `${upcoming} question${upcoming === 1 ? ' is' : 's are'} scheduled for later. Drill some new material in the meantime.`
-                : 'Answer some drill questions first — everything you answer is scheduled here automatically.'
-            }
-            action={
-              <Button variant="primary" onClick={() => navigate({ name: 'drills' })}>
-                Go to Practice
+        <section className="rv">
+          <div className="rv-count">
+            <span className="rv-count-n">{due.length}</span>
+            <span className="hm-small">
+              {due.length === 0
+                ? 'nothing due right now'
+                : `question${due.length === 1 ? '' : 's'} due now`}
+            </span>
+            {due.length > 0 ? (
+              <Button
+                variant="primary"
+                size="lg"
+                trailing
+                className="mt-6"
+                onClick={() => setStarted(session)}
+              >
+                {due.length > SESSION_CAP ? `Review the first ${SESSION_CAP}` : 'Start review'}
               </Button>
-            }
-          />
-        ) : (
-          <div className="panel p-7 text-center sm:p-9">
-            <div className="num text-[64px] leading-none text-cliffs-text">{due.length}</div>
-            <p className="mt-2 font-script text-[12px] uppercase tracking-wide text-ink-faint">
-              question{due.length === 1 ? '' : 's'} due
-            </p>
-            <p className="mx-auto mt-5 max-w-md text-[15px] leading-relaxed text-parchment-dim">
-              Get one right and it moves further out. Get it wrong and it stays in your queue until
-              you get it right.
-            </p>
-            <Button
-              variant="primary"
-              size="lg"
-              trailing
-              className="mt-7"
-              onClick={() => setStarted(session)}
-            >
-              {due.length > SESSION_CAP ? `Review the first ${SESSION_CAP}` : 'Start review'}
-            </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                trailing
+                className="mt-6"
+                onClick={() => navigate({ name: 'drills' })}
+              >
+                Practice something new
+              </Button>
+            )}
             {upcoming > 0 && (
-              <p className="mt-4 text-[13px] text-ink-faint">{upcoming} more scheduled for later</p>
+              <span className="hm-small mt-3">{upcoming} more scheduled for later</span>
             )}
           </div>
-        )}
+
+          <div className="rv-how">
+            <p className="hm-label">How a question comes back</p>
+            <ol className="rv-steps">
+              {[
+                ['Today', 'You miss it'],
+                ['1 day', 'Right once'],
+                ['3 days', 'Right twice'],
+                ['1 week', 'Three in a row'],
+                ['16 days', 'Nearly known'],
+                ['35 days', 'Known cold'],
+              ].map(([when, what], i) => (
+                <li key={when} style={{ '--i': i } as CSSProperties}>
+                  <i aria-hidden="true" />
+                  <span className="rv-when">{when}</span>
+                  <span className="hm-small">{what}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="hm-note">
+              A wrong answer at any point sends it back to the start, so the questions you find
+              hardest are the ones you see most.
+            </p>
+          </div>
+        </section>
       </Page>
     );
   }
@@ -511,6 +522,7 @@ export function BookmarksScreen() {
       <SectionHeading
         eyebrow="Set aside"
         title="Saved questions"
+        scene="forest"
         detail="Anything you bookmarked, newest first. Guest saves stay in this browser; log in to sync them across devices."
       />
 

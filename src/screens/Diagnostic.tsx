@@ -58,6 +58,7 @@ export function DiagnosticScreen() {
         <SectionHeading
           eyebrow="Before you set out"
           title="Where do you stand?"
+          scene="dunes"
           detail="A short spread of questions across all four sections, so the app can point you at the right things from day one instead of guessing for a fortnight."
         />
 
@@ -118,6 +119,7 @@ export function DiagnosticScreen() {
         subtitle={`${total} questions, all four sections`}
         accent="oklch(var(--c-gold))"
         deferFeedback
+        unmetered
         onQuit={() => setStarted(false)}
         onAnswer={(record) =>
           /* Recorded as ordinary attempts. These are real answers to real
