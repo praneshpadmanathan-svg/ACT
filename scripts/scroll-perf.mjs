@@ -33,7 +33,13 @@ const browser = await chromium.launch();
 
 const SIZES = [
   { name: 'desktop', viewport: { width: 1440, height: 900 } },
-  { name: 'phone', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+  {
+    name: 'phone',
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  },
 ];
 
 /* Runs in the page: one record per animation frame. */
@@ -46,7 +52,9 @@ function recorder() {
       if (el.tagName !== 'SECTION') continue;
       const r = el.getBoundingClientRect();
       if (r.top <= y && r.bottom >= y) {
-        const c = [...el.classList].find((n) => n.startsWith('sx-') || n.startsWith('map-')) ?? el.className;
+        const c =
+          [...el.classList].find((n) => n.startsWith('sx-') || n.startsWith('map-')) ??
+          el.className;
         return String(c).slice(0, 18);
       }
     }
@@ -89,8 +97,10 @@ function recorder() {
         window.__loaf.push({
           d: Math.round(e.duration),
           block: Math.round(e.blockingDuration ?? 0),
-          render: Math.round((e.renderStart ? e.startTime + e.duration - e.renderStart : 0)),
-          style: Math.round(e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0),
+          render: Math.round(e.renderStart ? e.startTime + e.duration - e.renderStart : 0),
+          style: Math.round(
+            e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0,
+          ),
           y: window.scrollY,
         });
       }
@@ -107,7 +117,9 @@ for (const size of SIZES) {
   await page.waitForTimeout(2500);
   await page.evaluate(recorder);
 
-  const total = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  const total = await page.evaluate(
+    () => document.documentElement.scrollHeight - window.innerHeight,
+  );
   if (size.isMobile) {
     /* Touch scrolling arrives as many small, even steps. */
     for (let y = 0; y < total; y += 18) {
@@ -146,7 +158,9 @@ for (const size of SIZES) {
     parts.set(f.at, p);
     prev = f;
   }
-  console.log(`\n== ${size.name}: ${frames.length} frames, ${loaf.length} long frames, class changes ${flips}`);
+  console.log(
+    `\n== ${size.name}: ${frames.length} frames, ${loaf.length} long frames, class changes ${flips}`,
+  );
   console.log('part               frames   p50   p95   >34ms  backwards');
   for (const [at, p] of parts) {
     const s = p.gaps.sort((x, y) => x - y);
@@ -169,7 +183,8 @@ for (const size of SIZES) {
   console.log(`map camera: moved on ${camFrames} frames, jumped >12px on ${jumps}`);
   const worst = loaf.sort((a, b) => b.d - a.d).slice(0, 6);
   console.log('worst long frames (ms, render ms, style+layout ms, scrollY):');
-  for (const l of worst) console.log(`  ${l.d}  render ${l.render}  style ${l.style}  y ${Math.round(l.y)}`);
+  for (const l of worst)
+    console.log(`  ${l.d}  render ${l.render}  style ${l.style}  y ${Math.round(l.y)}`);
   await context.close();
 }
 
