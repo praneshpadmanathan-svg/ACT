@@ -139,7 +139,7 @@ export function Home() {
                 </span>
                 <Magnetic className="hm-next-cta-wrap">
                   <span className="btn btn-primary btn-lg hm-next-cta">
-                    <span data-magnetic-label>
+                    <span data-magnetic-label className="inline-flex items-center gap-[inherit]">
                       {lead.kind === 'review'
                         ? 'Start reviewing'
                         : lead.kind === 'test'

@@ -609,7 +609,9 @@ export function SectionTabs({
      position is kept in `@/lib/craft` and the new highlight starts there. */
   const segRef = useRef<HTMLDivElement>(null);
   const glideRef = useRef<HTMLSpanElement>(null);
-  const group = href(SECTIONS[0].id).split('/').slice(0, 2).join('/');
+  /* Which screen this row belongs to (Study, Library, Drills), so each keeps
+     its own remembered spot. */
+  const group = href(active).split('/').slice(0, 2).join('/');
   useLayoutEffect(() => {
     const seg = segRef.current;
     const glide = glideRef.current;
