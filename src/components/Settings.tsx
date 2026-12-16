@@ -107,7 +107,11 @@ function Segmented<T extends string | number>({
   );
 }
 
-/** A real switch, with the role screen readers expect. */
+/** A real switch, with the role screen readers expect.
+ *
+ *  The knob squashes wide as it sets off and settles with a little wobble
+ *  (`craft.css`, toggle squash). `bump` counts real flips, so the squash only
+ *  plays after a press and never when the page first paints. */
 function Toggle({
   on,
   onChange,
@@ -119,6 +123,7 @@ function Toggle({
   label: string;
   disabled?: boolean;
 }) {
+  const [bump, setBump] = useState(0);
   return (
     <button
       type="button"
@@ -126,19 +131,26 @@ function Toggle({
       aria-checked={on}
       aria-label={label}
       disabled={disabled}
-      onClick={() => onChange(!on)}
+      onClick={() => {
+        setBump((n) => n + 1);
+        onChange(!on);
+      }}
       className={cx(
         /* The track is 28px; the ::before extends the hit area to 44px without moving anything. */
         'relative inline-flex h-7 w-12 flex-none items-center rounded-full border-2 transition-colors before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[""] disabled:opacity-40',
         on ? 'border-gold bg-gold/30' : 'border-parchment-edge bg-leather-900',
       )}
     >
-      <span
-        className={cx(
-          'block h-4 w-4 rounded-full transition-transform duration-quick',
-          on ? 'translate-x-[22px] bg-gold' : 'translate-x-[4px] bg-parchment-dim',
-        )}
-      />
+      <span className={cx('craft-toggle-travel', on ? 'translate-x-[22px]' : 'translate-x-[4px]')}>
+        <span
+          key={bump}
+          className={cx(
+            'craft-toggle-knob h-4 w-4 rounded-full transition-colors duration-quick',
+            bump > 0 && 'is-squash',
+            on ? 'bg-gold' : 'bg-parchment-dim',
+          )}
+        />
+      </span>
     </button>
   );
 }

@@ -28,6 +28,7 @@ import { sfx } from '@/lib/sfx';
 import { titleCase } from '@/lib/utils';
 import { Page } from '@/components/Shell';
 import { Button, RankBadge } from '@/components/ui';
+import { Magnetic, useVelocityTilt } from '@/components/Craft';
 import { Glyph } from '@/components/Icon';
 import { useZoneProgress } from '@/lib/zoneProgress';
 import { REGIONS, REGION_ORDER } from '@/content/regionFlavor';
@@ -41,6 +42,7 @@ const SAVE_PROMPT_KEY = 'act-command:save-prompt-dismissed';
 
 export function Home() {
   const { progress, rank, playerName, isGuest } = useStore();
+  const roadsRef = useVelocityTilt<HTMLDivElement>('.hm-road');
   const navigate = useNavigate();
   const { current, cleared, total } = useZoneProgress();
   const { prefs } = usePrefs();
@@ -135,14 +137,18 @@ export function Home() {
                     ? `${REGIONS[current.section].title}, landmark ${current.index + 1}. ${lead.detail}`
                     : lead.detail}
                 </span>
-                <span className="btn btn-primary btn-lg hm-next-cta">
-                  {lead.kind === 'review'
-                    ? 'Start reviewing'
-                    : lead.kind === 'test'
-                      ? 'Start timed practice'
-                      : 'Begin'}
-                  <Glyph name="chevronRight" size={15} strokeWidth={2} />
-                </span>
+                <Magnetic className="hm-next-cta-wrap">
+                  <span className="btn btn-primary btn-lg hm-next-cta">
+                    <span data-magnetic-label>
+                      {lead.kind === 'review'
+                        ? 'Start reviewing'
+                        : lead.kind === 'test'
+                          ? 'Start timed practice'
+                          : 'Begin'}
+                      <Glyph name="chevronRight" size={15} strokeWidth={2} />
+                    </span>
+                  </span>
+                </Magnetic>
               </span>
             </button>
           )}
@@ -175,7 +181,7 @@ export function Home() {
               {cleared} of {total} landmarks
             </span>
           </div>
-          <div className="hm-roads">
+          <div className="hm-roads" ref={roadsRef}>
             {REGION_ORDER.map((id) => {
               const section = SECTION_BY_ID[id];
               const path = PATH_BY_ID[id];

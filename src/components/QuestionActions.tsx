@@ -16,6 +16,7 @@ import { onSpeakingChange, speechSupported, stopSpeaking, toggleSpeech } from '@
 import { CONTACT, mailto } from '@/lib/contact';
 import { cx } from '@/lib/utils';
 import { Glyph } from './Icon';
+import { LiquidHeart } from './Craft';
 
 function ActionButton({
   label,
@@ -114,7 +115,10 @@ export function BookmarkButton({ questionId }: { questionId: string }) {
         }))
       }
     >
-      <Glyph name={saved ? 'bookmarkFilled' : 'bookmark'} size={15} />
+      {/* Liquid heart: it fills from the bottom with a sloshing surface when
+          you save a question, and drains when you take it off. Saved
+          questions still collect on the Bookmarks page. */}
+      <LiquidHeart filled={saved} size={17} />
     </ActionButton>
   );
 }

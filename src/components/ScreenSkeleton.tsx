@@ -1,4 +1,10 @@
+import { useEffect } from 'react';
+import { noteSkeleton } from '@/lib/craft';
+
+/* A light sweeps across the bars while the screen loads (craft.css), and the
+   screen that replaces it takes over with a handoff (`SkeletonHandoff`). */
 export function ScreenSkeleton() {
+  useEffect(() => noteSkeleton(), []);
   return (
     <div
       className="screen-skeleton"

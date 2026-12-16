@@ -29,6 +29,7 @@ import { landmarksCleared } from '@/lib/progress';
 import { sfx } from '@/lib/sfx';
 import { cx } from '@/lib/utils';
 import { Button } from '@/components/ui';
+import { Magnetic } from '@/components/Craft';
 import { Glyph } from '@/components/Icon';
 import { NavGlyph, type GlyphName } from '@/components/NavGlyph';
 import { REGION_ORDER } from '@/content/regionFlavor';
@@ -397,14 +398,18 @@ export function Landing() {
             >
               {returning ? (
                 <>
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    trailing
-                    onClick={() => navigate({ name: 'home' })}
-                  >
-                    {isGuest ? 'Keep playing as guest' : 'Continue your quest'}
-                  </Button>
+                  <Magnetic>
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      trailing
+                      onClick={() => navigate({ name: 'home' })}
+                    >
+                      <span data-magnetic-label>
+                        {isGuest ? 'Keep playing as guest' : 'Continue your quest'}
+                      </span>
+                    </Button>
+                  </Magnetic>
                   {isGuest ? (
                     <a
                       className="btn btn-ghost btn-lg"
@@ -438,16 +443,18 @@ export function Landing() {
                 </>
               ) : (
                 <>
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    trailing
-                    onClick={begin}
-                    onPointerEnter={warm}
-                    onFocus={warm}
-                  >
-                    Start free ACT practice
-                  </Button>
+                  <Magnetic>
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      trailing
+                      onClick={begin}
+                      onPointerEnter={warm}
+                      onFocus={warm}
+                    >
+                      <span data-magnetic-label>Start free ACT practice</span>
+                    </Button>
+                  </Magnetic>
                   <button type="button" className="sx-link" onClick={jumpToQuestion}>
                     Try a question first
                     <Glyph name="chevronRight" size={14} />

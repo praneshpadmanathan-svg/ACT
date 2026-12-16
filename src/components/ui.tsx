@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -12,6 +13,7 @@ import {
 import { Vista, type VistaScene } from '@/components/Vista';
 import { Glyph, type IconName } from './Icon';
 import { cx } from '@/lib/utils';
+import { recallPill, reducedMotion, rememberPill } from '@/lib/craft';
 import { sfx } from '@/lib/sfx';
 /* `@/content/sections` and not `@/content`: this file is on the eager path and
    the barrel drags 738 kB of question JSON in behind it. */
@@ -571,6 +573,15 @@ export function SectionHeading({
   );
 }
 
+/* jsdom (the test runner) has no ResizeObserver; the glide just skips
+   following resizes there. */
+function watchSize(el: Element, fn: () => void): () => void {
+  if (typeof ResizeObserver === 'undefined') return () => {};
+  const ro = new ResizeObserver(fn);
+  ro.observe(el);
+  return () => ro.disconnect();
+}
+
 /* The four-section pill row.
 
    Library and Training had grown byte-identical copies of this. The Study tab
@@ -593,17 +604,81 @@ export function SectionTabs({
      upsell, which is a better answer than a dead pill that does nothing when
      tapped. The sigil is what says "this one costs money". */
 
+  /* Tap pill glide: one shared highlight slides from the pill you left to the
+     pill you tapped. The screen remounts on every navigation, so the last
+     position is kept in `@/lib/craft` and the new highlight starts there. */
+  const segRef = useRef<HTMLDivElement>(null);
+  const glideRef = useRef<HTMLSpanElement>(null);
+  const group = href(SECTIONS[0].id).split('/').slice(0, 2).join('/');
+  useLayoutEffect(() => {
+    const seg = segRef.current;
+    const glide = glideRef.current;
+    if (!seg || !glide) return;
+    const set = (left: number, width: number, still: boolean) => {
+      if (still) glide.classList.add('is-still');
+      glide.style.width = `${width}px`;
+      glide.style.transform = `translateX(${left}px)`;
+      if (still) {
+        void glide.offsetWidth; // commit the jump before transitions come back
+        glide.classList.remove('is-still');
+      }
+    };
+    const place = (still: boolean) => {
+      const el = seg.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!el) {
+        seg.classList.remove('has-glide');
+        glide.style.opacity = '0';
+        return;
+      }
+      glide.style.opacity = '1';
+      set(el.offsetLeft, el.offsetWidth, still);
+      seg.classList.add('has-glide');
+      rememberPill(group, el.offsetLeft, el.offsetWidth);
+    };
+    const prev = recallPill(group);
+    if (prev && !reducedMotion()) {
+      set(prev.left, prev.width, true);
+      glide.style.opacity = '1';
+      seg.classList.add('has-glide');
+      const raf = requestAnimationFrame(() => place(false));
+      /* A hidden tab runs no frames; land on the right pill regardless. */
+      const t = window.setTimeout(() => place(false), 120);
+      let first = true;
+      const ro = watchSize(seg, () => {
+        if (first) {
+          first = false;
+          return;
+        }
+        place(true);
+      });
+      return () => {
+        cancelAnimationFrame(raf);
+        window.clearTimeout(t);
+        ro();
+      };
+    }
+    place(true);
+    return watchSize(seg, () => place(true));
+  }, [active, group]);
+
   return (
     /* Four pills in a 2x2 grid on a phone rather than a wrapping row, which
        left three on one line and Science alone on the next. */
-    <div className="seg" role="navigation" aria-label="Section">
+    <div className="seg" role="navigation" aria-label="Section" ref={segRef}>
+      <span className="seg-glide" aria-hidden="true" ref={glideRef} style={{ opacity: 0 }} />
       {SECTIONS.map((s) => {
         const locked = false;
         return (
           <a
             key={s.id}
             href={href(s.id)}
-            onClick={() => sfx.select()}
+            onClick={() => {
+              sfx.select();
+              /* Refresh the remembered spot, so a long stay on one screen
+                 still glides on the next tap. */
+              const el = segRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+              if (el) rememberPill(group, el.offsetLeft, el.offsetWidth);
+            }}
             aria-current={s.id === active ? 'page' : undefined}
             title={locked ? `${s.name} is part of Pro` : undefined}
             className="seg-item"

@@ -13,6 +13,7 @@ import { ConfettiCanvas, LevelUpOverlay, Toasts, XPPopups } from '@/components/F
 import { StoryOverlay } from '@/game/StoryOverlay';
 import { RegionBackdrop } from '@/game/RegionBackdrop';
 import { ScreenSkeleton } from '@/components/ScreenSkeleton';
+import { SkeletonHandoff } from '@/components/Craft';
 import { LoadingScreen } from '@/components/LoadingScreen';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { reloadOnChunkError } from '@/lib/chunkReload';
@@ -357,7 +358,9 @@ export default function App() {
               route key resets it on the next navigation. */}
           <div key={routeKey(route)} className="animate-pageIn">
             <ErrorBoundary scope="screen">
-              <Suspense fallback={<ScreenFallback />}>{renderRoute(route)}</Suspense>
+              <Suspense fallback={<ScreenFallback />}>
+                <SkeletonHandoff>{renderRoute(route)}</SkeletonHandoff>
+              </Suspense>
             </ErrorBoundary>
           </div>
         </div>

@@ -19,6 +19,7 @@ import { Page } from '@/components/Shell';
 import { Button, SectionHeading } from '@/components/ui';
 import { Glyph } from '@/components/Icon';
 import { DateField } from '@/components/fields';
+import { HoldButton, ProgressButton, type ProgressState } from '@/components/Craft';
 import { DiagnosticsPanel, DisplaySettings } from '@/components/Settings';
 import { HeroChooser } from '@/game/HeroChooser';
 
@@ -43,6 +44,7 @@ export function SettingsScreen() {
 
   const [erasing, setErasing] = useState(false);
   const [eraseError, setEraseError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<ProgressState>('idle');
 
   return (
     <Page>
@@ -198,13 +200,31 @@ export function SettingsScreen() {
             purpose, so erasing everything is never the only way out. */}
         <div className="panel p-6 sm:p-7">
           <h2 className="heading mb-4 text-[1.125rem] text-parchment">Your data</h2>
-          <Button
+          {/* Button to progress: the button becomes a bar while the file is
+              put together, then shows a check once the download starts. */}
+          <ProgressButton
             variant="ghost"
-            onClick={() => downloadProgress(progress, isGuest ? undefined : { name: playerName })}
+            state={exporting}
+            workingLabel="Preparing file"
+            doneLabel="Downloaded"
+            onClick={() => {
+              setExporting('working');
+              const started = performance.now();
+              /* One frame first, so the bar is on screen before the work
+                 blocks the thread, and a short floor so it never flickers. */
+              requestAnimationFrame(() => {
+                downloadProgress(progress, isGuest ? undefined : { name: playerName });
+                const wait = Math.max(0, 700 - (performance.now() - started));
+                window.setTimeout(() => {
+                  setExporting('done');
+                  window.setTimeout(() => setExporting('idle'), 1600);
+                }, wait);
+              });
+            }}
           >
             Download everything
             <Glyph name="chevronDown" size={14} strokeWidth={2} className="-mr-1" />
-          </Button>
+          </ProgressButton>
           <p className="mt-2.5 text-[12px] leading-relaxed text-ink-faint">
             A file with all of it — XP, accuracy by topic, test results, achievements.
           </p>
@@ -279,16 +299,16 @@ export function SettingsScreen() {
           undone — download your data first if you want to keep a copy.
         </p>
         <div className="flex flex-wrap gap-2.5">
-          <Button
-            variant="danger"
+          {/* Hold to confirm in place of a pop-up: the fill sweeping across
+              the button is the "are you sure", and letting go is the "no". */}
+          <HoldButton
             disabled={erasing}
-            onClick={() => {
-              const ok = window.confirm(
-                isGuest
-                  ? 'Delete all progress on this device? This cannot be undone.'
-                  : 'Delete all progress everywhere, including the cloud copy? Your account stays. This cannot be undone.',
-              );
-              if (!ok) return;
+            hint={
+              isGuest
+                ? 'Press and hold for about a second to delete all progress on this device. This cannot be undone.'
+                : 'Press and hold for about a second to delete all progress everywhere, including the cloud copy. Your account stays. This cannot be undone.'
+            }
+            onConfirm={() => {
               setEraseError(null);
               setErasing(true);
               void resetEverything().then((result) => {
@@ -299,8 +319,8 @@ export function SettingsScreen() {
               });
             }}
           >
-            Reset progress
-          </Button>
+            Hold to reset progress
+          </HoldButton>
 
           {!isGuest && (
             <Button

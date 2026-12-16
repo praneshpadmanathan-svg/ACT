@@ -20,6 +20,7 @@ import { sfx } from '@/lib/sfx';
 import { cx } from '@/lib/utils';
 import { Page } from '@/components/Shell';
 import { Button, SectionHeading } from '@/components/ui';
+import { ProgressButton } from '@/components/Craft';
 import { FieldLabel, Select } from '@/components/fields';
 
 const KINDS: { id: FeedbackKind; label: string; hint: string }[] = [
@@ -65,6 +66,7 @@ export function FeedbackScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [offerEmail, setOfferEmail] = useState(!cloudEnabled);
 
   const emailHref = mailto(CONTACT.support, {
@@ -91,7 +93,12 @@ export function FeedbackScreen() {
       if (result.ok) {
         writeRaw(LAST_SENT_KEY, String(Date.now()));
         sfx.achieve();
-        setSent(true);
+        /* Let the bar finish and the check land before the thank-you. */
+        setLanded(true);
+        window.setTimeout(() => {
+          setLanded(false);
+          setSent(true);
+        }, 650);
         return;
       }
       /* Over the server's cap (migration 0007). `result.error` already says
@@ -239,9 +246,14 @@ export function FeedbackScreen() {
 
         <div className="flex flex-wrap items-center gap-3">
           {cloudEnabled && (
-            <Button type="submit" variant="primary" disabled={busy}>
-              {busy ? 'Sending…' : 'Send feedback'}
-            </Button>
+            <ProgressButton
+              type="submit"
+              state={busy ? 'working' : landed ? 'done' : 'idle'}
+              workingLabel="Sending"
+              doneLabel="Sent"
+            >
+              Send feedback
+            </ProgressButton>
           )}
           {offerEmail && (
             <a className="btn btn-ghost" href={emailHref}>

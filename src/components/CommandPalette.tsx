@@ -42,6 +42,7 @@ import { ALL_ZONES } from '@/content/zones';
 import { SECTIONS } from '@/content/sections';
 import { hrefFor, useNavigate, type Route } from '@/lib/router';
 import { scoreMatch } from '@/lib/palette';
+import { reducedMotion, takeOrigin } from '@/lib/craft';
 import { sfx } from '@/lib/sfx';
 import { titleCase } from '@/lib/utils';
 import { Glyph, type IconName } from './Icon';
@@ -204,6 +205,40 @@ function staticEntries(): PaletteEntry[] {
 
 /* --------------------------------------------------------------- the dialog */
 
+/* Search expand.
+
+   The palette grows out of whatever opened it: the "Jump to" box in the rail,
+   or the compass on a phone. It is measured where it will end up, then a Web
+   Animation runs it backward from the opener's rectangle (translate + scale,
+   both on the compositor). Opened from the keyboard there is no opener, so it
+   widens out of a narrow bar in place. The contents fade in a beat later
+   (craft.css) so nobody sees the text squashed mid-grow.
+
+   A callback ref, so it runs each time the dialog's popup mounts, which is
+   every open. */
+function expandFromOrigin(el: HTMLDivElement | null) {
+  if (!el || typeof el.animate !== 'function' || reducedMotion()) return;
+  const from = takeOrigin();
+  const to = el.getBoundingClientRect();
+  if (!to.width || !to.height) return;
+  const start = from
+    ? `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`
+    : 'translate(0px, -6px) scale(0.55, 0.3)';
+  el.classList.add('is-expanding');
+  const run = el.animate(
+    [
+      { transform: start, opacity: from ? 0.9 : 0, transformOrigin: from ? '0 0' : '50% 0' },
+      { transform: 'none', opacity: 1, transformOrigin: from ? '0 0' : '50% 0' },
+    ],
+    { duration: 420, easing: 'cubic-bezier(0.2, 0.95, 0.25, 1)' },
+  );
+  const done = () => el.classList.remove('is-expanding');
+  run.onfinish = done;
+  run.oncancel = done;
+  /* A hidden tab may never finish it; the contents must not stay faded. */
+  window.setTimeout(done, 700);
+}
+
 /** Open state is owned by `PaletteHost`, which is the eager half: it has to be
  *  able to know about a keystroke before this module has loaded. */
 export function CommandPalette({
@@ -363,7 +398,7 @@ export function CommandPalette({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-[90] bg-leather-950/70 backdrop-blur-[2px]" />
         <Dialog.Popup className="fixed left-1/2 top-[12vh] z-[91] -translate-x-1/2 outline-none">
-          <div className="palette" onKeyDown={onKeyDown}>
+          <div className="palette" onKeyDown={onKeyDown} ref={expandFromOrigin}>
             <Dialog.Title className="sr-only">Jump to</Dialog.Title>
 
             <div className="flex items-center gap-3 border-b border-leather-700 px-4 py-3.5">

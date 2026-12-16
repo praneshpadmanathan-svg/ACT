@@ -21,7 +21,7 @@
    `position: fixed` — a fixed rail would slide by the scroll offset every time
    something hit the screen. Sticky is unaffected by that. */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { hrefFor, useNavigate, useRoute, type Route } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { cloudEnabled } from '@/lib/supabase';
@@ -33,6 +33,7 @@ import { Glyph } from './Icon';
 import { RankBadge } from './ui';
 import { PaletteHost } from './PaletteHost';
 import { modKey, openPalette } from '@/lib/palette';
+import { rememberOrigin } from '@/lib/craft';
 
 interface NavItem {
   label: string;
@@ -314,6 +315,19 @@ export function SideNav() {
   const { syncing } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  /* Origin-aware menu: the drawer grows out of the menu button and shrinks
+     back into it. `menuShown` keeps it mounted for the 170ms of the closing
+     animation; it is adjusted during render so opening never paints a frame
+     without the drawer. */
+  const [menuShown, setMenuShown] = useState(false);
+  const [menuOrigin, setMenuOrigin] = useState('100% 0px');
+  if (menuOpen && !menuShown) setMenuShown(true);
+  const menuClosing = menuShown && !menuOpen;
+  useEffect(() => {
+    if (!menuClosing) return;
+    const t = window.setTimeout(() => setMenuShown(false), 170);
+    return () => window.clearTimeout(t);
+  }, [menuClosing]);
 
   useEffect(() => setMenuOpen(false), [route]);
 
@@ -398,7 +412,15 @@ export function SideNav() {
             shortcut for the person who wrote it, so the rail carries the key
             cap and the same placeholder the dialog opens with. */}
         <div className="flex-none px-2.5 pt-2.5">
-          <button type="button" onClick={openPalette} className="rail-search">
+          <button
+            type="button"
+            onClick={(e) => {
+              /* Search expand: the palette grows out of this box. */
+              rememberOrigin(e.currentTarget);
+              openPalette();
+            }}
+            className="rail-search"
+          >
             <Glyph name="compass" size={15} className="flex-none text-ink-faint" />
             <span className="min-w-0 flex-1 truncate text-left">Jump to…</span>
             <kbd className="palette-kbd flex-none">{modKey()}K</kbd>
@@ -463,8 +485,9 @@ export function SideNav() {
               anyway. */}
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
               sfx.select();
+              rememberOrigin(e.currentTarget);
               openPalette();
             }}
             className="hud-icon flex-none"
@@ -476,8 +499,11 @@ export function SideNav() {
           <button
             ref={menuButtonRef}
             type="button"
-            onClick={() => {
+            onClick={(e) => {
               sfx.select();
+              const button = e.currentTarget.getBoundingClientRect();
+              const bar = e.currentTarget.closest('header')?.getBoundingClientRect();
+              setMenuOrigin(`${button.left + button.width / 2 - (bar?.left ?? 0)}px 0px`);
               setMenuOpen((v) => !v);
             }}
             className="hud-icon flex-none"
@@ -488,11 +514,15 @@ export function SideNav() {
           </button>
         </div>
 
-        {menuOpen && (
+        {(menuOpen || menuShown) && (
           <nav
-            className="animate-slideDown max-h-[calc(100dvh-3.5rem)] overflow-y-auto
-                       overscroll-contain border-t border-leather-700 bg-leather-900 px-2.5 py-3"
+            className={cx(
+              'craft-menu max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-leather-700 bg-leather-900 px-2.5 py-3',
+              menuClosing && 'is-closing',
+            )}
+            style={{ '--menu-origin': menuOrigin } as CSSProperties}
             aria-label="Main"
+            aria-hidden={menuClosing || undefined}
           >
             <RailGroups onNavigate={() => setMenuOpen(false)} />
             <div className="mt-3 space-y-2 border-t border-leather-800 pt-3">
