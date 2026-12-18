@@ -285,8 +285,8 @@ export function SettingsScreen() {
         {/* The landing page and the FAQ carry this, but a returning student may
             never see either again; this is the one page they are sure to open. */}
         <p className="w-full font-read text-[12.5px] leading-relaxed text-ink-faint">
-          Not affiliated with, endorsed by, or connected to ACT, Inc. “ACT” is their registered
-          trademark.
+          Not affiliated with, endorsed by, or connected to ACT Education Corp. (formerly ACT,
+          Inc.). “ACT” is its registered trademark.
         </p>
       </div>
 

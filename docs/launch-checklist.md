@@ -332,7 +332,7 @@ could be answered from the run list before.
 
 ## The trademark line
 
-"ACT" is a registered trademark of ACT, Inc. This app is not affiliated with
+"ACT" is a registered trademark of ACT Education Corp. (formerly ACT, Inc.). This app is not affiliated with
 them, and the terms page says so plainly. Keep it that way: describing what the
 material covers is fine, implying endorsement or using their branding is not.
 

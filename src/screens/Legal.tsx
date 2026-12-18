@@ -23,7 +23,7 @@ import { Glyph } from '@/components/Icon';
 import { Art } from '@/components/Art';
 import { LIBRARY_STATS } from '@/content/stats';
 
-const UPDATED = '13 December 2026';
+const UPDATED = '18 December 2026';
 
 /* DRAFT. These pages have not been reviewed by a lawyer. Every page shows a
    draft notice while this is true. Before launch: have them reviewed, then
@@ -100,8 +100,9 @@ function Privacy() {
       <Updated />
 
       <Lead>
-        The short version: if you play without an account, nothing about you leaves your device
-        {cloudEnabled ? ' (apart from an anonymous crash report if the app breaks)' : ''}. If you
+        The short version: if you play without an account, nothing that identifies you leaves your
+        device. We count visits anonymously
+        {cloudEnabled ? ', and the app sends an anonymous crash report if it breaks' : ''}. If you
         make an account, we keep your email, the name you chose, and your study progress — so it can
         follow you to your phone. That is the whole list. We do not run ads, we do not use trackers,
         and we do not sell anything to anyone.
@@ -336,12 +337,14 @@ function Terms() {
         <A href={`mailto:${CONTACT.support}`}>{CONTACT.support}</A>.
       </P>
 
-      <H>Not affiliated with ACT, Inc.</H>
+      <H>Not affiliated with ACT Education Corp.</H>
       <P>
         This is an independent study tool. It is{' '}
-        <B>not affiliated with, endorsed by, or connected to ACT, Inc.</B>, the organization that
-        writes and administers the ACT test. “ACT” is their registered trademark and is used here
-        only to describe what the material covers.
+        <B>
+          not affiliated with, endorsed by, or connected to ACT Education Corp. (formerly ACT, Inc.)
+        </B>
+        , the organization that writes and administers the ACT test. “ACT” is its registered
+        trademark and is used here only to describe what the material covers.
       </P>
       <P>
         Every question, lesson and passage in this app was written for it. None of it is real exam

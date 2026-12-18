@@ -747,8 +747,9 @@ export function Landing() {
             </p>
 
             <p className="sx-mono mx-auto mt-16 max-w-md text-parchment-dim">
-              Not affiliated with, endorsed by, or connected to ACT, Inc. “ACT” is their registered
-              trademark. <Hl tone="cream">Every question here was written for this app.</Hl>
+              Not affiliated with, endorsed by, or connected to ACT Education Corp. (formerly ACT,
+              Inc.). “ACT” is its registered trademark.{' '}
+              <Hl tone="cream">Every question here was written for this app.</Hl>
             </p>
           </Scrub>
         </div>
@@ -805,8 +806,8 @@ export function Landing() {
             repeated here because this is where a reader looks for it, and a
             page can say true things about itself twice. */}
         <p className="mx-auto mt-4 max-w-md px-6 font-read text-[12.5px] leading-relaxed text-ink-faint">
-          Not affiliated with, endorsed by, or connected to ACT, Inc. “ACT” is their registered
-          trademark.
+          Not affiliated with, endorsed by, or connected to ACT Education Corp. (formerly ACT,
+          Inc.). “ACT” is its registered trademark.
         </p>
       </footer>
     </div>
