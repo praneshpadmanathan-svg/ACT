@@ -55,7 +55,7 @@ Everything moves on `transform` and `opacity` only, so it stays on the composito
 - **A quest chain** — nine objectives ending at the full timed trial, so there is something to actually do to reach the end: take your first landmark, hold four, break a Seal, push to twelve, a second Seal, halfway, all four Seals, the whole map, the trial. The Seals are the region guardians, so the story and the boss duels point at the same thing. The current objective sits on the map with a progress bar and Wizzy leads with it. Beats shake the scene — softly for a tremor, hard for a Seal breaking — and nine dispatches keep the world moving between them. Nothing is ever locked behind the story: every objective is something you would do anyway.
 - **Progression** — XP, seven ranks, day streaks, 15 achievements, and an estimated composite derived from your actual accuracy.
 - **Accounts, or none at all** — everything works without one, and the front door starts you playing rather than signing up. When you do make an account it is real: Supabase handles it, the password is hashed server-side and never touches the browser, and there is password reset, a six-digit email code as an alternative, one-click data export and one-click permanent deletion. Progress is stored per identity, so two people sharing a browser never overwrite each other, and the world you built as a guest follows you into the account you make.
-- **Built for 13–17** — a neutral date-of-birth gate sits in front of account creation only, because playing collects nothing. Under-13s get the entire app in local-only mode rather than a locked door: no email, no name, nothing transmitted, which is how COPPA is avoided rather than violated. The birthday itself is used once in memory and never stored. No ads, no analytics, no trackers, no messaging, no public profiles.
+- **Built for 13–17** — a neutral date-of-birth gate sits in front of account creation only, because playing collects nothing. Under-13s get the entire app in local-only mode rather than a locked door: no email, no name, nothing transmitted, which is how COPPA is avoided rather than violated. The birthday itself is used once in memory and never stored. No ads, no trackers, no messaging, no public profiles. Visits are counted with cookieless Vercel Web Analytics, which identifies nobody.
 - **Works offline** — a hand-written service worker precaches the whole app, all 754 questions and the artwork (2.2 MB), so it runs on a bus with no signal and installs to a phone home screen.
 - **Sound** — every cue is synthesised at runtime in WebAudio (wooden latches, felt thuds, mallet-and-harp for a correct answer, a layered fanfare for a rank-up), routed through a generated room reverb. Zero bytes of audio ship.
 
@@ -235,9 +235,9 @@ Routing is hash-based (`#/home`, `#/note/eng-commas-jobs`), so no rewrite rules 
 
 ---
 
-## Not affiliated with ACT, Inc.
+## Not affiliated with ACT Education Corp.
 
-This is an independent study tool. "ACT" is a registered trademark of ACT, Inc.;
+This is an independent study tool. "ACT" is a registered trademark of ACT Education Corp. (formerly ACT, Inc.);
 it is used here only to describe what the material covers. Every question,
 lesson and passage was written for this app — none of it is real exam material,
 and the estimated composite is a study aid rather than a prediction.
