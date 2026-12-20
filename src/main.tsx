@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { installErrorReporting } from './lib/report';
 import { registerServiceWorker } from './lib/pwa';
 import { reloadForNewBuild } from './lib/chunkReload';
+import { installPolish } from './lib/polish';
 
 /* Fonts, served from our own origin (no third-party request before paint).
    Geist for reading and interface text, Geist Mono for small labels and
@@ -20,6 +21,7 @@ import './index.css';
 import './premium.css';
 import './app-dawn.css';
 import './craft.css';
+import './polish.css';
 
 /* Catch `unhandledrejection` and `error`, and route both — along with the
    eleven console.warn sites scattered through the app — into one reporter.
@@ -59,3 +61,7 @@ createRoot(container).render(
 );
 
 registerServiceWorker();
+
+/* Site-wide polish: card spotlight, image fade-in, count-up stats and the
+   reading line. See lib/polish.ts. */
+installPolish();

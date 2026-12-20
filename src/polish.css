@@ -1,0 +1,810 @@
+/* Site-wide polish: fifty-odd small touches that make the whole app feel
+ * finished. Numbered to match the list in the pull request.
+ *
+ * Same rules as craft.css: only transform-like properties (here mostly the
+ * individual `translate`, `scale` and `rotate` properties, which add on top
+ * of any transform Motion is already driving instead of fighting it) and
+ * opacity move, so phones stay smooth. Every moving piece sits inside
+ * `prefers-reduced-motion: no-preference`; outside it the page is still. */
+
+/* =============================================================== whole site */
+
+/* 1. Gold text selection. */
+::selection {
+  background: oklch(var(--c-gold) / 0.32);
+  color: inherit;
+}
+
+/* 3. No grey flash on tap, and no wait for a double-tap zoom on phones. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+[role='button'],
+[role='radio'],
+[role='switch'],
+label,
+summary {
+  touch-action: manipulation;
+}
+
+/* 4. Crisper type: proper kerning and ligatures, smoother edges on Mac. */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+/* 5. Headlines break into even lines instead of one long and one short. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* 6. Body text never leaves a single word alone on its last line. */
+p,
+li,
+dd,
+.prose-quill,
+.hm-note {
+  text-wrap: pretty;
+}
+
+/* 11. Slim scrollbars that brighten when you reach for them. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: oklch(var(--c-parchment) / 0.18) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(var(--c-gold) / 0.55) padding-box;
+}
+
+/* 13. Text links draw their underline in from the left. */
+.hm-link,
+.sx-link,
+.prose-quill a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  text-decoration-color: transparent;
+  transition:
+    background-size 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 160ms;
+}
+.hm-link:hover,
+.sx-link:hover,
+.prose-quill a:hover {
+  background-size: 100% 1px;
+}
+
+/* 14. Keyboard key caps sit up and press down under the pointer. */
+kbd,
+.palette-kbd {
+  box-shadow: 0 1px 0 oklch(var(--c-leather-950) / 0.6);
+  transition:
+    translate 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+kbd:hover,
+.palette-kbd:hover {
+  translate: 0 1px;
+  box-shadow: 0 0 0 oklch(var(--c-leather-950) / 0.6);
+}
+
+/* 8. Reading progress: a thin gold line across the top of long pages. */
+.pl-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 2px;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    oklch(var(--c-gold-deep)),
+    oklch(var(--c-gilt-bright)),
+    oklch(var(--c-gold-light))
+  );
+  box-shadow: 0 0 8px oklch(var(--c-gold) / 0.5);
+}
+
+/* 10. Images still downloading wait quietly, then fade in. */
+img.pl-img-wait {
+  opacity: 0;
+}
+
+/* ======================================================= buttons & controls */
+
+/* 15. Keyboard focus on a button adds a soft gold halo round the ring. */
+.btn:focus-visible,
+.hud-icon:focus-visible,
+.rail-item:focus-visible {
+  box-shadow:
+    0 0 0 4px oklch(var(--c-gold) / 0.18),
+    0 0 18px oklch(var(--c-gold) / 0.25);
+}
+
+/* 17. A primary button darkens a touch while it is held down. */
+.btn-primary:active:not(:disabled) {
+  filter: brightness(0.94) saturate(1.05);
+}
+
+/* 25. Text fields glow gold while you type in them. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([role='combobox']),
+textarea {
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 220ms ease-out;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([role='combobox']):focus,
+textarea:focus {
+  border-color: oklch(var(--c-gold-deep));
+  box-shadow: 0 0 0 3px oklch(var(--c-gold) / 0.16);
+}
+
+/* 26. The hint in an empty field fades back once you start typing there. */
+input::placeholder,
+textarea::placeholder {
+  transition: opacity 200ms ease-out;
+}
+input:focus::placeholder,
+textarea:focus::placeholder {
+  opacity: 0.45;
+}
+
+/* 28. The highlight in a dropdown eases between options instead of jumping. */
+[role='listbox'] [role='option'] {
+  transition:
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out,
+    color 140ms ease-out;
+}
+
+/* ============================================================== navigation */
+
+/* 30. The page you are on gets a gold marker on the left of its rail item. */
+.rail-item {
+  position: relative;
+}
+.rail-item-active::before {
+  content: '';
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, oklch(var(--c-gilt-bright)), oklch(var(--c-gold-deep)));
+  box-shadow: 0 0 10px oklch(var(--c-gold) / 0.45);
+}
+
+/* 32. The open phone menu sits above Wizzy instead of under him. */
+header.sticky:has(.craft-menu) {
+  z-index: 45;
+}
+
+/* 34. The highlighted "Jump to" result lights its icon gold. */
+.palette [role='option'][aria-selected='true'] svg {
+  color: oklch(var(--c-gold-light));
+}
+
+/* ========================================================== cards & lists */
+
+/* 35. Cards keep a soft light under the mouse (positions come from
+   lib/polish.ts). */
+a.panel,
+button.panel,
+a.panel-quiet,
+button.panel-quiet,
+.pr-topic,
+.tt-single,
+.hm-daily {
+  position: relative;
+}
+:is(
+  a.panel,
+  button.panel,
+  a.panel-quiet,
+  button.panel-quiet,
+  .hm-road,
+  .hm-next,
+  .pr-topic,
+  .tt-single,
+  .hm-daily
+)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    oklch(var(--c-gold-light) / 0.1),
+    transparent 60%
+  );
+  transition: opacity 260ms ease-out;
+}
+@media (pointer: fine) {
+  :is(
+      a.panel,
+      button.panel,
+      a.panel-quiet,
+      button.panel-quiet,
+      .hm-road,
+      .hm-next,
+      .pr-topic,
+      .tt-single,
+      .hm-daily
+    ):hover::after {
+    opacity: 1;
+  }
+}
+
+/* 45. Library tables light the row you are reading. */
+.quill-table tbody tr {
+  transition: background-color 160ms ease-out;
+}
+.quill-table tbody tr:hover {
+  background: oklch(var(--c-gold) / 0.08);
+}
+
+/* 43. Topic rows on Progress brighten under the mouse. */
+.pg-topic {
+  transition: background-color 200ms ease-out;
+}
+@media (pointer: fine) {
+  .pg-topic:hover {
+    background: oklch(var(--c-parchment) / 0.1);
+  }
+}
+
+/* ================================================================== motion */
+@media (prefers-reduced-motion: no-preference) {
+  /* 2. In-page jumps glide instead of teleporting. */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* 7. The focus ring springs out to its place. */
+  :focus-visible {
+    animation: pl-ring 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pl-ring {
+    from {
+      outline-offset: 6px;
+      outline-color: transparent;
+    }
+  }
+
+  /* 8. The reading line follows the scroll, where the browser supports
+     scroll-linked animation (others simply do not show it). */
+  @supports (animation-timeline: scroll()) {
+    .pl-progress {
+      animation: pl-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes pl-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    /* 12. The phone header gains a soft shadow once the page has scrolled. */
+    header.sticky::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -14px;
+      height: 14px;
+      pointer-events: none;
+      background: linear-gradient(180deg, oklch(var(--c-leather-950) / 0.45), transparent);
+      opacity: 0;
+      animation: pl-fade-up linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80px;
+    }
+    @keyframes pl-fade-up {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* 37. Cards rise into place as they scroll into view. A card already on
+       screen when the page opens is past the range and simply shows. */
+    .hm-card,
+    .tt-single,
+    .lb-unit,
+    .pg-topic {
+      animation: pl-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @keyframes pl-reveal {
+      from {
+        opacity: 0;
+        translate: 0 18px;
+      }
+      to {
+        opacity: 1;
+        translate: none;
+      }
+    }
+  }
+
+  /* 9. Every page fades and rises in as you arrive. `backwards`, not
+     `both`: a finished translate would trap fixed children inside main. */
+  #main {
+    animation: pl-page 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes pl-page {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+
+  /* 10. Images fade in once loaded. */
+  img.pl-img-in {
+    animation: pl-img 480ms ease-out;
+  }
+  @keyframes pl-img {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+    }
+  }
+
+  /* 16. An arrow at the end of a button steps forward on hover. */
+  .btn > svg:last-child:not(:first-child),
+  .route-go > svg,
+  .hm-link > svg:last-child {
+    transition: translate 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn:hover > svg:last-child:not(:first-child),
+  .route-step:hover .route-go > svg,
+  .hm-link:hover > svg:last-child,
+  .hm-daily:hover > svg:last-child {
+    translate: 3px 0;
+  }
+  .hm-daily > svg:last-child {
+    transition: translate 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 18. Round icon buttons press in under a finger or click. */
+  .hud-icon {
+    transition:
+      scale 140ms ease-out,
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms;
+  }
+  .hud-icon:active {
+    scale: 0.9;
+  }
+
+  /* 19. The Settings gear in the menu turns a little on hover. */
+  .rail-item[href='#/settings'] svg {
+    transition: rotate 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .rail-item[href='#/settings']:hover svg {
+    rotate: 75deg;
+  }
+
+  /* 20. The menu icon spins as it becomes the close cross. */
+  header button[aria-expanded='true'] > svg {
+    animation: pl-spin-in 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pl-spin-in {
+    from {
+      rotate: -90deg;
+      scale: 0.6;
+    }
+  }
+
+  /* 21. Segmented choices (target score, theme, text size, colours) press
+     in under a tap and spring back. The bookmark keeps its own heart. */
+  button[aria-pressed]:not(:has(.craft-heart)) {
+    transition:
+      scale 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms,
+      box-shadow 160ms;
+  }
+  button[aria-pressed]:not(:has(.craft-heart)):active {
+    scale: 0.94;
+  }
+  @keyframes pl-pop {
+    0% {
+      scale: 0.92;
+    }
+    60% {
+      scale: 1.04;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  /* 22. Traveler art lifts when you point at it ... */
+  [data-hero] img {
+    transition: translate 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  [data-hero]:hover img {
+    translate: 0 -4px;
+  }
+  /* 23. ... and the one you pick does a little hop. */
+  [data-hero][aria-checked='true'] img {
+    animation: pl-hop 520ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @keyframes pl-hop {
+    0% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+    25% {
+      translate: 0 2px;
+      scale: 1.08 0.92;
+    }
+    55% {
+      translate: 0 -12px;
+      scale: 0.96 1.05;
+    }
+    80% {
+      translate: 0 0;
+      scale: 1.04 0.96;
+    }
+    100% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+  }
+
+  /* 24. A checkbox pops as it is ticked. */
+  input[type='checkbox']:checked {
+    animation: pl-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 27. Dropdown arrows flip while the list is open. */
+  [role='combobox'] svg {
+    transition: rotate 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [role='combobox'][data-popup-open] svg {
+    rotate: 180deg;
+  }
+
+  /* 29. Rail icons nudge toward their label on hover. */
+  .rail-glyph {
+    transition:
+      translate 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 200ms;
+  }
+  .rail-item:hover .rail-glyph {
+    translate: 2px 0;
+  }
+
+  /* 30. ... and the active marker grows in from its middle. */
+  .rail-item-active::before {
+    animation: pl-grow-y 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pl-grow-y {
+    from {
+      scale: 1 0;
+      opacity: 0;
+    }
+  }
+
+  /* 31. Phone menu links arrive one after another. */
+  .craft-menu a,
+  .craft-menu button {
+    animation: pl-in-down 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .craft-menu a:nth-child(2) {
+    animation-delay: 25ms;
+  }
+  .craft-menu a:nth-child(3) {
+    animation-delay: 50ms;
+  }
+  .craft-menu a:nth-child(4) {
+    animation-delay: 75ms;
+  }
+  .craft-menu a:nth-child(5) {
+    animation-delay: 100ms;
+  }
+  .craft-menu a:nth-child(6) {
+    animation-delay: 125ms;
+  }
+  .craft-menu a:nth-child(n + 7) {
+    animation-delay: 150ms;
+  }
+  .craft-menu.is-closing a,
+  .craft-menu.is-closing button {
+    animation: none;
+  }
+  @keyframes pl-in-down {
+    from {
+      opacity: 0;
+      translate: -8px 0;
+    }
+  }
+
+  /* 33. "Jump to" results cascade in when the box opens. */
+  .palette [role='option'] {
+    animation: pl-in-down 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .palette [role='option']:nth-of-type(2) {
+    animation-delay: 20ms;
+  }
+  .palette [role='option']:nth-of-type(3) {
+    animation-delay: 40ms;
+  }
+  .palette [role='option']:nth-of-type(4) {
+    animation-delay: 60ms;
+  }
+  .palette [role='option']:nth-of-type(5) {
+    animation-delay: 80ms;
+  }
+  .palette [role='option']:nth-of-type(n + 6) {
+    animation-delay: 100ms;
+  }
+
+  /* 36. Cards give a little under a press. `scale` adds to the hover lift
+     each card already has, so the two never fight. */
+  a.panel,
+  button.panel,
+  a.panel-quiet,
+  button.panel-quiet,
+  .hm-daily,
+  .tt-single {
+    transition-property: transform, box-shadow, border-color, background-color, scale;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+  .hm-road {
+    transition:
+      transform 0.45s var(--dawn-ease),
+      border-color 0.25s var(--dawn-ease),
+      scale 140ms ease-out;
+  }
+  .pr-topic {
+    transition:
+      border-color 0.25s var(--dawn-ease),
+      transform 0.35s var(--dawn-ease),
+      scale 140ms ease-out;
+  }
+  :is(
+    a.panel,
+    button.panel,
+    a.panel-quiet,
+    button.panel-quiet,
+    .hm-road,
+    .pr-topic,
+    .hm-daily,
+    .tt-single
+  ):active {
+    scale: 0.985;
+  }
+
+  /* 38. Progress bars fill from empty when the page opens. Only a `from`
+     frame, so each bar settles on its own value. */
+  .hm-bar > i,
+  .pg-bar > span {
+    transform-origin: 0 50%;
+    animation: pl-fill 1s cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
+  }
+  @keyframes pl-fill {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  /* 39. ... then a single glint runs along each bar. */
+  .hm-bar,
+  .pg-bar {
+    position: relative;
+  }
+  .hm-bar::after,
+  .pg-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    width: 40%;
+    translate: -110% 0;
+    animation: pl-glint 900ms ease-in-out 1.1s both;
+  }
+  @keyframes pl-glint {
+    to {
+      translate: 260% 0;
+    }
+  }
+
+  /* 40. The days of the week pop in one after another. */
+  .hm-days li {
+    animation: pl-day 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .hm-days li:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .hm-days li:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .hm-days li:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .hm-days li:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .hm-days li:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .hm-days li:nth-child(7) {
+    animation-delay: 240ms;
+  }
+  @keyframes pl-day {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  /* 41. The daily challenge badge floats gently, and stops when you point
+     at it. */
+  .hm-daily-badge {
+    animation: pl-float 4.5s ease-in-out infinite;
+  }
+  .hm-daily:hover .hm-daily-badge {
+    animation-play-state: paused;
+  }
+  @keyframes pl-float {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -3px;
+    }
+  }
+
+  /* 42. Each road's colour dot pulses when you point at the card. */
+  .hm-road:hover .hm-road-name > i {
+    animation: pl-dot 900ms ease-out;
+  }
+  @keyframes pl-dot {
+    0% {
+      scale: 1;
+      box-shadow: 0 0 0 0 var(--hm-accent);
+    }
+    50% {
+      scale: 1.35;
+    }
+    100% {
+      scale: 1;
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+
+  /* 44. Library unit art drifts closer while you hover the unit. */
+  .lb-unit-vista,
+  .lb-unit-vista img {
+    transition: scale 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lb-unit:hover .lb-unit-vista img,
+  .lb-unit:hover img.lb-unit-vista {
+    scale: 1.05;
+  }
+
+  /* 47. The letter of the answer you pick pops ... */
+  .choice-selected .choice-key,
+  .choice-correct .choice-key {
+    animation: pl-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  /* 48. ... and a wrong letter gives a small wobble. */
+  .choice-wrong .choice-key {
+    animation: pl-wobble 420ms ease-in-out;
+  }
+  @keyframes pl-wobble {
+    20% {
+      rotate: -14deg;
+    }
+    45% {
+      rotate: 10deg;
+    }
+    70% {
+      rotate: -5deg;
+    }
+    100% {
+      rotate: 0deg;
+    }
+  }
+
+  /* 49. A finished question's tick on the progress rail fills with a bounce. */
+  .rail-tick-done {
+    animation: pl-tick 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pl-tick {
+    from {
+      scale: 1 0.3;
+    }
+  }
+
+  /* 50. The streak flame flickers like a real one. */
+  .chip.text-desert-text > svg:first-child {
+    transform-origin: 50% 90%;
+    animation: pl-flicker 1.6s ease-in-out infinite;
+  }
+  @keyframes pl-flicker {
+    0%,
+    100% {
+      scale: 1 1;
+      rotate: 0deg;
+    }
+    30% {
+      scale: 0.94 1.08;
+      rotate: -4deg;
+    }
+    60% {
+      scale: 1.05 0.95;
+      rotate: 3deg;
+    }
+  }
+
+  /* 51. "Show passage" turns its arrow smoothly instead of flipping it. */
+  button[aria-controls^='passage-body'] svg {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 52. A form error gives one short shake so the eye goes to it; a status
+     note slides in instead of appearing. */
+  form [role='alert']:not(:empty),
+  .sheet [role='alert']:not(:empty) {
+    animation: pl-shake 380ms ease-in-out;
+  }
+  @keyframes pl-shake {
+    20% {
+      translate: -5px 0;
+    }
+    40% {
+      translate: 4px 0;
+    }
+    60% {
+      translate: -3px 0;
+    }
+    80% {
+      translate: 2px 0;
+    }
+  }
+  main [role='status']:not(:empty):not(.sr-only) {
+    animation: pl-in-down 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* 53. Wizzy's speech bubble arrives with a little spring. */
+  aside[aria-label='Wizzy the guide'] .panel-lit {
+    transform-origin: 100% 100%;
+    animation: pl-bubble 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms backwards;
+  }
+  @keyframes pl-bubble {
+    from {
+      opacity: 0;
+      scale: 0.8;
+      translate: 0 8px;
+    }
+  }
+}
