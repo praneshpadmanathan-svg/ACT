@@ -21,7 +21,7 @@ export function buildExport(
 ): ExportBundle {
   return {
     exportedAt: new Date().toISOString(),
-    app: 'ACT Command',
+    app: 'Realm of 36',
     ...(account ? { account } : {}),
     progress,
   };
@@ -37,7 +37,7 @@ export function downloadProgress(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `act-command-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `realm-of-36-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();

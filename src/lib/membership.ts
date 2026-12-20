@@ -20,7 +20,7 @@ import { StoreContext } from '@/lib/store';
 import { fetchPlan, rowGrantsPlus, supabase, type PlanRow } from '@/lib/supabase';
 import type { Progress } from '@/types';
 
-/* The switch for the whole paid plan. Off: ACT Command is completely free,
+/* The switch for the whole paid plan. Off: Realm of 36 is completely free,
    with no daily limit, no Plus and no upgrade prompts anywhere, and the
    Stripe functions are never called. The code for Plus stays so it can be
    turned back on by setting this to true. Off since 13 December 2026. */

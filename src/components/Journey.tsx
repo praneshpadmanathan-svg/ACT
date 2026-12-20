@@ -297,7 +297,7 @@ const CHAPTERS: Chapter[] = [
     ),
     body: (
       <>
-        ACT Command turns the test into a journey you walk one landmark at a time. Here is how it
+        Realm of 36 turns the test into a journey you walk one landmark at a time. Here is how it
         works, in about two minutes.
       </>
     ),
@@ -451,14 +451,14 @@ export function Journey({
   }, [index]);
 
   return (
-    <main className="journey" aria-label="How ACT Command works">
+    <main className="journey" aria-label="How Realm of 36 works">
       <PixelSky className="journey-sky" />
       <div className="journey-shade" aria-hidden="true" />
 
       <header className="journey-top">
         <span className="journey-brand">
           <Glyph name="spark" size={13} className="text-gold-light" />
-          ACT Command
+          Realm of 36
         </span>
         <button type="button" className="journey-skip" onClick={onDone}>
           {skipLabel}

@@ -156,7 +156,7 @@ const decor = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}
 
 /* ------------------------------------------------------------------ build */
 
-const title = await line('ACT COMMAND', { font: DISPLAY, px: 76, color: GOLD, tracking: 2 });
+const title = await line('REALM OF 36', { font: DISPLAY, px: 76, color: GOLD, tracking: 2 });
 const tag = await line('Free prep for the Enhanced ACT', {
   font: SCRIPT,
   px: 36,

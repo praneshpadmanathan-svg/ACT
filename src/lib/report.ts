@@ -307,7 +307,7 @@ export function onDiagnostics(listener: Listener): () => void {
 export function diagnosticsText(): string {
   load();
   if (!ring.length) return 'No problems recorded on this device.';
-  const header = `ACT Command diagnostics — ${ring.length} event(s)\n${navigator.userAgent}\n`;
+  const header = `Realm of 36 diagnostics — ${ring.length} event(s)\n${navigator.userAgent}\n`;
   const body = ring
     .map(
       (e) =>

@@ -357,7 +357,7 @@ const ENTRIES: Entry[] = [
     q: 'Is this made by ACT?',
     a: (
       <P>
-        No. ACT Command is not affiliated with, endorsed by, or connected to ACT Education Corp.
+        No. Realm of 36 is not affiliated with, endorsed by, or connected to ACT Education Corp.
         (formerly ACT, Inc.) in any way. “ACT” is its registered trademark and is used here only to
         say which test this material is for. Every question and lesson was written for this app.
       </P>

@@ -72,7 +72,7 @@ export function LegalScreen({ page }: { page: LegalPage }) {
           {LEGAL_DRAFT && (
             <p className="legal-draft" role="note">
               <b>Draft for review.</b> This page has not been checked by a lawyer yet and may change
-              before ACT Command launches.
+              before Realm of 36 launches.
             </p>
           )}
           {page === 'privacy' ? <Privacy /> : page === 'terms' ? <Terms /> : <Cookies />}
@@ -110,13 +110,13 @@ function Privacy() {
 
       <H>Who we are</H>
       <P>
-        ACT Command is {operatorPhrase('run')}. For anything about your information, write to{' '}
+        Realm of 36 is {operatorPhrase('run')}. For anything about your information, write to{' '}
         <A href={`mailto:${CONTACT.privacy}`}>{CONTACT.privacy}</A>.
       </P>
 
       <H>Playing without an account</H>
       <P>
-        You can use ACT Command without telling us anything. All{' '}
+        You can use Realm of 36 without telling us anything. All{' '}
         {LIBRARY_STATS.totalQuestions.toLocaleString()} questions, every lesson, every landmark, the
         duels and timed practice work with no account at all.
       </P>
@@ -327,13 +327,13 @@ function Terms() {
       <Updated />
 
       <Lead>
-        ACT Command is a free study aid. Use it to prepare, do not try to break it, and please
+        Realm of 36 is a free study aid. Use it to prepare, do not try to break it, and please
         understand that the scores it shows you are practice estimates rather than predictions.
       </Lead>
 
       <H>Who runs this</H>
       <P>
-        ACT Command is {operatorPhrase('operated')}. You can reach us at{' '}
+        Realm of 36 is {operatorPhrase('operated')}. You can reach us at{' '}
         <A href={`mailto:${CONTACT.support}`}>{CONTACT.support}</A>.
       </P>
 
@@ -389,7 +389,7 @@ function Terms() {
 
       <H>Price, payments and refunds</H>
       <P>
-        ACT Command is <B>free</B>. There is no paid plan, no daily limit, no subscription, no
+        Realm of 36 is <B>free</B>. There is no paid plan, no daily limit, no subscription, no
         in-app purchase and no hidden fee, and we never ask for card details. Because we take no
         payments, there is nothing to refund. If that ever changes, the price will be shown in full
         before you pay, these terms will be updated in advance, and nothing you already have will be
@@ -502,7 +502,7 @@ function Cookies() {
       <Updated />
 
       <Lead>
-        ACT Command sets <B>no cookies</B>. It does keep a few things in your browser’s local
+        Realm of 36 sets <B>no cookies</B>. It does keep a few things in your browser’s local
         storage so the app works: your progress, your settings, and (if you have an account) the
         token that keeps you signed in. None of it is used for advertising or tracking, and none of
         it is shared. Our visitor counts (see the privacy policy) use no cookies and store nothing

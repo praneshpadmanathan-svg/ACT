@@ -1,6 +1,6 @@
 /* The age gate.
 
-   ACT Command is built for 13-to-17-year-olds, which means under-13s will
+   Realm of 36 is built for 13-to-17-year-olds, which means under-13s will
    arrive too — some by accident, some because a younger sibling wants to try
    it. COPPA attaches the moment one of them hands over an email address, so
    the gate exists to make sure that never happens.
