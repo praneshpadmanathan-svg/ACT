@@ -494,7 +494,7 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
     case 'feedback':
       return <FeedbackScreen />;
     case 'upgrade':
-      /* While ACT Command is free there is nothing to upgrade to. */
+      /* While Realm of 36 is free there is nothing to upgrade to. */
       return PAYMENTS_ON ? <UpgradeScreen /> : <Home />;
     default:
       return <Home />;

@@ -1,4 +1,4 @@
-# ACT Command — how to report a security problem.
+# Realm of 36 — how to report a security problem.
 #
 # RFC 9116. Served from /.well-known/security.txt, which is where scanners and
 # researchers look before they resort to guessing an address or posting publicly.

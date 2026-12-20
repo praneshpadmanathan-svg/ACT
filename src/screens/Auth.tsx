@@ -239,7 +239,7 @@ export function Auth({ mode: initialMode }: { mode: AuthMode }) {
     return (
       <Frame title="Accounts aren’t switched on yet">
         <p className="mb-4 font-read text-[15px] leading-relaxed text-parchment-dim">
-          This copy of ACT Command has no account server connected, so there is nothing to log in to
+          This copy of Realm of 36 has no account server connected, so there is nothing to log in to
           right now. Everything saves to this browser instead — all{' '}
           {LIBRARY_STATS.totalQuestions.toLocaleString()} questions, every lesson, the duels and
           timed practice work exactly the same.

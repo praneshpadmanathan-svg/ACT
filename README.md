@@ -1,4 +1,4 @@
-# ACT Command
+# Realm of 36
 
 A hand-drawn fantasy quest that happens to be complete ACT prep — lessons, adaptive drills, full-length timed tests, and a painted world map you climb one skill at a time.
 

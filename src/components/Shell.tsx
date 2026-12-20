@@ -404,7 +404,7 @@ export function SideNav() {
             <NavGlyph name="star" size={15} />
           </span>
           <span className="font-heading text-[15px] font-semibold tracking-wide text-parchment">
-            ACT Command
+            Realm of 36
           </span>
         </a>
 
@@ -459,7 +459,7 @@ export function SideNav() {
           <a
             href={hrefFor({ name: 'home' })}
             onClick={() => sfx.select()}
-            aria-label="ACT Command home"
+            aria-label="Realm of 36 home"
             className="group flex min-h-11 min-w-11 flex-none items-center gap-2"
           >
             <span className="brand-sigil">
@@ -471,7 +471,7 @@ export function SideNav() {
               this; a drawer that is shut cannot, so the bar says it instead. */}
           <span className="min-w-0 flex-1">
             <span className="block truncate font-display text-[14.5px] font-semibold tracking-wide text-parchment">
-              {current?.label ?? 'ACT Command'}
+              {current?.label ?? 'Realm of 36'}
             </span>
           </span>
 

@@ -70,7 +70,7 @@ export function FeedbackScreen() {
   const [offerEmail, setOfferEmail] = useState(!cloudEnabled);
 
   const emailHref = mailto(CONTACT.support, {
-    subject: `ACT Command feedback: ${KINDS.find((k) => k.id === kind)?.label ?? kind}`,
+    subject: `Realm of 36 feedback: ${KINDS.find((k) => k.id === kind)?.label ?? kind}`,
     body: `${area ? `Where: ${area}\n\n` : ''}${message}`,
   });
 

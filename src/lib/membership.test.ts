@@ -8,7 +8,7 @@ function withToday(n: number) {
   return p;
 }
 
-describe('while ACT Command is free', () => {
+describe('while Realm of 36 is free', () => {
   it('is off', () => {
     expect(PAYMENTS_ON).toBe(false);
   });

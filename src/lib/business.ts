@@ -1,4 +1,4 @@
-/* Who runs ACT Command, in one place.
+/* Who runs Realm of 36, in one place.
  *
  * The legal pages, the landing footer and the terms all read from here, so a
  * change of name or address is one edit. Contact addresses are not here: they

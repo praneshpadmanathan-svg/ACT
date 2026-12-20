@@ -96,7 +96,7 @@ export function UpgradeScreen() {
     <Page className="up">
       <SectionHeading
         eyebrow={m.plus ? 'You have Plus' : `${m.used} of ${m.limit} free questions used today`}
-        title="ACT Command Plus"
+        title="Realm of 36 Plus"
         detail="Keep climbing as far as you want each day, and sit full practice tests under real timing."
         scene="summit"
       />

@@ -284,7 +284,7 @@ export function Landing() {
         <div className="shell flex h-16 items-center">
           <span className="flex items-center gap-2 font-heading text-[21px] text-parchment-light">
             <Glyph name="spark" size={14} className="text-gold-light" />
-            ACT Command
+            Realm of 36
           </span>
           <div className="ml-auto flex items-center gap-2">
             <a
@@ -347,7 +347,7 @@ export function Landing() {
           Pinned for a screen and a bit. The painting pushes in and darkens
           while the title lifts away, and the promise takes its place in the
           middle of the screen, one line at a time. */}
-      <section ref={heroRef} className="sx-hero" aria-label="ACT Command">
+      <section ref={heroRef} className="sx-hero" aria-label="Realm of 36">
         <div className="sx-sticky">
           <Landscape />
           <div className="sx-hero-shade" aria-hidden="true" />
@@ -757,7 +757,7 @@ export function Landing() {
 
       <footer className="border-t border-leather-700 py-10 text-center">
         <p className="font-script text-[12px] uppercase tracking-[0.2em] text-ink-faint">
-          ACT Command · Built for the Enhanced ACT
+          Realm of 36 · Built for the Enhanced ACT
         </p>
         <nav className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <a
@@ -796,7 +796,7 @@ export function Landing() {
           </a>
         </nav>
         <p className="mx-auto mt-4 max-w-md px-6 font-read text-[12.5px] leading-relaxed text-ink-faint">
-          Copyright {new Date().getFullYear()} {OPERATOR_LINE ?? 'ACT Command'} ·{' '}
+          Copyright {new Date().getFullYear()} {OPERATOR_LINE ?? 'Realm of 36'} ·{' '}
           <a href={`mailto:${CONTACT.support}`} className="underline underline-offset-2">
             {CONTACT.support}
           </a>
