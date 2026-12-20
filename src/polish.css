@@ -53,23 +53,6 @@ dd,
   text-wrap: pretty;
 }
 
-/* 11. Slim scrollbars that brighten when you reach for them. */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: oklch(var(--c-parchment) / 0.18) padding-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: oklch(var(--c-gold) / 0.55) padding-box;
-}
-
 /* 13. Text links draw their underline in from the left. */
 .hm-link,
 .sx-link,
@@ -274,11 +257,6 @@ button.panel-quiet,
 
 /* ================================================================== motion */
 @media (prefers-reduced-motion: no-preference) {
-  /* 2. In-page jumps glide instead of teleporting. */
-  html {
-    scroll-behavior: smooth;
-  }
-
   /* 7. The focus ring springs out to its place. */
   :focus-visible {
     animation: pl-ring 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
