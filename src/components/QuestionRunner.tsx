@@ -423,6 +423,7 @@ export function QuestionRunner({
             key={question.passage.id}
             passage={question.passage}
             cue={`${question.prompt} ${question.label ?? ''}`}
+            coach={!deferFeedback}
           />
         )}
 
