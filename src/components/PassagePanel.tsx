@@ -32,8 +32,53 @@ function startsOpen(passage: Passage, cue: string): boolean {
   return Boolean(passage.figures?.length) || NEEDS_PASSAGE.test(cue);
 }
 
-export function PassagePanel({ passage, cue = '' }: { passage: Passage; cue?: string }) {
+/* The "figure first" habit, for Science passages with data in them.
+
+   Most Science misses are not science misses. The student reads the setup
+   paragraph, then the question, then goes hunting in a table they never
+   looked at, and picks the row that matches a word rather than the one that
+   answers. Reading the figure before the words is the single most useful
+   habit for the section, and it is a habit, so it is offered as one: four
+   steps, behind a button, never in the way. Practice only — the runner does
+   not pass `coach` during a timed section, where the real test gives no
+   hints either. */
+const FIGURE_STEPS = [
+  'Read the title and caption: what was measured, and in what?',
+  'Name the axes or column headings, with their units.',
+  'Spot the trend: as one thing goes up, what does the other do?',
+  'Now read the question, and find the exact row or point it names.',
+];
+
+function hasData(passage: Passage): boolean {
+  return Boolean(passage.figures?.some((f) => f.type === 'table' || f.type === 'chart'));
+}
+
+export function PassagePanel({
+  passage,
+  cue = '',
+  coach = false,
+}: {
+  passage: Passage;
+  cue?: string;
+  /** Offer the "figure first" steps on a passage with a table or chart. */
+  coach?: boolean;
+}) {
   const [openOnMobile, setOpenOnMobile] = useState(() => startsOpen(passage, cue));
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const firstFigureId = `passage-fig-${passage.id}`;
+
+  const toggleSteps = () => {
+    const next = !stepsOpen;
+    setStepsOpen(next);
+    if (!next) return;
+    /* The steps are about the figure, so bring it into view: on a phone the
+       body may be collapsed, and on a desktop the figure can sit below the
+       fold of the sticky panel. */
+    setOpenOnMobile(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById(firstFigureId)?.scrollIntoView({ block: 'nearest' });
+    });
+  };
 
   return (
     /* A page, and one step lower than the objects you act on. `.sheet` alone
@@ -66,6 +111,36 @@ export function PassagePanel({ passage, cue = '' }: { passage: Passage; cue?: st
             {passage.intro ?? passage.blurb}
           </p>
         )}
+
+        {coach && hasData(passage) && (
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={toggleSteps}
+              aria-expanded={stepsOpen}
+              aria-controls={`figure-first-${passage.id}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-paper-edge bg-white px-3 py-1.5 font-script text-[12px] uppercase tracking-wide text-ink-soft transition-colors hover:text-ink"
+            >
+              <Glyph name="chart" size={14} />
+              Figure first
+              <Glyph
+                name="chevronDown"
+                size={13}
+                className={stepsOpen ? 'rotate-180' : undefined}
+              />
+            </button>
+            {stepsOpen && (
+              <ol
+                id={`figure-first-${passage.id}`}
+                className="mt-3 list-decimal space-y-1.5 pl-5 font-read text-[0.95rem] leading-snug text-ink"
+              >
+                {FIGURE_STEPS.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
       </div>
 
       <div
@@ -75,7 +150,11 @@ export function PassagePanel({ passage, cue = '' }: { passage: Passage; cue?: st
         {passage.text && <Prose text={passage.text} className="prose-passage" />}
 
         {passage.figures?.map((figure, index) => (
-          <figure key={`${figure.label}-${index}`} className="mt-6 first:mt-0">
+          <figure
+            key={`${figure.label}-${index}`}
+            id={index === 0 ? firstFigureId : undefined}
+            className="mt-6 scroll-mt-4 first:mt-0"
+          >
             <figcaption className="mb-2">
               <span className="label-quill">{figure.label}</span>
               {figure.caption && (
