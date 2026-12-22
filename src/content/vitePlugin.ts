@@ -20,6 +20,9 @@
  *                                  downloading a single question
  *   virtual:content/question/<id>  one question on its own, for the landing
  *                                  page's sample
+ *   virtual:content/traps          the Trap of the day pool: a fixed, small set
+ *                                  of standalone questions, so the public
+ *                                  #/trap page never downloads a section
  *
  * Nothing here is authored: every piece is derived from the JSON on every
  * build (and every dev-server load), so none of it can drift from the bank.
@@ -36,6 +39,9 @@ import type { Passage, Path, Question, SectionId, ZoneQuestion } from '@/types';
 import { zoneQuestionId } from './ids.ts';
 
 const PREFIX = 'virtual:content/';
+
+/** How many questions the Trap of the day rotates through. */
+const TRAP_POOL_SIZE = 120;
 
 /* In `SECTIONS` order — `sections.ts` cannot be imported here (its consumers
    are typed against the app), and the order is what `ALL_QUESTIONS` always
@@ -150,6 +156,44 @@ export function contentModules(contentDir: string): Plugin {
           ) ??
           all[0];
         return emit('default', picked ?? null);
+      }
+
+      /* The Trap of the day pool. A visitor arriving from an Instagram link
+         sees one question and nothing else, so this must stay small: a
+         section is up to a megabyte, and this is about eighty kilobytes.
+
+         Only questions that stand on their own (no passage to render), that
+         explain every choice — the explanation of the tempting wrong answer
+         is the whole point of a trap — and that are not easy. Ordered by a
+         hash of the id rather than by file position, so consecutive days do
+         not walk one topic at a time, and capped so the set is stable: a
+         new question added to the bank only enters the pool if it hashes
+         ahead of an existing one, which shifts the rotation by at most a
+         slot. Today's trap must be the same for everyone, and a rotation
+         that reshuffled on every content edit would break that on deploy
+         day. */
+      if (what === 'traps') {
+        const hash = (text: string) => {
+          let h = 2166136261;
+          for (let i = 0; i < text.length; i++) {
+            h ^= text.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return h >>> 0;
+        };
+        const pool = SECTION_IDS.flatMap((s) => section(s).questions)
+          .filter(
+            (q) =>
+              !q.passage &&
+              !q.practiceOnly &&
+              q.difficulty !== 'easy' &&
+              q.choices.every((c) => (q.why[c.id] ?? '').length > 0),
+          )
+          .map((q) => ({ q, h: hash(q.id) }))
+          .sort((a, b) => a.h - b.h || a.q.id.localeCompare(b.q.id))
+          .slice(0, TRAP_POOL_SIZE)
+          .map(({ q }) => q);
+        return emit('default', pool);
       }
 
       this.error(`Unknown content module "${what}"`);

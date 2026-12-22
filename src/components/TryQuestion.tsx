@@ -17,7 +17,7 @@
  * before you decided to use the app.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 
 import { SECTION_BY_ID } from '@/content/sections';
 import sample from 'virtual:content/question/m027';
@@ -43,7 +43,21 @@ export function pickSample(): Question | undefined {
   return sample ?? undefined;
 }
 
-export function TryQuestion({ onFinish }: { onFinish?: () => void }) {
+export function TryQuestion({
+  onFinish,
+  question: given,
+  label = 'Sample question answers',
+  after,
+}: {
+  onFinish?: () => void;
+  /** A question to show in place of the landing page's sample. The Trap of
+   *  the day page passes today's here, and gets the same runner. */
+  question?: Question;
+  label?: string;
+  /** What follows the reveal, in place of the sample's pitch. Told whether
+   *  the answer was right. */
+  after?: (correct: boolean) => ReactNode;
+}) {
   /* Through `fromDrillQuestion`, the same adapter every real screen uses,
      rather than reading the authored JSON straight.
 
@@ -56,9 +70,9 @@ export function TryQuestion({ onFinish }: { onFinish?: () => void }) {
      it. It also says, a paragraph further down, that it *is* the product; it
      should therefore behave like the product. */
   const question = useMemo(() => {
-    const raw = pickSample();
+    const raw = given ?? pickSample();
     return raw ? { raw, run: fromDrillQuestion(raw) } : null;
-  }, []);
+  }, [given]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [focusAt, setFocusAt] = useState(0);
 
@@ -106,7 +120,7 @@ export function TryQuestion({ onFinish }: { onFinish?: () => void }) {
           opposite of what the rest of the app spent a pass getting right. */}
       <div
         role="radiogroup"
-        aria-label="Sample question answers"
+        aria-label={label}
         className="mt-5 grid gap-2.5"
         onKeyDown={(e) => {
           const step =
@@ -179,7 +193,8 @@ export function TryQuestion({ onFinish }: { onFinish?: () => void }) {
       </div>
 
       <div aria-live="polite" className="mt-5">
-        {revealed && (
+        {revealed && after?.(correct)}
+        {revealed && !after && (
           <p className="font-read text-[15px] leading-relaxed text-parchment-dim">
             <b className={correct ? 'text-woods-text' : 'text-blood-text'}>
               {correct ? 'Correct.' : 'Not this time.'}

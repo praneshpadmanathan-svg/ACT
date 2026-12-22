@@ -12,4 +12,8 @@ describe('shared and saved routes', () => {
     expect(parseRoute(hrefFor(route).slice(2))).toEqual(route);
     expect(parseRoute('map/english')).toEqual({ name: 'path', section: 'english' });
   });
+  it('opens the public trap page from a shared link', () => {
+    expect(parseRoute('trap')).toEqual({ name: 'trap' });
+    expect(hrefFor({ name: 'trap' })).toBe('#/trap');
+  });
 });

@@ -25,3 +25,11 @@ declare module 'virtual:content/question/*' {
   const question: Question | null;
   export default question;
 }
+
+declare module 'virtual:content/traps' {
+  import type { Question } from '@/types';
+
+  /** The Trap of the day rotation, in the order the days walk it. */
+  const traps: Question[];
+  export default traps;
+}
