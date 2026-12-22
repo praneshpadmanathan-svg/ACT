@@ -166,6 +166,10 @@ const OPEN_ROUTES = new Set([
   'cookies',
   'faq',
   'onboarding',
+  /* A single Library page, so a post or a friend can link one lesson and the
+     visitor reads it. The Library index and everything else stay behind the
+     front door; `NoteReader` swaps its save-progress button for a way in. */
+  'note',
 ]);
 
 /* Warm the everyday screens once the browser has nothing better to do.
@@ -285,7 +289,9 @@ export default function App() {
      for what it does and why it looks the way it does. */
   if (!authReady) return <LoadingScreen />;
 
-  const bare = BARE_ROUTES.has(route.name);
+  /* A visitor reading a shared lesson gets the page alone: the rail's links
+     all lead to screens that would send them back to the front door. */
+  const bare = BARE_ROUTES.has(route.name) || (!hasStarted && route.name === 'note');
 
   return (
     <MotionProvider>
