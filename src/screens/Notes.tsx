@@ -174,7 +174,7 @@ export function NoteReader({ pageId }: { pageId: string }) {
   useContent({ notes: true });
   const page = getNotePage(pageId);
   const navigate = useNavigate();
-  const { progress, markNoteRead } = useStore();
+  const { progress, markNoteRead, hasStarted, continueAsGuest } = useStore();
   const [scrolled, setScrolled] = useState(0);
   const articleRef = useRef<HTMLElement>(null);
 
@@ -230,10 +230,15 @@ export function NoteReader({ pageId }: { pageId: string }) {
 
   return (
     <Page>
-      <BackLink
-        to={{ name: 'notes', section: page.section }}
-        label={`${meta.name} in the Library`}
-      />
+      {/* A visitor from a shared link has no Library to go back to yet. */}
+      {hasStarted ? (
+        <BackLink
+          to={{ name: 'notes', section: page.section }}
+          label={`${meta.name} in the Library`}
+        />
+      ) : (
+        <BackLink to={{ name: 'landing' }} label="Home" />
+      )}
 
       {/* reading progress */}
       <div className="sticky top-14 lg:top-3 z-30 mb-5">
@@ -262,7 +267,29 @@ export function NoteReader({ pageId }: { pageId: string }) {
         </div>
 
         <footer className="mt-10 border-t-2 border-paper-edge pt-7">
-          {alreadyRead ? (
+          {/* Marking a page read writes progress, and a visitor from a shared
+              link has not started anything to write it to. They get the way
+              in instead: the same guest start the landing page offers. */}
+          {!hasStarted ? (
+            <div className="text-center">
+              <p className="mb-4 font-read text-[1.02rem] leading-relaxed text-ink-soft">
+                This page is one of {allNotePages().length} in the free Library. Practice it with
+                real questions, no account needed.
+              </p>
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-full"
+                onClick={() => {
+                  sfx.achieve();
+                  continueAsGuest();
+                  navigate({ name: 'onboarding' });
+                }}
+              >
+                Practice free
+              </Button>
+            </div>
+          ) : alreadyRead ? (
             <p className="text-center font-script text-[12px] uppercase tracking-wide text-[oklch(var(--c-feedback-correct))]">
               <Glyph name="check" size={12} strokeWidth={2.2} className={LEADING_ICON} />
               Page complete
