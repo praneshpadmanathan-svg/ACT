@@ -13,6 +13,7 @@ import { SECTION_BY_ID, allNotePages, getNotePage, notesFor, useContent } from '
 import { hrefFor, useNavigate } from '@/lib/router';
 import { useStore } from '@/lib/store';
 import { sfx } from '@/lib/sfx';
+import { shareLink, type ShareResult } from '@/lib/share';
 import { cx } from '@/lib/utils';
 import type { NoteBlock, SectionId } from '@/types';
 import { BackLink, Page } from '@/components/Shell';
@@ -176,6 +177,8 @@ export function NoteReader({ pageId }: { pageId: string }) {
   const navigate = useNavigate();
   const { progress, markNoteRead, hasStarted, continueAsGuest } = useStore();
   const [scrolled, setScrolled] = useState(0);
+  /* Keyed by page, so the "copied" line does not follow you to the next one. */
+  const [shared, setShared] = useState<{ page: string; result: ShareResult } | null>(null);
   const articleRef = useRef<HTMLElement>(null);
 
   /* Track read progress through the article, and mark the page complete once
@@ -335,6 +338,32 @@ export function NoteReader({ pageId }: { pageId: string }) {
                 </span>
               </a>
             )}
+          </div>
+
+          {/* One lesson is the easiest thing in the app to pass on: a friend
+              stuck on the same rule can read it without an account. */}
+          <div className="mt-6 flex flex-col items-center gap-2 border-t border-paper-edge pt-5">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                sfx.select();
+                void shareLink({
+                  title: page.title,
+                  text: `${page.title}: a free ACT lesson.`,
+                  url: `${window.location.origin}/${hrefFor({ name: 'note', page: page.id })}`,
+                }).then((result) => setShared({ page: page.id, result }));
+              }}
+            >
+              Send this lesson to a friend
+            </Button>
+            <p aria-live="polite" className="font-read text-[13.5px] text-ink-soft">
+              {shared?.page === page.id &&
+                shared.result === 'copied' &&
+                'Link copied. Paste it anywhere.'}
+              {shared?.page === page.id &&
+                shared.result === 'failed' &&
+                'Copy the address from the bar above to share it.'}
+            </p>
           </div>
         </footer>
       </article>
