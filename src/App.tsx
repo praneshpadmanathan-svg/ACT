@@ -51,6 +51,7 @@ const load = {
   auth: () => import('@/screens/Auth'),
   legal: () => import('@/screens/Legal'),
   explain: () => import('@/screens/Explain'),
+  trap: () => import('@/screens/Trap'),
   onboarding: () => import('@/screens/Onboarding'),
   guide: () => import('@/screens/Guide'),
   home: () => import('@/screens/Home'),
@@ -74,6 +75,9 @@ const LegalScreen = lazy(() =>
 );
 const ExplainScreen = lazy(() =>
   reloadOnChunkError(load.explain()).then((m) => ({ default: m.ExplainScreen })),
+);
+const TrapScreen = lazy(() =>
+  reloadOnChunkError(load.trap()).then((m) => ({ default: m.TrapScreen })),
 );
 const Onboarding = lazy(() =>
   reloadOnChunkError(load.onboarding()).then((m) => ({ default: m.Onboarding })),
@@ -146,6 +150,7 @@ const FeedbackScreen = lazy(() =>
  *  map became is a normal tabbed screen and wears the nav like the rest. */
 const BARE_ROUTES = new Set([
   'landing',
+  'trap',
   'auth',
   'onboarding',
   'guide',
@@ -160,6 +165,9 @@ const BARE_ROUTES = new Set([
  *  you have to enter before you can read it. */
 const OPEN_ROUTES = new Set([
   'landing',
+  /* The Trap of the day: what a shared link and the Instagram bio open. A
+     dare that needs an account first is not a dare anyone takes. */
+  'trap',
   'auth',
   'privacy',
   'terms',
@@ -442,6 +450,8 @@ function renderRoute(route: ReturnType<typeof useRoute>) {
       return <LegalScreen page="cookies" />;
     case 'faq':
       return <ExplainScreen />;
+    case 'trap':
+      return <TrapScreen />;
     case 'onboarding':
       return <Onboarding />;
     case 'guide':

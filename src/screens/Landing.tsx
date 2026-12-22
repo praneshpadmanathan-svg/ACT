@@ -609,6 +609,18 @@ export function Landing() {
             </Suspense>
           </NearViewport>
         </Scrub>
+        {/* The shared daily question, for anyone who wants a second one, and
+            the page the Instagram posts point at. */}
+        <p className="mt-6 text-center font-read text-[15px] text-parchment-dim">
+          Want another?{' '}
+          <a
+            href={hrefFor({ name: 'trap' })}
+            className="text-gold underline underline-offset-4 hover:text-gold-bright"
+          >
+            Try today's Trap of the day
+          </a>
+          , the same question for everyone.
+        </p>
       </section>
 
       <Scrub className="sx-wide sx-full sx-rise py-24">

@@ -33,6 +33,7 @@ export type Route =
   | { name: 'review' }
   | { name: 'bookmarks' }
   | { name: 'daily' }
+  | { name: 'trap' }
   | { name: 'diagnostic' }
   | { name: 'tests' }
   | { name: 'test'; config: string }
@@ -112,6 +113,8 @@ export function parseRoute(hash: string = currentHash()): Route {
       return { name: 'bookmarks' };
     case 'daily':
       return { name: 'daily' };
+    case 'trap':
+      return { name: 'trap' };
     case 'diagnostic':
       return { name: 'diagnostic' };
     case 'tests':
